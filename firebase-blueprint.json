@@ -1,0 +1,18 @@
+{
+  "entities": {
+    "User": {
+      "collection": "users",
+      "fields": {
+        "email": { "type": "string", "description": "User email address" },
+        "displayName": { "type": "string", "description": "User full name or display handle" },
+        "photoURL": { "type": "string", "description": "User avatar image URL" },
+        "updatedAt": { "type": "number", "description": "Timestamp of last cloud synchronization" },
+        "settings": { "type": "object", "description": "App preferences, anchor times, and quiet hours" },
+        "routines": { "type": "array", "description": "List of user configured routine definitions" },
+        "completions": { "type": "object", "description": "Dictionary of date keys to completed occurrence IDs" },
+        "streakData": { "type": "object", "description": "Calculated active streak and longest streak records" },
+        "gamification": { "type": "object", "description": "Unlocked badges, XP, levels, and milestone metrics" }
+      }
+    }
+  }
+}

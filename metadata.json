@@ -1,0 +1,6 @@
+{
+  "name": "Rhythm — Routine Reminder",
+  "description": "Bento Grid routine reminder app with gamified streaks, milestone badges, 100% offline local storage, and universal Google Calendar & .ics schedule export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
