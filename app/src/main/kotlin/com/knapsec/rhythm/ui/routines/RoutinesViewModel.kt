@@ -7,13 +7,13 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.knapsec.rhythm.AppContainer
 import com.knapsec.rhythm.alarm.SyncReason
+import com.knapsec.rhythm.core.model.Activity
+import com.knapsec.rhythm.core.model.ActivityCategory
+import com.knapsec.rhythm.core.model.ActivityKind
 import com.knapsec.rhythm.core.model.AnchorPoint
 import com.knapsec.rhythm.core.model.AppSettings
-import com.knapsec.rhythm.core.model.ItemKind
 import com.knapsec.rhythm.core.model.Priority
 import com.knapsec.rhythm.core.model.QuietPolicy
-import com.knapsec.rhythm.core.model.Routine
-import com.knapsec.rhythm.core.model.RoutineCategory
 import com.knapsec.rhythm.core.model.Schedule
 import com.knapsec.rhythm.core.model.ScheduleType
 import kotlinx.coroutines.Job
@@ -38,12 +38,12 @@ import java.time.LocalTime
 
 /** One category's worth of routines, already ordered for display. */
 data class RoutineSection(
-    val category: RoutineCategory,
-    val routines: List<Routine>,
+    val category: ActivityCategory,
+    val routines: List<Activity>,
 )
 
 data class RoutinesUiState(
-    val routines: List<Routine> = emptyList(),
+    val routines: List<Activity> = emptyList(),
     val settings: AppSettings = AppSettings(),
     /** Reference date for phrasing one-off dates as "Today" / "Tomorrow" / "Thursday". */
     val today: LocalDate = LocalDate.now(),
@@ -85,7 +85,7 @@ data class RoutinesUiState(
  * [token] exists so that deleting two routines in a row — or the same one twice after an
  * undo — reliably re-triggers the snackbar rather than being swallowed as "no change".
  */
-data class DeletedRoutine(val routine: Routine, val token: Long)
+data class DeletedRoutine(val routine: Activity, val token: Long)
 
 class RoutinesViewModel(private val container: AppContainer) : ViewModel() {
 
@@ -96,7 +96,7 @@ class RoutinesViewModel(private val container: AppContainer) : ViewModel() {
     private var undoWindow: Job? = null
 
     val state: StateFlow<RoutinesUiState> = combine(
-        container.routines.observeAll(),
+        container.activities.observeAll(),
         container.settings.settings,
     ) { routines, settings ->
         RoutinesUiState(
@@ -117,9 +117,9 @@ class RoutinesViewModel(private val container: AppContainer) : ViewModel() {
      * it fire anyway ten minutes later is exactly the kind of thing that destroys trust in
      * a reminder app.
      */
-    fun setEnabled(routine: Routine, enabled: Boolean) {
+    fun setEnabled(routine: Activity, enabled: Boolean) {
         viewModelScope.launch {
-            container.routines.update(routine.copy(enabled = enabled))
+            container.activities.update(routine.copy(enabled = enabled))
             container.syncer.sync(SyncReason.DATA_EDIT)
         }
     }
@@ -131,10 +131,10 @@ class RoutinesViewModel(private val container: AppContainer) : ViewModel() {
      * streaks are computed from, and deleting a routine today must not rewrite what the
      * user actually did last week.
      */
-    fun delete(routine: Routine) {
+    fun delete(routine: Activity) {
         viewModelScope.launch {
-            container.routines.delete(routine.id)
-            container.occurrences.dropFutureForRoutine(routine.id, container.clock.instant())
+            container.activities.delete(routine.id)
+            container.occurrences.dropFutureForActivity(routine.id, container.clock.instant())
 
             // Offered before the sync rather than after it: re-arming the alarm chain
             // takes a moment, and an undo that appears late is an undo the user has
@@ -174,7 +174,7 @@ class RoutinesViewModel(private val container: AppContainer) : ViewModel() {
         undoWindow?.cancel()
         _recentlyDeleted.value = null
         viewModelScope.launch {
-            container.routines.update(pending.routine)
+            container.activities.update(pending.routine)
             container.syncer.sync(SyncReason.DATA_EDIT)
         }
     }
@@ -208,7 +208,7 @@ private const val MAX_INTERVAL_MINUTES: Long = 24 * 60
 /**
  * The editor's working copy of a routine.
  *
- * Deliberately NOT a [Routine]. Half-finished input — a cleared minutes box, an end time
+ * Deliberately NOT an [Activity]. Half-finished input — a cleared minutes box, an end time
  * that is currently before its start because the user has only changed one of them so far
  * — is a normal state for a form and an *illegal* state for the model, whose constructors
  * throw. Keeping the numeric fields as raw strings, and holding every schedule type's
@@ -219,14 +219,14 @@ private const val MAX_INTERVAL_MINUTES: Long = 24 * 60
  * [emoji] and [kind] are carried but not edited here. They belong to other screens; the
  * point of holding them is that saving from this one must not quietly erase them.
  */
-data class RoutineDraft(
+data class ActivityDraft(
     val id: Long = 0L,
     val createdAtEpochMillis: Long = 0L,
 
     val title: String = "",
     val description: String = "",
     val emoji: String? = null,
-    val kind: ItemKind = ItemKind.ROUTINE,
+    val kind: ActivityKind = ActivityKind.ROUTINE,
 
     /** Null means undated: a thing to do with no time attached to it yet. */
     val scheduleType: ScheduleType? = ScheduleType.FIXED,
@@ -248,9 +248,9 @@ data class RoutineDraft(
     val onceDate: LocalDate = LocalDate.now(),
     val onceTime: LocalTime = LocalTime.of(9, 0),
 
-    val category: RoutineCategory = RoutineCategory.GENERAL,
+    val category: ActivityCategory = ActivityCategory.GENERAL,
     val priority: Priority = Priority.NORMAL,
-    val repeatDays: Set<DayOfWeek> = Routine.ALL_DAYS,
+    val repeatDays: Set<DayOfWeek> = Activity.ALL_DAYS,
     val enabled: Boolean = true,
     val soundEnabled: Boolean = true,
     val vibrateEnabled: Boolean = true,
@@ -268,8 +268,8 @@ data class RoutineDraft(
          * the others keep their defaults, so switching type in the editor lands on
          * something sensible instead of on midnight.
          */
-        fun from(routine: Routine, today: LocalDate): RoutineDraft {
-            val base = RoutineDraft(
+        fun from(routine: Activity, today: LocalDate): ActivityDraft {
+            val base = ActivityDraft(
                 id = routine.id,
                 createdAtEpochMillis = routine.createdAtEpochMillis,
                 title = routine.title,
@@ -320,7 +320,7 @@ data class RoutineDraft(
 /**
  * One message per field, or null when the field is fine.
  *
- * Every entry corresponds to a `require` in [Schedule] or [Routine]. They are checked
+ * Every entry corresponds to a `require` in [Schedule] or [Activity]. They are checked
  * here, in front of the user, so the model's exceptions stay what they should be — a
  * last-resort assertion that never actually fires in a shipped build.
  */
@@ -347,11 +347,11 @@ data class DraftErrors(
 /**
  * Builds the schedule this draft describes, or null when the draft is deliberately undated.
  *
- * Throws exactly as the model does. Never call it without [RoutineDraft.validate] passing
+ * Throws exactly as the model does. Never call it without [ActivityDraft.validate] passing
  * first, or wrap it in `runCatching` — every caller in this codebase does the latter as
  * well, because a crash while saving a reminder is the worst outcome this app has.
  */
-fun RoutineDraft.toSchedule(): Schedule? = when (scheduleType) {
+fun ActivityDraft.toSchedule(): Schedule? = when (scheduleType) {
     null -> null
 
     ScheduleType.FIXED -> Schedule.Fixed(fixedTime)
@@ -383,9 +383,9 @@ fun RoutineDraft.toSchedule(): Schedule? = when (scheduleType) {
  * wearing the wrong label. Offering only the sensible options is cheaper than explaining
  * afterwards why a combination behaves oddly. `null` in this list is the undated option.
  */
-fun scheduleOptionsFor(kind: ItemKind): List<ScheduleType?> = when (kind) {
+fun scheduleOptionsFor(kind: ActivityKind): List<ScheduleType?> = when (kind) {
     // A habit recurs. All four recurring shapes, and nothing one-off.
-    ItemKind.ROUTINE -> listOf(
+    ActivityKind.ROUTINE -> listOf(
         ScheduleType.FIXED,
         ScheduleType.ANCHOR,
         ScheduleType.INTERVAL,
@@ -393,10 +393,10 @@ fun scheduleOptionsFor(kind: ItemKind): List<ScheduleType?> = when (kind) {
     )
 
     // An errand happens once, or has no time yet and waits in the backlog.
-    ItemKind.TASK -> listOf(ScheduleType.ONCE, null)
+    ActivityKind.TASK -> listOf(ScheduleType.ONCE, null)
 
     // A nudge fires at a moment — either a specific one, or the same time each chosen day.
-    ItemKind.REMINDER -> listOf(ScheduleType.ONCE, ScheduleType.FIXED)
+    ActivityKind.REMINDER -> listOf(ScheduleType.ONCE, ScheduleType.FIXED)
 }
 
 /**
@@ -406,7 +406,7 @@ fun scheduleOptionsFor(kind: ItemKind): List<ScheduleType?> = when (kind) {
  * Doing this in one place means the form can never end up showing a schedule type its
  * own kind does not offer — a state that would have no tab to highlight.
  */
-fun RoutineDraft.withKind(newKind: ItemKind): RoutineDraft {
+fun ActivityDraft.withKind(newKind: ActivityKind): ActivityDraft {
     val options = scheduleOptionsFor(newKind)
     return copy(
         kind = newKind,
@@ -415,7 +415,7 @@ fun RoutineDraft.withKind(newKind: ItemKind): RoutineDraft {
 }
 
 /** Builds the routine this draft describes. Same contract as [toSchedule] — it can throw. */
-fun RoutineDraft.toRoutine(): Routine = Routine(
+fun ActivityDraft.toActivity(): Activity = Activity(
     id = id,
     title = title.trim(),
     description = description.trim().ifBlank { null },
@@ -440,7 +440,7 @@ fun RoutineDraft.toRoutine(): Routine = Routine(
  * step is the safety net for any rule added to [Schedule] later that this form has not yet
  * learned about.
  */
-fun RoutineDraft.validate(): DraftErrors {
+fun ActivityDraft.validate(): DraftErrors {
     val titleError = if (title.isBlank()) {
         "Give it a name — you'll want to recognise it in the list."
     } else {
@@ -531,7 +531,7 @@ fun RoutineDraft.validate(): DraftErrors {
 }
 
 data class RoutineEditorUiState(
-    val draft: RoutineDraft = RoutineDraft(),
+    val draft: ActivityDraft = ActivityDraft(),
     val settings: AppSettings = AppSettings(),
     val today: LocalDate = LocalDate.now(),
     val isNew: Boolean = true,
@@ -555,7 +555,7 @@ data class RoutineEditorUiState(
 
 class RoutineEditorViewModel(
     private val container: AppContainer,
-    private val routineId: Long,
+    private val activityId: Long,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(RoutineEditorUiState())
@@ -568,12 +568,12 @@ class RoutineEditorViewModel(
             // A routine deleted from another screen while this one was opening leaves us
             // with an id that resolves to nothing. Falling back to "new" is better than
             // editing a ghost and silently writing nothing.
-            val existing = if (routineId == 0L) null else container.routines.byId(routineId)
+            val existing = if (activityId == 0L) null else container.activities.byId(activityId)
             _state.update {
                 it.copy(
                     draft = existing
-                        ?.let { routine -> RoutineDraft.from(routine, today) }
-                        ?: RoutineDraft(
+                        ?.let { routine -> ActivityDraft.from(routine, today) }
+                        ?: ActivityDraft(
                             createdAtEpochMillis = container.clock.millis(),
                             onceDate = today,
                         ),
@@ -586,7 +586,7 @@ class RoutineEditorViewModel(
         }
     }
 
-    fun updateDraft(draft: RoutineDraft) {
+    fun updateDraft(draft: ActivityDraft) {
         _state.update { it.copy(draft = draft, saveError = null) }
     }
 
@@ -603,7 +603,7 @@ class RoutineEditorViewModel(
         _state.update { it.copy(saving = true, saveError = null) }
 
         viewModelScope.launch {
-            val routine = runCatching { snapshot.draft.toRoutine() }.getOrNull()
+            val routine = runCatching { snapshot.draft.toActivity() }.getOrNull()
             if (routine == null) {
                 _state.update {
                     it.copy(
@@ -616,9 +616,9 @@ class RoutineEditorViewModel(
             }
 
             if (snapshot.isNew) {
-                container.routines.create(routine)
+                container.activities.create(routine)
             } else {
-                container.routines.update(routine)
+                container.activities.update(routine)
             }
             container.syncer.sync(SyncReason.DATA_EDIT)
             _state.update { it.copy(saving = false, saved = true) }
@@ -626,9 +626,9 @@ class RoutineEditorViewModel(
     }
 
     companion object {
-        fun factory(container: AppContainer, routineId: Long): ViewModelProvider.Factory =
+        fun factory(container: AppContainer, activityId: Long): ViewModelProvider.Factory =
             viewModelFactory {
-                initializer { RoutineEditorViewModel(container, routineId) }
+                initializer { RoutineEditorViewModel(container, activityId) }
             }
     }
 }

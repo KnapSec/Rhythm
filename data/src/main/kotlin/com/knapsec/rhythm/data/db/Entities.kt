@@ -23,8 +23,8 @@ import androidx.room.PrimaryKey
  *  - Weekdays  → `Int`    7-bit mask, bit 0 = Monday … bit 6 = Sunday
  */
 
-@Entity(tableName = "routines")
-data class RoutineEntity(
+@Entity(tableName = "activities")
+data class ActivityEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val title: String,
     val description: String?,
@@ -32,7 +32,7 @@ data class RoutineEntity(
     /** User-chosen emoji, or null to fall back to the category icon. */
     val emoji: String? = null,
 
-    /** [com.knapsec.rhythm.core.model.ItemKind] name — ROUTINE, TASK or REMINDER. */
+    /** [com.knapsec.rhythm.core.model.ActivityKind] name — ROUTINE, TASK or REMINDER. */
     val kind: String = "ROUTINE",
 
     /**
@@ -84,13 +84,13 @@ data class RoutineEntity(
         Index("dueAtEpochMillis"),
         Index("localDate"),
         Index("status"),
-        Index("routineId"),
+        Index("activityId"),
     ],
 )
 data class OccurrenceEntity(
-    /** Deterministic: "routineId|localDateTime". See core.model.OccurrenceKey. */
+    /** Deterministic: "activityId|localDateTime". See core.model.OccurrenceKey. */
     @PrimaryKey val occurrenceKey: String,
-    val routineId: Long,
+    val activityId: Long,
 
     // Denormalised from the routine so a broadcast receiver can post a notification
     // without a second query while the device is waking from Doze.
@@ -155,7 +155,7 @@ data class ScheduledAlarmEntity(
     /** Request code used for the PendingIntent. Allocated from a bounded pool. */
     @PrimaryKey val slot: Int,
     val occurrenceKey: String,
-    val routineId: Long,
+    val activityId: Long,
     val triggerAtEpochMillis: Long,
     /** [com.knapsec.rhythm.core.model.AlarmMethod] name — which API actually armed it. */
     val method: String,

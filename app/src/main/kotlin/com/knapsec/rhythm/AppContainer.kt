@@ -39,7 +39,7 @@ class AppContainer(
     // repositories — the boundary is enforced by the compiler, not by convention.
     private val data by lazy { RhythmData(context) }
 
-    val routines get() = data.routines
+    val activities get() = data.activities
     val occurrences get() = data.occurrences
     val gamification get() = data.gamification
     val alarms get() = data.alarms
@@ -62,7 +62,7 @@ class AppContainer(
     val syncer by lazy {
         ScheduleSyncer(
             clock = clock,
-            routines = routines,
+            activities = activities,
             occurrences = occurrences,
             settingsRepo = settings,
             alarms = alarms,

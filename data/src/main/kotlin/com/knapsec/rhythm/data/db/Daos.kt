@@ -9,36 +9,36 @@ import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface RoutineDao {
+interface ActivityDao {
 
-    @Query("SELECT * FROM routines ORDER BY createdAtEpochMillis ASC")
-    fun observeAll(): Flow<List<RoutineEntity>>
+    @Query("SELECT * FROM activities ORDER BY createdAtEpochMillis ASC")
+    fun observeAll(): Flow<List<ActivityEntity>>
 
-    @Query("SELECT * FROM routines WHERE enabled = 1")
-    suspend fun enabled(): List<RoutineEntity>
+    @Query("SELECT * FROM activities WHERE enabled = 1")
+    suspend fun enabled(): List<ActivityEntity>
 
-    @Query("SELECT * FROM routines")
-    suspend fun all(): List<RoutineEntity>
+    @Query("SELECT * FROM activities")
+    suspend fun all(): List<ActivityEntity>
 
-    @Query("SELECT * FROM routines WHERE id = :id")
-    suspend fun byId(id: Long): RoutineEntity?
+    @Query("SELECT * FROM activities WHERE id = :id")
+    suspend fun byId(id: Long): ActivityEntity?
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
-    suspend fun insert(routine: RoutineEntity): Long
+    suspend fun insert(routine: ActivityEntity): Long
 
     @Upsert
-    suspend fun upsertAll(routines: List<RoutineEntity>)
+    suspend fun upsertAll(routines: List<ActivityEntity>)
 
     @Upsert
-    suspend fun upsert(routine: RoutineEntity)
+    suspend fun upsert(routine: ActivityEntity)
 
     @Delete
-    suspend fun delete(routine: RoutineEntity)
+    suspend fun delete(routine: ActivityEntity)
 
-    @Query("DELETE FROM routines WHERE id = :id")
+    @Query("DELETE FROM activities WHERE id = :id")
     suspend fun deleteById(id: Long)
 
-    @Query("SELECT COUNT(*) FROM routines")
+    @Query("SELECT COUNT(*) FROM activities")
     suspend fun count(): Int
 }
 
@@ -148,8 +148,8 @@ interface OccurrenceDao {
     )
     suspend fun deleteFutureOrphans(nowMillis: Long, keepKeys: List<String>)
 
-    @Query("DELETE FROM occurrences WHERE routineId = :routineId AND dueAtEpochMillis > :nowMillis AND status = 'PENDING'")
-    suspend fun deleteFutureForRoutine(routineId: Long, nowMillis: Long)
+    @Query("DELETE FROM occurrences WHERE activityId = :activityId AND dueAtEpochMillis > :nowMillis AND status = 'PENDING'")
+    suspend fun deleteFutureForActivity(activityId: Long, nowMillis: Long)
 
     /**
      * Per-day tallies for streaks and badges.

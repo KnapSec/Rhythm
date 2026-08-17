@@ -81,7 +81,7 @@ data class GamificationState(
     val xp: Int = 0,
     val level: LevelInfo,
     val badges: List<Badge> = emptyList(),
-    val categoryTotals: Map<RoutineCategory, Int> = emptyMap(),
+    val categoryTotals: Map<ActivityCategory, Int> = emptyMap(),
 ) {
     val unlockedBadges: List<Badge> get() = badges.filter { it.unlocked }
 }

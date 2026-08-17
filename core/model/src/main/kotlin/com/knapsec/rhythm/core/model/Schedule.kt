@@ -23,7 +23,7 @@ sealed interface Schedule {
      *
      * Unlike every other schedule this is tied to a specific date rather than a clock
      * time that recurs, so an item's repeat-days are irrelevant to it and are ignored.
-     * Undated items carry no schedule at all — see `Routine.schedule` being nullable.
+     * Undated items carry no schedule at all — see `Activity.schedule` being nullable.
      */
     data class Once(val at: java.time.LocalDateTime) : Schedule {
         override val type get() = ScheduleType.ONCE

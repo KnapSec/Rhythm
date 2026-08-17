@@ -38,11 +38,11 @@ import androidx.compose.ui.unit.dp
 import com.knapsec.rhythm.AppContainer
 import com.knapsec.rhythm.alarm.SyncReason
 import com.knapsec.rhythm.core.model.AnchorPoint
-import com.knapsec.rhythm.core.model.Routine
-import com.knapsec.rhythm.core.model.RoutineCategory
+import com.knapsec.rhythm.core.model.Activity
+import com.knapsec.rhythm.core.model.ActivityCategory
 import com.knapsec.rhythm.core.model.Schedule
-import com.knapsec.rhythm.data.seed.RoutineTemplate
-import com.knapsec.rhythm.data.seed.RoutineTemplates
+import com.knapsec.rhythm.data.seed.ActivityTemplate
+import com.knapsec.rhythm.data.seed.ActivityTemplates
 import com.knapsec.rhythm.ui.components.CategoryDot
 import com.knapsec.rhythm.ui.components.SectionHeader
 import com.knapsec.rhythm.ui.components.colorFor
@@ -73,8 +73,8 @@ fun TemplatesScreen(container: AppContainer, modifier: Modifier = Modifier) {
     val addedThisVisit = remember { mutableStateMapOf<String, Int>() }
 
     val grouped = remember {
-        RoutineCategory.entries.mapNotNull { category ->
-            RoutineTemplates.ALL.filter { it.category == category }
+        ActivityCategory.entries.mapNotNull { category ->
+            ActivityTemplates.ALL.filter { it.category == category }
                 .takeIf { it.isNotEmpty() }
                 ?.let { category to it }
         }
@@ -115,8 +115,8 @@ fun TemplatesScreen(container: AppContainer, modifier: Modifier = Modifier) {
                             val count = (addedThisVisit[template.title] ?: 0) + 1
                             addedThisVisit[template.title] = count
                             scope.launch {
-                                container.routines.create(
-                                    template.toRoutine(container.clock.millis()),
+                                container.activities.create(
+                                    template.toActivity(container.clock.millis()),
                                 )
                                 // A new routine has no occurrences until the schedule is
                                 // regenerated, so without this it would not appear on Today
@@ -142,7 +142,7 @@ fun TemplatesScreen(container: AppContainer, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun CategoryHeader(category: RoutineCategory) {
+private fun CategoryHeader(category: ActivityCategory) {
     Row(
         modifier = Modifier.padding(top = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -157,7 +157,7 @@ private fun CategoryHeader(category: RoutineCategory) {
 
 @Composable
 private fun TemplateCard(
-    template: RoutineTemplate,
+    template: ActivityTemplate,
     formatter: DateTimeFormatter,
     addedCount: Int,
     onAdd: () -> Unit,
@@ -241,7 +241,7 @@ private fun TemplateCard(
 }
 
 /**
- * The category icon in a soft tinted disc — the same treatment `RoutineCard` gives a real
+ * The category icon in a soft tinted disc — the same treatment `OccurrenceCard` gives a real
  * routine, so a template looks like the thing it is about to become.
  *
  * A user-chosen emoji wins over the category icon when there is one. Templates read it
@@ -249,9 +249,9 @@ private fun TemplateCard(
  * template ships with an emoji this picks it up with no change here.
  */
 @Composable
-private fun TemplateIcon(template: RoutineTemplate) {
+private fun TemplateIcon(template: ActivityTemplate) {
     val accent = colorFor(template.category)
-    val emoji = remember(template) { template.toRoutine(0L).emoji }
+    val emoji = remember(template) { template.toActivity(0L).emoji }
 
     Box(
         modifier = Modifier
@@ -305,12 +305,12 @@ private val DATE_FORMAT: DateTimeFormatter =
  * The `when` is exhaustive with no `else` on purpose: a schedule type added later should
  * break this build rather than silently print the wrong thing on a card.
  *
- * There is no undated branch because `RoutineTemplate.schedule` is not nullable — a
+ * There is no undated branch because `ActivityTemplate.schedule` is not nullable — a
  * template with no time would be a template for nothing. If that ever changes, this
  * `when` stops compiling, which is the intended way to find out.
  */
 private fun scheduleSummary(
-    template: RoutineTemplate,
+    template: ActivityTemplate,
     timeFormatter: DateTimeFormatter,
     dateFormatter: DateTimeFormatter,
 ): String {
@@ -344,8 +344,8 @@ private fun scheduleSummary(
     }
 
     val days = when (template.repeatDays) {
-        Routine.ALL_DAYS -> "every day"
-        Routine.WEEKDAYS -> "weekdays"
+        Activity.ALL_DAYS -> "every day"
+        Activity.WEEKDAYS -> "weekdays"
         else -> template.repeatDays
             .sortedBy { it.value }
             .joinToString(", ") {

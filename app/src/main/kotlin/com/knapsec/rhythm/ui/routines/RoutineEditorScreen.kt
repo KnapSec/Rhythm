@@ -69,12 +69,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.knapsec.rhythm.core.model.Activity
+import com.knapsec.rhythm.core.model.ActivityCategory
+import com.knapsec.rhythm.core.model.ActivityKind
 import com.knapsec.rhythm.core.model.AnchorPoint
-import com.knapsec.rhythm.core.model.ItemKind
 import com.knapsec.rhythm.core.model.Priority
 import com.knapsec.rhythm.core.model.QuietPolicy
-import com.knapsec.rhythm.core.model.Routine
-import com.knapsec.rhythm.core.model.RoutineCategory
 import com.knapsec.rhythm.core.model.ScheduleType
 import com.knapsec.rhythm.ui.components.CategoryDot
 import com.knapsec.rhythm.ui.components.labelFor
@@ -99,14 +99,14 @@ private const val MILLIS_PER_DAY: Long = 24L * 60L * 60L * 1_000L
  *
  * The screen owns no state of its own beyond which dialog is open: every field edit goes
  * back out through [onDraftChange] as a whole new draft, and validation is recomputed from
- * that single source. It means there is exactly one place — [RoutineDraft.validate] — that
- * decides whether what is on screen can legally become a [Routine].
+ * that single source. It means there is exactly one place — [ActivityDraft.validate] — that
+ * decides whether what is on screen can legally become an [Activity].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RoutineEditorScreen(
     state: RoutineEditorUiState,
-    onDraftChange: (RoutineDraft) -> Unit,
+    onDraftChange: (ActivityDraft) -> Unit,
     onSave: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
@@ -229,7 +229,7 @@ fun RoutineEditorScreen(
     }
 }
 
-private fun editorTitle(isNew: Boolean, kind: ItemKind): String {
+private fun editorTitle(isNew: Boolean, kind: ActivityKind): String {
     val noun = kindLabel(kind).lowercase(Locale.getDefault())
     return if (isNew) "New $noun" else "Edit $noun"
 }
@@ -246,10 +246,10 @@ private fun editorTitle(isNew: Boolean, kind: ItemKind): String {
  * also survives 200% font, which three side-by-side segments do not.
  */
 @Composable
-private fun KindSection(selected: ItemKind, onSelect: (ItemKind) -> Unit) {
+private fun KindSection(selected: ActivityKind, onSelect: (ActivityKind) -> Unit) {
     EditorSection(title = "Kind") {
         Column(modifier = Modifier.selectableGroup()) {
-            ItemKind.entries.forEach { kind ->
+            ActivityKind.entries.forEach { kind ->
                 ChoiceRow(
                     title = kindLabel(kind),
                     body = kindExplanation(kind),
@@ -263,9 +263,9 @@ private fun KindSection(selected: ItemKind, onSelect: (ItemKind) -> Unit) {
 
 @Composable
 private fun WhatSection(
-    draft: RoutineDraft,
+    draft: ActivityDraft,
     titleError: String?,
-    onDraftChange: (RoutineDraft) -> Unit,
+    onDraftChange: (ActivityDraft) -> Unit,
 ) {
     EditorSection(title = "What") {
         Row(
@@ -314,7 +314,7 @@ private fun WhatSection(
 @Composable
 private fun WhenSection(
     state: RoutineEditorUiState,
-    onDraftChange: (RoutineDraft) -> Unit,
+    onDraftChange: (ActivityDraft) -> Unit,
 ) {
     val draft = state.draft
     val errors = state.errors
@@ -392,7 +392,7 @@ private fun WhenSection(
  */
 @Composable
 private fun ScheduleTypeSelector(
-    kind: ItemKind,
+    kind: ActivityKind,
     selected: ScheduleType?,
     onSelect: (ScheduleType?) -> Unit,
 ) {
@@ -425,9 +425,9 @@ private fun ScheduleTypeSelector(
 
 @Composable
 private fun OnceFields(
-    draft: RoutineDraft,
+    draft: ActivityDraft,
     today: LocalDate,
-    onDraftChange: (RoutineDraft) -> Unit,
+    onDraftChange: (ActivityDraft) -> Unit,
 ) {
     DateField(
         label = "Date",
@@ -455,9 +455,9 @@ private fun OnceFields(
 
 @Composable
 private fun AnchorFields(
-    draft: RoutineDraft,
+    draft: ActivityDraft,
     error: String?,
-    onDraftChange: (RoutineDraft) -> Unit,
+    onDraftChange: (ActivityDraft) -> Unit,
 ) {
     TwoWayChoice(
         label = "Hangs off",
@@ -491,10 +491,10 @@ private fun AnchorFields(
 
 @Composable
 private fun IntervalFields(
-    draft: RoutineDraft,
+    draft: ActivityDraft,
     everyError: String?,
     windowError: String?,
-    onDraftChange: (RoutineDraft) -> Unit,
+    onDraftChange: (ActivityDraft) -> Unit,
 ) {
     MinutesField(
         label = "Repeat every",
@@ -523,9 +523,9 @@ private fun IntervalFields(
 
 @Composable
 private fun RangeFields(
-    draft: RoutineDraft,
+    draft: ActivityDraft,
     error: String?,
-    onDraftChange: (RoutineDraft) -> Unit,
+    onDraftChange: (ActivityDraft) -> Unit,
 ) {
     TimeField(
         label = "Starts",
@@ -638,8 +638,8 @@ private fun DaysSection(
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = { onDaysChange(Routine.ALL_DAYS) }) { Text("Every day") }
-            TextButton(onClick = { onDaysChange(Routine.WEEKDAYS) }) { Text("Weekdays") }
+            TextButton(onClick = { onDaysChange(Activity.ALL_DAYS) }) { Text("Every day") }
+            TextButton(onClick = { onDaysChange(Activity.WEEKDAYS) }) { Text("Weekdays") }
             TextButton(
                 onClick = { onDaysChange(setOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)) },
             ) {
@@ -654,8 +654,8 @@ private fun DaysSection(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CategorySection(
-    selected: RoutineCategory,
-    onSelect: (RoutineCategory) -> Unit,
+    selected: ActivityCategory,
+    onSelect: (ActivityCategory) -> Unit,
 ) {
     EditorSection(title = "Category") {
         FlowRow(
@@ -663,7 +663,7 @@ private fun CategorySection(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            RoutineCategory.entries.forEach { category ->
+            ActivityCategory.entries.forEach { category ->
                 val isSelected = category == selected
                 FilterChip(
                     selected = isSelected,
@@ -700,7 +700,7 @@ private fun PrioritySection(selected: Priority, onSelect: (Priority) -> Unit) {
 }
 
 @Composable
-private fun AlertSection(draft: RoutineDraft, onDraftChange: (RoutineDraft) -> Unit) {
+private fun AlertSection(draft: ActivityDraft, onDraftChange: (ActivityDraft) -> Unit) {
     EditorSection(title = "Sound and feel") {
         ToggleRow(
             title = "Active",
@@ -934,7 +934,7 @@ private fun ValueField(
 /**
  * A whole-minutes box.
  *
- * The keyboard is numeric and the field is never trusted: [RoutineDraft.validate] parses
+ * The keyboard is numeric and the field is never trusted: [ActivityDraft.validate] parses
  * the string it produces, so pasted text, an empty box, or a number far outside the
  * model's range all become a message rather than an exception.
  */
@@ -1278,12 +1278,12 @@ private fun EmojiPickerDialog(
 // Copy
 // ─────────────────────────────────────────────────────────────────────────────
 
-private fun kindExplanation(kind: ItemKind): String = when (kind) {
-    ItemKind.ROUTINE ->
+private fun kindExplanation(kind: ActivityKind): String = when (kind) {
+    ActivityKind.ROUTINE ->
         "A habit that repeats. Builds streaks, and stays on Today once you've done it."
-    ItemKind.TASK ->
+    ActivityKind.TASK ->
         "A one-off thing to do. Drops off the list once it's done, and may have no date yet."
-    ItemKind.REMINDER ->
+    ActivityKind.REMINDER ->
         "A nudge at a time. Nothing to tick off, and it never affects your streak."
 }
 

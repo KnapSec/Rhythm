@@ -2,11 +2,11 @@ package com.knapsec.rhythm.data
 
 import android.content.Context
 import com.knapsec.rhythm.data.db.RhythmDatabase
+import com.knapsec.rhythm.data.repository.ActivityRepository
 import com.knapsec.rhythm.data.repository.AlarmRepository
 import com.knapsec.rhythm.data.repository.GamificationRepository
 import com.knapsec.rhythm.data.repository.OccurrenceRepository
 import com.knapsec.rhythm.data.repository.ReliabilityRepository
-import com.knapsec.rhythm.data.repository.RoutineRepository
 import com.knapsec.rhythm.data.settings.SettingsRepository
 
 /**
@@ -27,7 +27,7 @@ class RhythmData(context: Context) {
     private val appContext = context.applicationContext
     private val database by lazy { RhythmDatabase.get(appContext) }
 
-    val routines by lazy { RoutineRepository(database.routineDao()) }
+    val activities by lazy { ActivityRepository(database.activityDao()) }
     val occurrences by lazy { OccurrenceRepository(database.occurrenceDao()) }
     val gamification by lazy { GamificationRepository(database.badgeDao()) }
     val alarms by lazy { AlarmRepository(database.alarmDao()) }

@@ -7,8 +7,14 @@ import java.time.DayOfWeek
  *
  * This is a pure value type — no persistence annotations, no Android. The data layer
  * maps to and from it, which keeps the scheduling engine testable in isolation.
+ *
+ * ### Name collision with `android.app.Activity`
+ * This type shares its simple name with the Android framework's `android.app.Activity`.
+ * Nothing imports both today, but in any file that needs both, alias this one —
+ * `import com.knapsec.rhythm.core.model.Activity as RhythmActivity` — rather than
+ * reaching for a wildcard import, which would hide which `Activity` won at the call site.
  */
-data class Routine(
+data class Activity(
     val id: Long,
     val title: String,
     val description: String? = null,
@@ -23,7 +29,7 @@ data class Routine(
      */
     val emoji: String? = null,
 
-    val kind: ItemKind = ItemKind.ROUTINE,
+    val kind: ActivityKind = ActivityKind.ROUTINE,
 
     /**
      * Null means undated — a task sitting in the backlog with no time yet.
@@ -33,7 +39,7 @@ data class Routine(
      * head, and becomes real the moment they give it a time.
      */
     val schedule: Schedule?,
-    val category: RoutineCategory = RoutineCategory.GENERAL,
+    val category: ActivityCategory = ActivityCategory.GENERAL,
     val priority: Priority = Priority.NORMAL,
     val repeatDays: Set<DayOfWeek> = ALL_DAYS,
     val enabled: Boolean = true,

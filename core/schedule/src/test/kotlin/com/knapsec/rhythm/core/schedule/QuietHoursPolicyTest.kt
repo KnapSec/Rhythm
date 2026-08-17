@@ -1,11 +1,11 @@
 package com.knapsec.rhythm.core.schedule
 
+import com.knapsec.rhythm.core.model.Activity
 import com.knapsec.rhythm.core.model.AppSettings
 import com.knapsec.rhythm.core.model.Occurrence
 import com.knapsec.rhythm.core.model.OccurrenceStatus
 import com.knapsec.rhythm.core.model.QuietHours
 import com.knapsec.rhythm.core.model.QuietPolicy
-import com.knapsec.rhythm.core.model.Routine
 import com.knapsec.rhythm.core.model.Schedule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -138,7 +138,7 @@ class QuietHoursPolicyTest {
         assertEquals(setOf(LocalDate.parse("2026-05-05")), groups.keys)
         val group = groups.getValue(LocalDate.parse("2026-05-05"))
         assertEquals(4, group.size)
-        assertEquals(listOf(1L, 2L, 3L, 4L), group.map { it.routineId })
+        assertEquals(listOf(1L, 2L, 3L, 4L), group.map { it.activityId })
         // Every member shares one moment — that is what makes coalescing possible.
         assertEquals(1, group.map { it.dueAt }.distinct().size)
         assertEquals("2026-05-05 06:30", group.first().wall())
@@ -178,7 +178,7 @@ class QuietHoursPolicyTest {
 
     @Test
     fun `defer shifts a range endsAt by the same amount`() {
-        val routine = Routine(
+        val routine = Activity(
             id = 1,
             title = "Wind down",
             schedule = Schedule.Range(LocalTime.of(23, 0), LocalTime.of(23, 45)),
@@ -283,7 +283,7 @@ class QuietHoursPolicyTest {
         val applied = policy.apply(generated, routines, nightQuiet)
 
         assertEquals(4, applied.size)
-        assertEquals(generated.map { it.routineId }, applied.map { it.routineId }) // order kept
+        assertEquals(generated.map { it.activityId }, applied.map { it.activityId }) // order kept
         assertEquals(
             listOf(
                 QuietPolicy.DEFER,
@@ -330,17 +330,17 @@ class QuietHoursPolicyTest {
 
     private fun at(hour: Int, minute: Int) = Schedule.Fixed(LocalTime.of(hour, minute))
 
-    private fun routine(id: Long, schedule: Schedule, quietPolicy: QuietPolicy) = Routine(
+    private fun routine(id: Long, schedule: Schedule, quietPolicy: QuietPolicy) = Activity(
         id = id,
         title = "Routine $id",
         schedule = schedule,
         quietPolicy = quietPolicy,
     )
 
-    private fun generate(routine: Routine, settings: AppSettings = nightQuiet): List<Occurrence> =
+    private fun generate(routine: Activity, settings: AppSettings = nightQuiet): List<Occurrence> =
         generator.generate(listOf(routine), settings, dayStart(), dayEnd())
 
-    private fun applyTo(routine: Routine): List<Occurrence> =
+    private fun applyTo(routine: Activity): List<Occurrence> =
         policy.apply(generate(routine), listOf(routine), nightQuiet)
 
     private fun instant(date: String, time: String): Instant =

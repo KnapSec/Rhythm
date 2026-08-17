@@ -55,9 +55,9 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.knapsec.rhythm.core.model.AnchorPoint
 import com.knapsec.rhythm.core.model.AppSettings
-import com.knapsec.rhythm.core.model.ItemKind
-import com.knapsec.rhythm.core.model.Routine
-import com.knapsec.rhythm.core.model.RoutineCategory
+import com.knapsec.rhythm.core.model.Activity
+import com.knapsec.rhythm.core.model.ActivityCategory
+import com.knapsec.rhythm.core.model.ActivityKind
 import com.knapsec.rhythm.core.model.Schedule
 import com.knapsec.rhythm.ui.components.EmptyState
 import com.knapsec.rhythm.ui.components.SectionHeader
@@ -108,7 +108,7 @@ const val UNDATED_SUMMARY: String = "No date yet"
 fun describeDays(days: Set<DayOfWeek>): String = when {
     days.isEmpty() -> "No days"
     days.size == DayOfWeek.entries.size -> "Every day"
-    days == Routine.WEEKDAYS -> "Weekdays"
+    days == Activity.WEEKDAYS -> "Weekdays"
     days == WEEKEND -> "Weekends"
     // DayOfWeek.entries is Monday-first, so the abbreviations come out in week order
     // regardless of what order the set was built in.
@@ -140,7 +140,7 @@ fun describeDays(days: Set<DayOfWeek>): String = when {
  */
 fun Schedule.describe(
     settings: AppSettings,
-    days: Set<DayOfWeek> = Routine.ALL_DAYS,
+    days: Set<DayOfWeek> = Activity.ALL_DAYS,
     today: LocalDate? = null,
 ): String {
     val core = describeTiming(settings, today)
@@ -295,17 +295,17 @@ fun Schedule.sortKeyMinutes(settings: AppSettings): Int = when (this) {
  * Undated items say so plainly rather than being left blank — a row with nothing where the
  * time should be reads as a rendering fault, not as a deliberate state.
  */
-fun Routine.scheduleSummary(settings: AppSettings, today: LocalDate? = null): String =
+fun Activity.scheduleSummary(settings: AppSettings, today: LocalDate? = null): String =
     schedule?.describe(settings, repeatDays, today) ?: UNDATED_SUMMARY
 
 /**
- * Named separately from `labelFor(RoutineCategory)` rather than overloaded, so a reader
+ * Named separately from `labelFor(ActivityCategory)` rather than overloaded, so a reader
  * never has to work out which of two same-named functions a call resolves to.
  */
-fun kindLabel(kind: ItemKind): String = when (kind) {
-    ItemKind.ROUTINE -> "Routine"
-    ItemKind.TASK -> "Task"
-    ItemKind.REMINDER -> "Reminder"
+fun kindLabel(kind: ActivityKind): String = when (kind) {
+    ActivityKind.ROUTINE -> "Routine"
+    ActivityKind.TASK -> "Task"
+    ActivityKind.REMINDER -> "Reminder"
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -326,9 +326,9 @@ fun RoutinesScreen(
     state: RoutinesUiState,
     recentlyDeleted: DeletedRoutine?,
     onAdd: () -> Unit,
-    onEdit: (Routine) -> Unit,
-    onSetEnabled: (Routine, Boolean) -> Unit,
-    onDelete: (Routine) -> Unit,
+    onEdit: (Activity) -> Unit,
+    onSetEnabled: (Activity, Boolean) -> Unit,
+    onDelete: (Activity) -> Unit,
     onUndoDelete: () -> Unit,
     onUndoExpired: () -> Unit,
     modifier: Modifier = Modifier,
@@ -450,7 +450,7 @@ fun RoutinesScreen(
  */
 @Composable
 private fun RoutineRow(
-    routine: Routine,
+    routine: Activity,
     settings: AppSettings,
     today: LocalDate,
     onEdit: () -> Unit,
@@ -522,7 +522,7 @@ private fun RoutineRow(
                 // be the only carrier of meaning, so the mark to the left now announces
                 // the category to a screen reader instead of being decorative.
                 val meta = buildString {
-                    if (routine.kind != ItemKind.ROUTINE) append(kindLabel(routine.kind))
+                    if (routine.kind != ActivityKind.ROUTINE) append(kindLabel(routine.kind))
                     if (!routine.enabled) {
                         if (isNotEmpty()) append(" · ")
                         append("Paused")
@@ -560,7 +560,7 @@ private fun RoutineRow(
  */
 @Composable
 private fun CategoryMark(
-    category: RoutineCategory,
+    category: ActivityCategory,
     emoji: String?,
     dimmed: Boolean,
     modifier: Modifier = Modifier,

@@ -1,9 +1,9 @@
 package com.knapsec.rhythm.core.schedule
 
+import com.knapsec.rhythm.core.model.Activity
 import com.knapsec.rhythm.core.model.AnchorPoint
 import com.knapsec.rhythm.core.model.AppSettings
 import com.knapsec.rhythm.core.model.Occurrence
-import com.knapsec.rhythm.core.model.Routine
 import com.knapsec.rhythm.core.model.Schedule
 import com.knapsec.rhythm.core.model.ScheduleType
 import org.junit.Assert.assertEquals
@@ -436,8 +436,8 @@ class OccurrenceGeneratorTest {
             .generate(routines, settings, dayStart(), dayEnd())
             .jitterCollisions()
 
-        // slot = routineId mod 4, each slot 15 seconds wide.
-        assertEquals(listOf(4L, 1L, 2L), jittered.map { it.routineId })
+        // slot = activityId mod 4, each slot 15 seconds wide.
+        assertEquals(listOf(4L, 1L, 2L), jittered.map { it.activityId })
         assertEquals(
             listOf(
                 Instant.parse("2026-05-04T12:00:00Z"), // 08:00:00 EDT, id 4 → slot 0
@@ -570,7 +570,7 @@ class OccurrenceGeneratorTest {
         assertEquals(listOf(5, 5, 5, 5, 5), result.map { it.intervalTotal })
     }
 
-    private fun routine(id: Long, schedule: Schedule) = Routine(
+    private fun routine(id: Long, schedule: Schedule) = Activity(
         id = id,
         title = "Routine $id",
         schedule = schedule,

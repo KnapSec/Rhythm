@@ -43,7 +43,7 @@ object Lookahead {
     fun select(occurrences: List<Occurrence>, now: Instant): List<Occurrence> {
         val pending = occurrences
             .filter { it.status == OccurrenceStatus.PENDING && !it.dueAt.isBefore(now) }
-            .sortedWith(compareBy({ it.dueAt }, { it.routineId }, { it.key }))
+            .sortedWith(compareBy({ it.dueAt }, { it.activityId }, { it.key }))
 
         if (pending.isEmpty()) return emptyList()
 

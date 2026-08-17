@@ -1,10 +1,10 @@
 package com.knapsec.rhythm.core.schedule
 
+import com.knapsec.rhythm.core.model.Activity
 import com.knapsec.rhythm.core.model.AnchorPoint
 import com.knapsec.rhythm.core.model.AppSettings
 import com.knapsec.rhythm.core.model.Occurrence
 import com.knapsec.rhythm.core.model.OccurrenceKey
-import com.knapsec.rhythm.core.model.Routine
 import com.knapsec.rhythm.core.model.Schedule
 import java.time.Clock
 import java.time.Duration
@@ -17,7 +17,7 @@ import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 
 /**
- * Expands [Routine]s into concrete [Occurrence]s over a window.
+ * Expands [Activity]s into concrete [Occurrence]s over a window.
  *
  * ### Time discipline
  * Every moment this class produces is derived from the injected [Clock] — its zone, and
@@ -47,11 +47,11 @@ class OccurrenceGenerator(private val clock: Clock) {
     /**
      * Expands [routines] across `[from, to)`, sorted ascending by [Occurrence.dueAt].
      *
-     * Disabled routines, and dates whose weekday is not in [Routine.repeatDays], produce
+     * Disabled routines, and dates whose weekday is not in [Activity.repeatDays], produce
      * nothing. The result is a pure function of the arguments and [clock]'s zone.
      */
     fun generate(
-        routines: List<Routine>,
+        routines: List<Activity>,
         settings: AppSettings,
         from: Instant,
         to: Instant,
@@ -66,7 +66,7 @@ class OccurrenceGenerator(private val clock: Clock) {
 
     /** Single-routine convenience. Same window and ordering rules as [generate]. */
     fun generate(
-        routine: Routine,
+        routine: Activity,
         settings: AppSettings,
         from: Instant,
         to: Instant,
@@ -79,7 +79,7 @@ class OccurrenceGenerator(private val clock: Clock) {
      * should use [generate] directly.
      */
     fun generateAhead(
-        routines: List<Routine>,
+        routines: List<Activity>,
         settings: AppSettings,
         horizon: Duration,
     ): List<Occurrence> {
@@ -91,7 +91,7 @@ class OccurrenceGenerator(private val clock: Clock) {
 
     private fun collectInto(
         out: MutableList<Occurrence>,
-        routine: Routine,
+        routine: Activity,
         settings: AppSettings,
         from: Instant,
         to: Instant,
@@ -117,7 +117,7 @@ class OccurrenceGenerator(private val clock: Clock) {
 
     private fun expandDate(
         out: MutableList<Occurrence>,
-        routine: Routine,
+        routine: Activity,
         settings: AppSettings,
         date: LocalDate,
         from: Instant,
@@ -216,7 +216,7 @@ class OccurrenceGenerator(private val clock: Clock) {
 
     private fun addIfInWindow(
         out: MutableList<Occurrence>,
-        routine: Routine,
+        routine: Activity,
         zdt: ZonedDateTime,
         from: Instant,
         to: Instant,
@@ -232,7 +232,7 @@ class OccurrenceGenerator(private val clock: Clock) {
         val schedule = routine.schedule ?: return
         out += Occurrence(
             key = OccurrenceKey.of(routine.id, local),
-            routineId = routine.id,
+            activityId = routine.id,
             title = routine.title,
             description = routine.description,
             emoji = routine.emoji,
@@ -259,12 +259,12 @@ class OccurrenceGenerator(private val clock: Clock) {
         const val MAX_INTERVAL_STEPS = 1500
 
         /**
-         * dueAt, then routineId, then key. The tiebreakers matter: two routines due in the
+         * dueAt, then activityId, then key. The tiebreakers matter: two routines due in the
          * same second must come back in the same order on every run, or the UI reshuffles
          * itself between syncs.
          */
         val OCCURRENCE_ORDER: Comparator<Occurrence> =
-            compareBy({ it.dueAt }, { it.routineId }, { it.key })
+            compareBy({ it.dueAt }, { it.activityId }, { it.key })
     }
 }
 
@@ -293,7 +293,7 @@ private const val JITTER_SLOTS = 4L
  *  - **Stable per routine** — a routine's slot depends only on its id, so adding a ninth
  *    reminder to a burst does not reshuffle the other eight.
  *
- * A minute containing a single occurrence is left completely untouched. Routine ids that
+ * A minute containing a single occurrence is left completely untouched. Activity ids that
  * are congruent modulo [JITTER_SLOTS] still share a slot; that is accepted, because the
  * goal is breaking up a burst rather than guaranteeing uniqueness.
  *
@@ -310,7 +310,7 @@ fun List<Occurrence>.jitterCollisions(): List<Occurrence> {
             continue
         }
         for (occurrence in group) {
-            val slot = Math.floorMod(occurrence.routineId, JITTER_SLOTS)
+            val slot = Math.floorMod(occurrence.activityId, JITTER_SLOTS)
             val shift = slot * JITTER_STEP_SECONDS
             out += occurrence.copy(
                 dueAt = occurrence.dueAt.truncatedTo(ChronoUnit.MINUTES).plusSeconds(shift),
@@ -322,5 +322,5 @@ fun List<Occurrence>.jitterCollisions(): List<Occurrence> {
             )
         }
     }
-    return out.sortedWith(compareBy({ it.dueAt }, { it.routineId }, { it.key }))
+    return out.sortedWith(compareBy({ it.dueAt }, { it.activityId }, { it.key }))
 }

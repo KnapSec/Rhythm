@@ -5,13 +5,13 @@ import com.knapsec.rhythm.core.schedule.Lookahead
 import com.knapsec.rhythm.core.schedule.OccurrenceGenerator
 import com.knapsec.rhythm.core.schedule.QuietHoursPolicy
 import com.knapsec.rhythm.core.schedule.jitterCollisions
+import com.knapsec.rhythm.data.repository.ActivityRepository
 import com.knapsec.rhythm.data.repository.AlarmRepository
 import com.knapsec.rhythm.data.repository.AlarmSlots
 import com.knapsec.rhythm.data.repository.ArmedAlarm
 import com.knapsec.rhythm.data.repository.OccurrenceRepository
 import com.knapsec.rhythm.data.repository.ReliabilityEvent
 import com.knapsec.rhythm.data.repository.ReliabilityRepository
-import com.knapsec.rhythm.data.repository.RoutineRepository
 import com.knapsec.rhythm.data.settings.SettingsRepository
 import com.knapsec.rhythm.notification.Notifier
 import kotlinx.coroutines.sync.Mutex
@@ -38,7 +38,7 @@ enum class SyncReason { ALARM_FIRED, BOOT, TIME_CHANGED, PACKAGE_REPLACED, WATCH
  */
 class ScheduleSyncer(
     private val clock: Clock,
-    private val routines: RoutineRepository,
+    private val activities: ActivityRepository,
     private val occurrences: OccurrenceRepository,
     private val settingsRepo: SettingsRepository,
     private val alarms: AlarmRepository,
@@ -54,7 +54,7 @@ class ScheduleSyncer(
     suspend fun sync(reason: SyncReason) = mutex.withLock {
         val now = clock.instant()
         val settings = settingsRepo.current()
-        val active = routines.enabled()
+        val active = activities.enabled()
 
         // ── 1. Materialise the schedule ──────────────────────────────────────────
         // Two different concerns meet here, and conflating them is a bug:
@@ -138,7 +138,7 @@ class ScheduleSyncer(
             val alarm = ArmedAlarm(
                 slot = slot,
                 occurrenceKey = occurrence.key,
-                routineId = occurrence.routineId,
+                activityId = occurrence.activityId,
                 triggerAt = occurrence.dueAt,
                 method = method,
             )

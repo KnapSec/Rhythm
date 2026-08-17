@@ -86,8 +86,8 @@ class OccurrenceRepository(private val dao: OccurrenceDao) {
     suspend fun pruneFutureOrphans(now: Instant, keepKeys: List<String>) =
         dao.deleteFutureOrphans(now.toEpochMilli(), keepKeys)
 
-    suspend fun dropFutureForRoutine(routineId: Long, now: Instant) =
-        dao.deleteFutureForRoutine(routineId, now.toEpochMilli())
+    suspend fun dropFutureForActivity(activityId: Long, now: Instant) =
+        dao.deleteFutureForActivity(activityId, now.toEpochMilli())
 
     suspend fun dayTallies(): List<DayTally> = dao.dayTallies().map {
         DayTally(

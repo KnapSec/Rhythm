@@ -42,7 +42,7 @@ class SnoozeScheduler(
         val alarm = ArmedAlarm(
             slot = slot,
             occurrenceKey = occurrenceKey,
-            routineId = occurrence.routineId,
+            activityId = occurrence.activityId,
             triggerAt = until,
             method = method,
         )

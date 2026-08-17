@@ -11,7 +11,7 @@ import java.time.Instant
 data class ArmedAlarm(
     val slot: Int,
     val occurrenceKey: String,
-    val routineId: Long,
+    val activityId: Long,
     val triggerAt: Instant,
     val method: AlarmMethod,
 )
@@ -48,7 +48,7 @@ class AlarmRepository(private val dao: AlarmDao) {
         ScheduledAlarmEntity(
             slot = alarm.slot,
             occurrenceKey = alarm.occurrenceKey,
-            routineId = alarm.routineId,
+            activityId = alarm.activityId,
             triggerAtEpochMillis = alarm.triggerAt.toEpochMilli(),
             method = alarm.method.name,
             armedAtEpochMillis = armedAt.toEpochMilli(),
@@ -62,7 +62,7 @@ class AlarmRepository(private val dao: AlarmDao) {
     private fun ScheduledAlarmEntity.toArmed() = ArmedAlarm(
         slot = slot,
         occurrenceKey = occurrenceKey,
-        routineId = routineId,
+        activityId = activityId,
         triggerAt = Instant.ofEpochMilli(triggerAtEpochMillis),
         method = enumValueOf<AlarmMethod>(method),
     )

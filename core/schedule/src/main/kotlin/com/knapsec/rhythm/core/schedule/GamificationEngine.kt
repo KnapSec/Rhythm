@@ -1,11 +1,11 @@
 package com.knapsec.rhythm.core.schedule
 
+import com.knapsec.rhythm.core.model.ActivityCategory
 import com.knapsec.rhythm.core.model.Badge
 import com.knapsec.rhythm.core.model.BadgeId
 import com.knapsec.rhythm.core.model.DayTally
 import com.knapsec.rhythm.core.model.GamificationState
 import com.knapsec.rhythm.core.model.Occurrence
-import com.knapsec.rhythm.core.model.RoutineCategory
 import com.knapsec.rhythm.core.model.ScheduleType
 import com.knapsec.rhythm.core.model.StreakSummary
 import java.time.Clock
@@ -95,15 +95,15 @@ class GamificationEngine(private val clock: Clock) {
             val time = occurrence.localDateTime.toLocalTime()
             if (time < MORNING_CUTOFF) beforeNine++
             when (occurrence.category) {
-                RoutineCategory.MINDFULNESS -> mindfulness++
-                RoutineCategory.HEALTH, RoutineCategory.MOVEMENT -> healthOrMovement++
+                ActivityCategory.MINDFULNESS -> mindfulness++
+                ActivityCategory.HEALTH, ActivityCategory.MOVEMENT -> healthOrMovement++
                 else -> Unit
             }
             if (occurrence.type == ScheduleType.INTERVAL) intervals++
             // A single occurrence counts once toward the wind-down badge whether it
             // qualifies by category, by clock time, or by both — a 21:30 sleep routine is
             // one evening routine, not two.
-            if (occurrence.category == RoutineCategory.SLEEP || time >= EVENING_CUTOFF) evening++
+            if (occurrence.category == ActivityCategory.SLEEP || time >= EVENING_CUTOFF) evening++
         }
 
         val currentStreak = streaks.current

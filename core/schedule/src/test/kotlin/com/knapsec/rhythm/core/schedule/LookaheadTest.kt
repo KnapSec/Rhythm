@@ -1,10 +1,10 @@
 package com.knapsec.rhythm.core.schedule
 
+import com.knapsec.rhythm.core.model.ActivityCategory
 import com.knapsec.rhythm.core.model.Occurrence
 import com.knapsec.rhythm.core.model.OccurrenceKey
 import com.knapsec.rhythm.core.model.OccurrenceStatus
 import com.knapsec.rhythm.core.model.Priority
-import com.knapsec.rhythm.core.model.RoutineCategory
 import com.knapsec.rhythm.core.model.ScheduleType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -40,7 +40,7 @@ class LookaheadTest {
 
         val selected = Lookahead.select(occurrences, now)
 
-        assertEquals(listOf(1L, 2L, 3L), selected.map { it.routineId })
+        assertEquals(listOf(1L, 2L, 3L), selected.map { it.activityId })
     }
 
     @Test
@@ -54,7 +54,7 @@ class LookaheadTest {
 
         val selected = Lookahead.select(occurrences, now)
 
-        assertEquals(listOf(1L), selected.map { it.routineId })
+        assertEquals(listOf(1L), selected.map { it.activityId })
         assertEquals(now.plus(Duration.ofMinutes(300)), selected.single().dueAt)
     }
 
@@ -68,14 +68,14 @@ class LookaheadTest {
 
         val selected = Lookahead.select(occurrences, now)
 
-        assertEquals(listOf(1L, 2L), selected.map { it.routineId })
+        assertEquals(listOf(1L, 2L), selected.map { it.activityId })
     }
 
     @Test
     fun `an occurrence due exactly now is still selected`() {
         val selected = Lookahead.select(listOf(occurrence(1, minutes = 0)), now)
 
-        assertEquals(listOf(1L), selected.map { it.routineId })
+        assertEquals(listOf(1L), selected.map { it.activityId })
     }
 
     @Test
@@ -88,7 +88,7 @@ class LookaheadTest {
 
         val selected = Lookahead.select(occurrences, now)
 
-        assertEquals(listOf(3L), selected.map { it.routineId })
+        assertEquals(listOf(3L), selected.map { it.activityId })
     }
 
     @Test
@@ -104,7 +104,7 @@ class LookaheadTest {
 
         val selected = Lookahead.select(occurrences, now)
 
-        assertEquals(listOf(6L), selected.map { it.routineId })
+        assertEquals(listOf(6L), selected.map { it.activityId })
     }
 
     @Test
@@ -116,7 +116,7 @@ class LookaheadTest {
         val selected = Lookahead.select(occurrences, now)
 
         assertEquals(Lookahead.MAX_ALARMS, selected.size)
-        assertEquals(listOf(1L, 2L, 3L, 4L, 5L, 6L), selected.map { it.routineId })
+        assertEquals(listOf(1L, 2L, 3L, 4L, 5L, 6L), selected.map { it.activityId })
     }
 
     @Test
@@ -129,7 +129,7 @@ class LookaheadTest {
 
         val selected = Lookahead.select(occurrences, now)
 
-        assertEquals(listOf(1L, 2L, 3L), selected.map { it.routineId })
+        assertEquals(listOf(1L, 2L, 3L), selected.map { it.activityId })
         assertEquals(selected.map { it.dueAt }, selected.map { it.dueAt }.sorted())
     }
 
@@ -144,7 +144,7 @@ class LookaheadTest {
         val first = Lookahead.select(occurrences, now)
         val second = Lookahead.select(occurrences.reversed(), now)
 
-        assertEquals(listOf(2L, 5L, 9L), first.map { it.routineId })
+        assertEquals(listOf(2L, 5L, 9L), first.map { it.activityId })
         assertEquals(first, second)
     }
 
@@ -164,18 +164,18 @@ class LookaheadTest {
     // ---------------------------------------------------------------- helpers
 
     private fun occurrence(
-        routineId: Long,
+        activityId: Long,
         minutes: Long,
         status: OccurrenceStatus = OccurrenceStatus.PENDING,
     ): Occurrence {
         val dueAt = now.plus(Duration.ofMinutes(minutes))
         val local = LocalDateTime.ofInstant(dueAt, ZoneOffset.UTC)
         return Occurrence(
-            key = OccurrenceKey.of(routineId, local),
-            routineId = routineId,
-            title = "Routine $routineId",
+            key = OccurrenceKey.of(activityId, local),
+            activityId = activityId,
+            title = "Routine $activityId",
             type = ScheduleType.FIXED,
-            category = RoutineCategory.GENERAL,
+            category = ActivityCategory.GENERAL,
             priority = Priority.NORMAL,
             dueAt = dueAt,
             localDateTime = local,

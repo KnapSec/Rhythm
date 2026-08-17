@@ -2,7 +2,7 @@ package com.knapsec.rhythm
 
 import android.app.Application
 import com.knapsec.rhythm.alarm.SyncReason
-import com.knapsec.rhythm.data.seed.RoutineTemplates
+import com.knapsec.rhythm.data.seed.ActivityTemplates
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -47,10 +47,10 @@ class RhythmApp : Application() {
      * without reading them, which is the one habit this app must not build.
      */
     private suspend fun seedOnFirstRun() {
-        if (!container.routines.isEmpty()) return
+        if (!container.activities.isEmpty()) return
         val now = container.clock.millis()
-        RoutineTemplates.STARTER.forEachIndexed { index, template ->
-            container.routines.create(template.toRoutine(now + index))
+        ActivityTemplates.STARTER.forEachIndexed { index, template ->
+            container.activities.create(template.toActivity(now + index))
         }
     }
 }

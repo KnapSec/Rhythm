@@ -1,13 +1,13 @@
 package com.knapsec.rhythm.data.db
 
+import com.knapsec.rhythm.core.model.Activity
+import com.knapsec.rhythm.core.model.ActivityCategory
+import com.knapsec.rhythm.core.model.ActivityKind
 import com.knapsec.rhythm.core.model.AnchorPoint
-import com.knapsec.rhythm.core.model.ItemKind
 import com.knapsec.rhythm.core.model.Occurrence
 import com.knapsec.rhythm.core.model.OccurrenceStatus
 import com.knapsec.rhythm.core.model.Priority
 import com.knapsec.rhythm.core.model.QuietPolicy
-import com.knapsec.rhythm.core.model.Routine
-import com.knapsec.rhythm.core.model.RoutineCategory
 import com.knapsec.rhythm.core.model.Schedule
 import com.knapsec.rhythm.core.model.ScheduleType
 import java.time.DayOfWeek
@@ -31,14 +31,14 @@ internal fun Int.toDayOfWeekSet(): Set<DayOfWeek> =
 
 // ─────────────────────────────────────────────────────────────── routines
 
-fun RoutineEntity.toDomain(): Routine = Routine(
+fun ActivityEntity.toDomain(): Activity = Activity(
     id = id,
     title = title,
     description = description,
     emoji = emoji,
-    kind = enumValueOf<ItemKind>(kind),
+    kind = enumValueOf<ActivityKind>(kind),
     schedule = toSchedule(),
-    category = enumValueOf<RoutineCategory>(category),
+    category = enumValueOf<ActivityCategory>(category),
     priority = enumValueOf<Priority>(priority),
     repeatDays = repeatDaysMask.toDayOfWeekSet(),
     enabled = enabled,
@@ -55,7 +55,7 @@ fun RoutineEntity.toDomain(): Routine = Routine(
  * not something to paper over with a default — silently substituting midnight would
  * give the user a reminder at a time they never asked for. So this throws.
  */
-private fun RoutineEntity.toSchedule(): Schedule? =
+private fun ActivityEntity.toSchedule(): Schedule? =
     when (scheduleType?.let { enumValueOf<ScheduleType>(it) }) {
         // Undated — a backlog task with no time yet.
         null -> null
@@ -89,13 +89,13 @@ private fun RoutineEntity.toSchedule(): Schedule? =
         )
     }
 
-private fun <T : Any> RoutineEntity.requireColumn(value: T?, column: String): T =
+private fun <T : Any> ActivityEntity.requireColumn(value: T?, column: String): T =
     requireNotNull(value) {
         "Routine $id declares scheduleType=$scheduleType but $column is null"
     }
 
-fun Routine.toEntity(): RoutineEntity {
-    val base = RoutineEntity(
+fun Activity.toEntity(): ActivityEntity {
+    val base = ActivityEntity(
         id = id,
         title = title,
         description = description,
@@ -135,13 +135,13 @@ fun Routine.toEntity(): RoutineEntity {
 
 fun OccurrenceEntity.toDomain(): Occurrence = Occurrence(
     key = occurrenceKey,
-    routineId = routineId,
+    activityId = activityId,
     title = title,
     description = description,
     emoji = emoji,
-    kind = enumValueOf<ItemKind>(kind),
+    kind = enumValueOf<ActivityKind>(kind),
     type = enumValueOf<ScheduleType>(type),
-    category = enumValueOf<RoutineCategory>(category),
+    category = enumValueOf<ActivityCategory>(category),
     priority = enumValueOf<Priority>(priority),
     dueAt = Instant.ofEpochMilli(dueAtEpochMillis),
     localDateTime = LocalDateTime.parse(localDateTime),
@@ -155,7 +155,7 @@ fun OccurrenceEntity.toDomain(): Occurrence = Occurrence(
 
 fun Occurrence.toEntity(): OccurrenceEntity = OccurrenceEntity(
     occurrenceKey = key,
-    routineId = routineId,
+    activityId = activityId,
     title = title,
     description = description,
     emoji = emoji,

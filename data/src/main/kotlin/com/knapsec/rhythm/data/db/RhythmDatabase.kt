@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 
 @Database(
     entities = [
-        RoutineEntity::class,
+        ActivityEntity::class,
         OccurrenceEntity::class,
         BadgeUnlockEntity::class,
         ScheduledAlarmEntity::class,
@@ -18,7 +18,7 @@ import androidx.room.RoomDatabase
 )
 abstract class RhythmDatabase : RoomDatabase() {
 
-    abstract fun routineDao(): RoutineDao
+    abstract fun activityDao(): ActivityDao
     abstract fun occurrenceDao(): OccurrenceDao
     abstract fun badgeDao(): BadgeDao
     abstract fun alarmDao(): AlarmDao

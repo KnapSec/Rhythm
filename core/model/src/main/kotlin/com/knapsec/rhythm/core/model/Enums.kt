@@ -15,7 +15,7 @@ package com.knapsec.rhythm.core.model
  *  - **Reminders have nothing to tick.** "Leave now" is not an achievement, and
  *    offering a checkbox invites guilt for not pressing it.
  */
-enum class ItemKind {
+enum class ActivityKind {
     /** A recurring habit. Repeats, builds streaks, stays visible once done. */
     ROUTINE,
 
@@ -37,7 +37,7 @@ enum class ScheduleType { FIXED, ANCHOR, INTERVAL, RANGE, ONCE }
 /** The two movable points a routine can hang off. */
 enum class AnchorPoint { WAKE, SLEEP }
 
-enum class RoutineCategory { HEALTH, FOCUS, MINDFULNESS, MOVEMENT, NUTRITION, SLEEP, GENERAL }
+enum class ActivityCategory { HEALTH, FOCUS, MINDFULNESS, MOVEMENT, NUTRITION, SLEEP, GENERAL }
 
 /**
  * How loudly a reminder announces itself.

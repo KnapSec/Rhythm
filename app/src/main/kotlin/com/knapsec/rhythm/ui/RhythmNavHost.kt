@@ -41,7 +41,7 @@ import com.knapsec.rhythm.ui.templates.TemplatesScreen
 import com.knapsec.rhythm.ui.today.TodayScreen
 import com.knapsec.rhythm.ui.today.TodayViewModel
 
-private const val ARG_ROUTINE_ID = "routineId"
+private const val ARG_ACTIVITY_ID = "activityId"
 
 private sealed class Dest(val route: String) {
     data object Today : Dest("today")
@@ -52,8 +52,8 @@ private sealed class Dest(val route: String) {
     data object Reliability : Dest("reliability")
 
     /** id 0 means "create a new one", matching RoutineEditorViewModel's own convention. */
-    data object Editor : Dest("editor/{$ARG_ROUTINE_ID}") {
-        fun of(routineId: Long) = "editor/$routineId"
+    data object Editor : Dest("editor/{$ARG_ACTIVITY_ID}") {
+        fun of(activityId: Long) = "editor/$activityId"
     }
 }
 
@@ -179,11 +179,11 @@ fun RhythmNavHost(container: AppContainer, modifier: Modifier = Modifier) {
 
             composable(
                 route = Dest.Editor.route,
-                arguments = listOf(navArgument(ARG_ROUTINE_ID) { type = NavType.LongType }),
+                arguments = listOf(navArgument(ARG_ACTIVITY_ID) { type = NavType.LongType }),
             ) { entry ->
-                val routineId = entry.arguments?.getLong(ARG_ROUTINE_ID) ?: 0L
+                val activityId = entry.arguments?.getLong(ARG_ACTIVITY_ID) ?: 0L
                 val vm: RoutineEditorViewModel = viewModel(
-                    factory = RoutineEditorViewModel.factory(container, routineId),
+                    factory = RoutineEditorViewModel.factory(container, activityId),
                 )
                 val state by vm.state.collectAsStateWithLifecycle()
                 RoutineEditorScreen(

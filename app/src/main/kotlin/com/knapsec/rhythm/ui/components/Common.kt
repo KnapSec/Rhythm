@@ -27,7 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.knapsec.rhythm.core.model.RoutineCategory
+import com.knapsec.rhythm.core.model.ActivityCategory
 import com.knapsec.rhythm.ui.theme.CategoryColors
 
 /**
@@ -36,14 +36,14 @@ import com.knapsec.rhythm.ui.theme.CategoryColors
  * Colour is never the only carrier of meaning in Rhythm — every category dot is paired
  * with a text label, so the distinction survives colour blindness and greyscale.
  */
-fun colorFor(category: RoutineCategory): Color = when (category) {
-    RoutineCategory.HEALTH -> CategoryColors.Health
-    RoutineCategory.FOCUS -> CategoryColors.Focus
-    RoutineCategory.MINDFULNESS -> CategoryColors.Mindfulness
-    RoutineCategory.MOVEMENT -> CategoryColors.Movement
-    RoutineCategory.NUTRITION -> CategoryColors.Nutrition
-    RoutineCategory.SLEEP -> CategoryColors.Sleep
-    RoutineCategory.GENERAL -> CategoryColors.General
+fun colorFor(category: ActivityCategory): Color = when (category) {
+    ActivityCategory.HEALTH -> CategoryColors.Health
+    ActivityCategory.FOCUS -> CategoryColors.Focus
+    ActivityCategory.MINDFULNESS -> CategoryColors.Mindfulness
+    ActivityCategory.MOVEMENT -> CategoryColors.Movement
+    ActivityCategory.NUTRITION -> CategoryColors.Nutrition
+    ActivityCategory.SLEEP -> CategoryColors.Sleep
+    ActivityCategory.GENERAL -> CategoryColors.General
 }
 
 /**
@@ -54,24 +54,24 @@ fun colorFor(category: RoutineCategory): Color = when (category) {
  * distinguished only by hue read as a list of nothing. An icon is recognisable at a
  * glance and survives greyscale, so every routine gets one.
  */
-fun iconFor(category: RoutineCategory): ImageVector = when (category) {
-    RoutineCategory.HEALTH -> Icons.Rounded.FavoriteBorder
-    RoutineCategory.FOCUS -> Icons.Rounded.Bolt
-    RoutineCategory.MINDFULNESS -> Icons.Rounded.SelfImprovement
-    RoutineCategory.MOVEMENT -> Icons.AutoMirrored.Rounded.DirectionsRun
-    RoutineCategory.NUTRITION -> Icons.Rounded.LocalDrink
-    RoutineCategory.SLEEP -> Icons.Rounded.Bedtime
-    RoutineCategory.GENERAL -> Icons.Rounded.Schedule
+fun iconFor(category: ActivityCategory): ImageVector = when (category) {
+    ActivityCategory.HEALTH -> Icons.Rounded.FavoriteBorder
+    ActivityCategory.FOCUS -> Icons.Rounded.Bolt
+    ActivityCategory.MINDFULNESS -> Icons.Rounded.SelfImprovement
+    ActivityCategory.MOVEMENT -> Icons.AutoMirrored.Rounded.DirectionsRun
+    ActivityCategory.NUTRITION -> Icons.Rounded.LocalDrink
+    ActivityCategory.SLEEP -> Icons.Rounded.Bedtime
+    ActivityCategory.GENERAL -> Icons.Rounded.Schedule
 }
 
-fun labelFor(category: RoutineCategory): String = when (category) {
-    RoutineCategory.HEALTH -> "Health"
-    RoutineCategory.FOCUS -> "Focus"
-    RoutineCategory.MINDFULNESS -> "Mindfulness"
-    RoutineCategory.MOVEMENT -> "Movement"
-    RoutineCategory.NUTRITION -> "Nutrition"
-    RoutineCategory.SLEEP -> "Sleep"
-    RoutineCategory.GENERAL -> "General"
+fun labelFor(category: ActivityCategory): String = when (category) {
+    ActivityCategory.HEALTH -> "Health"
+    ActivityCategory.FOCUS -> "Focus"
+    ActivityCategory.MINDFULNESS -> "Mindfulness"
+    ActivityCategory.MOVEMENT -> "Movement"
+    ActivityCategory.NUTRITION -> "Nutrition"
+    ActivityCategory.SLEEP -> "Sleep"
+    ActivityCategory.GENERAL -> "General"
 }
 
 /**
@@ -81,7 +81,7 @@ fun labelFor(category: RoutineCategory): String = when (category) {
  * category, so announcing the dot too would make TalkBack read everything twice.
  */
 @Composable
-fun CategoryDot(category: RoutineCategory, modifier: Modifier = Modifier) {
+fun CategoryDot(category: ActivityCategory, modifier: Modifier = Modifier) {
     Surface(
         shape = CircleShape,
         color = colorFor(category),

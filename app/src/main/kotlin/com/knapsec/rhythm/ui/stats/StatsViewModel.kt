@@ -9,7 +9,7 @@ import com.knapsec.rhythm.AppContainer
 import com.knapsec.rhythm.core.model.Badge
 import com.knapsec.rhythm.core.model.DayTally
 import com.knapsec.rhythm.core.model.LevelInfo
-import com.knapsec.rhythm.core.model.RoutineCategory
+import com.knapsec.rhythm.core.model.ActivityCategory
 import com.knapsec.rhythm.core.model.StreakSummary
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,7 +23,7 @@ data class StatsUiState(
     val streaks: StreakSummary = StreakSummary(),
     val totalCompleted: Int = 0,
     val badges: List<Badge> = emptyList(),
-    val categoryTotals: Map<RoutineCategory, Int> = emptyMap(),
+    val categoryTotals: Map<ActivityCategory, Int> = emptyMap(),
     /** Last 12 weeks of activity, oldest first — the heat grid on the screen. */
     val recentDays: List<DayTally> = emptyList(),
     val loading: Boolean = true,

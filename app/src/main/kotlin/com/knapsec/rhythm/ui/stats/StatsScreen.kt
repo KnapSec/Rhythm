@@ -34,7 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.knapsec.rhythm.core.model.Badge
 import com.knapsec.rhythm.core.model.DayTally
-import com.knapsec.rhythm.core.model.RoutineCategory
+import com.knapsec.rhythm.core.model.ActivityCategory
 import com.knapsec.rhythm.ui.components.EmptyState
 import com.knapsec.rhythm.ui.components.SectionHeader
 import com.knapsec.rhythm.ui.components.colorFor
@@ -332,7 +332,7 @@ private fun BadgeCard(badge: Badge, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun CategoryBreakdown(totals: Map<RoutineCategory, Int>, modifier: Modifier = Modifier) {
+private fun CategoryBreakdown(totals: Map<ActivityCategory, Int>, modifier: Modifier = Modifier) {
     val ranked = totals.entries.filter { it.value > 0 }.sortedByDescending { it.value }
     val max = ranked.firstOrNull()?.value ?: return
 

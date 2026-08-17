@@ -1,11 +1,11 @@
 package com.knapsec.rhythm.core.schedule
 
+import com.knapsec.rhythm.core.model.Activity
 import com.knapsec.rhythm.core.model.AppSettings
 import com.knapsec.rhythm.core.model.Occurrence
 import com.knapsec.rhythm.core.model.OccurrenceStatus
 import com.knapsec.rhythm.core.model.QuietHours
 import com.knapsec.rhythm.core.model.QuietPolicy
-import com.knapsec.rhythm.core.model.Routine
 import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -34,10 +34,10 @@ class QuietHoursPolicy(private val clock: Clock) {
 
     private val zone: ZoneId get() = clock.zone
 
-    /** Applies the quiet-hours rules, taking each occurrence's policy from its [Routine]. */
+    /** Applies the quiet-hours rules, taking each occurrence's policy from its [Activity]. */
     fun apply(
         occurrences: List<Occurrence>,
-        routines: List<Routine>,
+        routines: List<Activity>,
         settings: AppSettings,
     ): List<Occurrence> {
         val policies = routines.associate { it.id to it.quietPolicy }
@@ -47,7 +47,7 @@ class QuietHoursPolicy(private val clock: Clock) {
     /**
      * Policy-lookup overload, for callers that hold something other than a routine list.
      *
-     * @param policyOf resolves a routine id to the policy that governs it.
+     * @param policyOf resolves an activity id to the policy that governs it.
      */
     fun apply(
         occurrences: List<Occurrence>,
@@ -60,7 +60,7 @@ class QuietHoursPolicy(private val clock: Clock) {
             if (!quiet.contains(occurrence.localDateTime.toLocalTime())) {
                 occurrence
             } else {
-                when (policyOf(occurrence.routineId)) {
+                when (policyOf(occurrence.activityId)) {
                     QuietPolicy.IGNORE_QUIET_HOURS -> occurrence
                     QuietPolicy.SILENCE -> occurrence.copy(
                         quietPolicyApplied = QuietPolicy.SILENCE,
@@ -94,7 +94,7 @@ class QuietHoursPolicy(private val clock: Clock) {
             .toSortedMap()
             .forEach { (date, group) ->
                 grouped[date] = group.sortedWith(
-                    compareBy({ it.dueAt }, { it.routineId }, { it.key }),
+                    compareBy({ it.dueAt }, { it.activityId }, { it.key }),
                 )
             }
         return grouped

@@ -1,5 +1,6 @@
 package com.knapsec.rhythm.core.schedule
 
+import com.knapsec.rhythm.core.model.ActivityCategory
 import com.knapsec.rhythm.core.model.Badge
 import com.knapsec.rhythm.core.model.BadgeId
 import com.knapsec.rhythm.core.model.DayTally
@@ -7,7 +8,6 @@ import com.knapsec.rhythm.core.model.Occurrence
 import com.knapsec.rhythm.core.model.OccurrenceKey
 import com.knapsec.rhythm.core.model.OccurrenceStatus
 import com.knapsec.rhythm.core.model.Priority
-import com.knapsec.rhythm.core.model.RoutineCategory
 import com.knapsec.rhythm.core.model.ScheduleType
 import java.time.Clock
 import java.time.Instant
@@ -51,13 +51,13 @@ class GamificationEngineTest {
 
     private fun done(
         at: LocalDateTime = LocalDateTime.of(today, LocalTime.of(12, 0)),
-        category: RoutineCategory = RoutineCategory.GENERAL,
+        category: ActivityCategory = ActivityCategory.GENERAL,
         type: ScheduleType = ScheduleType.FIXED,
     ): Occurrence {
         val id = nextId++
         return Occurrence(
             key = OccurrenceKey.of(id, at),
-            routineId = id,
+            activityId = id,
             title = "Routine $id",
             type = type,
             category = category,
@@ -149,11 +149,11 @@ class GamificationEngineTest {
     @Test
     fun `night owl counts sleep routines and late completions without double counting`() {
         val completed = listOf(
-            done(at(21, 0), RoutineCategory.GENERAL),      // late
-            done(at(22, 30), RoutineCategory.GENERAL),     // late
-            done(at(21, 30), RoutineCategory.SLEEP),       // late AND sleep -> counts once
-            done(at(14, 0), RoutineCategory.SLEEP),        // sleep prep in the afternoon
-            done(at(20, 59), RoutineCategory.GENERAL),     // neither
+            done(at(21, 0), ActivityCategory.GENERAL),      // late
+            done(at(22, 30), ActivityCategory.GENERAL),     // late
+            done(at(21, 30), ActivityCategory.SLEEP),       // late AND sleep -> counts once
+            done(at(14, 0), ActivityCategory.SLEEP),        // sleep prep in the afternoon
+            done(at(20, 59), ActivityCategory.GENERAL),     // neither
         )
 
         val badges = engine.evaluate(emptyList(), completed, emptyMap()).state.badges
@@ -164,13 +164,13 @@ class GamificationEngineTest {
     @Test
     fun `mindfulness health and interval progress come from the right slices`() {
         val completed = listOf(
-            done(category = RoutineCategory.MINDFULNESS),
-            done(category = RoutineCategory.MINDFULNESS),
-            done(category = RoutineCategory.HEALTH),
-            done(category = RoutineCategory.MOVEMENT),
-            done(category = RoutineCategory.MOVEMENT),
-            done(category = RoutineCategory.NUTRITION, type = ScheduleType.INTERVAL),
-            done(category = RoutineCategory.HEALTH, type = ScheduleType.INTERVAL),
+            done(category = ActivityCategory.MINDFULNESS),
+            done(category = ActivityCategory.MINDFULNESS),
+            done(category = ActivityCategory.HEALTH),
+            done(category = ActivityCategory.MOVEMENT),
+            done(category = ActivityCategory.MOVEMENT),
+            done(category = ActivityCategory.NUTRITION, type = ScheduleType.INTERVAL),
+            done(category = ActivityCategory.HEALTH, type = ScheduleType.INTERVAL),
             done(type = ScheduleType.RANGE),
         )
 
@@ -185,16 +185,16 @@ class GamificationEngineTest {
     @Test
     fun `category totals mirror the completed occurrences`() {
         val completed = listOf(
-            done(category = RoutineCategory.FOCUS),
-            done(category = RoutineCategory.FOCUS),
-            done(category = RoutineCategory.SLEEP),
+            done(category = ActivityCategory.FOCUS),
+            done(category = ActivityCategory.FOCUS),
+            done(category = ActivityCategory.SLEEP),
         )
 
         val totals = engine.evaluate(emptyList(), completed, emptyMap()).state.categoryTotals
 
-        assertEquals(2, totals[RoutineCategory.FOCUS])
-        assertEquals(1, totals[RoutineCategory.SLEEP])
-        assertNull(totals[RoutineCategory.HEALTH])
+        assertEquals(2, totals[ActivityCategory.FOCUS])
+        assertEquals(1, totals[ActivityCategory.SLEEP])
+        assertNull(totals[ActivityCategory.HEALTH])
     }
 
     @Test
@@ -299,7 +299,7 @@ class GamificationEngineTest {
 
     @Test
     fun `several badges can unlock in a single evaluation`() {
-        val completed = List(50) { done(at(7, 0), RoutineCategory.MINDFULNESS) }
+        val completed = List(50) { done(at(7, 0), ActivityCategory.MINDFULNESS) }
 
         val result = engine.evaluate(perfectStreakOf(3), completed, emptyMap())
 
@@ -321,7 +321,7 @@ class GamificationEngineTest {
     @Test
     fun `evaluation is deterministic and repeatable`() {
         val tallies = streakOf(5)
-        val completed = List(12) { done(at(8, 0), RoutineCategory.HEALTH) }
+        val completed = List(12) { done(at(8, 0), ActivityCategory.HEALTH) }
 
         val first = engine.evaluate(tallies, completed, emptyMap())
         val second = engine.evaluate(tallies, completed, emptyMap())

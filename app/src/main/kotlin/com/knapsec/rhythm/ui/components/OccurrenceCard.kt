@@ -58,7 +58,7 @@ private val TIME_FORMAT: DateTimeFormatter =
  * title is the loudest element, and time and metadata sit quietly beneath it.
  */
 @Composable
-fun RoutineCard(
+fun OccurrenceCard(
     occurrence: Occurrence,
     isNext: Boolean,
     onToggle: () -> Unit,

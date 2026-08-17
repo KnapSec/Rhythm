@@ -51,10 +51,10 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.knapsec.rhythm.AppContainer
 import com.knapsec.rhythm.R
 import com.knapsec.rhythm.RhythmApp
-import com.knapsec.rhythm.core.model.ItemKind
+import com.knapsec.rhythm.core.model.ActivityKind
 import com.knapsec.rhythm.core.model.Occurrence
 import com.knapsec.rhythm.core.model.Priority
-import com.knapsec.rhythm.core.model.RoutineCategory
+import com.knapsec.rhythm.core.model.ActivityCategory
 import com.knapsec.rhythm.core.model.ScheduleType
 import com.knapsec.rhythm.reliability.CheckStatus
 import com.knapsec.rhythm.reliability.DeviceGuidance
@@ -478,7 +478,7 @@ private fun sendTestReminder(context: Context, container: AppContainer) {
         container.notifier.notify(
             occurrence = Occurrence(
                 key = "test|${now.toEpochMilli()}",
-                routineId = -1L,
+                activityId = -1L,
                 title = context.getString(R.string.test_reminder_title),
                 description = context.getString(R.string.test_reminder_body),
                 type = ScheduleType.FIXED,
@@ -486,8 +486,8 @@ private fun sendTestReminder(context: Context, container: AppContainer) {
                 // of anything that counts, and means it will lose its "Done" button for
                 // free the day the notifier starts honouring `isCompletable` — a button
                 // that would mark nothing, since this occurrence is never persisted.
-                kind = ItemKind.REMINDER,
-                category = RoutineCategory.GENERAL,
+                kind = ActivityKind.REMINDER,
+                category = ActivityCategory.GENERAL,
                 // NORMAL rather than URGENT: URGENT would also vibrate regardless of the
                 // user's choice, which would make the test lie about their settings.
                 priority = Priority.NORMAL,

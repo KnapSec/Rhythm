@@ -2,10 +2,10 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "40268852568f80acbf4aac3bf1e845d8",
+    "identityHash": "dcc3d1ebdf9269080c89848b464caf63",
     "entities": [
       {
-        "tableName": "routines",
+        "tableName": "activities",
         "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `description` TEXT, `emoji` TEXT, `kind` TEXT NOT NULL, `scheduleType` TEXT, `fixedTimeMinutes` INTEGER, `onceLocalDateTime` TEXT, `anchorPoint` TEXT, `anchorOffsetMinutes` INTEGER, `intervalEveryMinutes` INTEGER, `intervalStartMinutes` INTEGER, `intervalEndMinutes` INTEGER, `rangeStartMinutes` INTEGER, `rangeEndMinutes` INTEGER, `category` TEXT NOT NULL, `priority` TEXT NOT NULL, `repeatDaysMask` INTEGER NOT NULL, `enabled` INTEGER NOT NULL, `soundEnabled` INTEGER NOT NULL, `vibrateEnabled` INTEGER NOT NULL, `quietPolicy` TEXT NOT NULL, `createdAtEpochMillis` INTEGER NOT NULL)",
         "fields": [
           {
@@ -144,7 +144,7 @@
       },
       {
         "tableName": "occurrences",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`occurrenceKey` TEXT NOT NULL, `routineId` INTEGER NOT NULL, `title` TEXT NOT NULL, `description` TEXT, `emoji` TEXT, `kind` TEXT NOT NULL, `type` TEXT NOT NULL, `category` TEXT NOT NULL, `priority` TEXT NOT NULL, `dueAtEpochMillis` INTEGER NOT NULL, `localDateTime` TEXT NOT NULL, `localDate` TEXT NOT NULL, `endsAtEpochMillis` INTEGER, `status` TEXT NOT NULL, `intervalIndex` INTEGER, `intervalTotal` INTEGER, `quietPolicyApplied` TEXT, `deliveredLate` INTEGER NOT NULL, `completedAtEpochMillis` INTEGER, `snoozedUntilEpochMillis` INTEGER, `snoozeCount` INTEGER NOT NULL, `firstSeenEpochMillis` INTEGER NOT NULL, PRIMARY KEY(`occurrenceKey`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`occurrenceKey` TEXT NOT NULL, `activityId` INTEGER NOT NULL, `title` TEXT NOT NULL, `description` TEXT, `emoji` TEXT, `kind` TEXT NOT NULL, `type` TEXT NOT NULL, `category` TEXT NOT NULL, `priority` TEXT NOT NULL, `dueAtEpochMillis` INTEGER NOT NULL, `localDateTime` TEXT NOT NULL, `localDate` TEXT NOT NULL, `endsAtEpochMillis` INTEGER, `status` TEXT NOT NULL, `intervalIndex` INTEGER, `intervalTotal` INTEGER, `quietPolicyApplied` TEXT, `deliveredLate` INTEGER NOT NULL, `completedAtEpochMillis` INTEGER, `snoozedUntilEpochMillis` INTEGER, `snoozeCount` INTEGER NOT NULL, `firstSeenEpochMillis` INTEGER NOT NULL, PRIMARY KEY(`occurrenceKey`))",
         "fields": [
           {
             "fieldPath": "occurrenceKey",
@@ -153,8 +153,8 @@
             "notNull": true
           },
           {
-            "fieldPath": "routineId",
-            "columnName": "routineId",
+            "fieldPath": "activityId",
+            "columnName": "activityId",
             "affinity": "INTEGER",
             "notNull": true
           },
@@ -306,13 +306,13 @@
             "createSql": "CREATE INDEX IF NOT EXISTS `index_occurrences_status` ON `${TABLE_NAME}` (`status`)"
           },
           {
-            "name": "index_occurrences_routineId",
+            "name": "index_occurrences_activityId",
             "unique": false,
             "columnNames": [
-              "routineId"
+              "activityId"
             ],
             "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_occurrences_routineId` ON `${TABLE_NAME}` (`routineId`)"
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_occurrences_activityId` ON `${TABLE_NAME}` (`activityId`)"
           }
         ]
       },
@@ -342,7 +342,7 @@
       },
       {
         "tableName": "scheduled_alarms",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`slot` INTEGER NOT NULL, `occurrenceKey` TEXT NOT NULL, `routineId` INTEGER NOT NULL, `triggerAtEpochMillis` INTEGER NOT NULL, `method` TEXT NOT NULL, `armedAtEpochMillis` INTEGER NOT NULL, PRIMARY KEY(`slot`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`slot` INTEGER NOT NULL, `occurrenceKey` TEXT NOT NULL, `activityId` INTEGER NOT NULL, `triggerAtEpochMillis` INTEGER NOT NULL, `method` TEXT NOT NULL, `armedAtEpochMillis` INTEGER NOT NULL, PRIMARY KEY(`slot`))",
         "fields": [
           {
             "fieldPath": "slot",
@@ -357,8 +357,8 @@
             "notNull": true
           },
           {
-            "fieldPath": "routineId",
-            "columnName": "routineId",
+            "fieldPath": "activityId",
+            "columnName": "activityId",
             "affinity": "INTEGER",
             "notNull": true
           },
@@ -473,7 +473,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '40268852568f80acbf4aac3bf1e845d8')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'dcc3d1ebdf9269080c89848b464caf63')"
     ]
   }
 }

@@ -23,7 +23,7 @@ import com.knapsec.rhythm.core.model.Occurrence
 import com.knapsec.rhythm.core.model.OccurrenceStatus
 import com.knapsec.rhythm.ui.components.DayProgressRing
 import com.knapsec.rhythm.ui.components.EmptyState
-import com.knapsec.rhythm.ui.components.RoutineCard
+import com.knapsec.rhythm.ui.components.OccurrenceCard
 import java.time.Clock
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -103,7 +103,7 @@ fun TodayScreen(
             }
             items.forEach { occurrence ->
                 item(key = occurrence.key) {
-                    RoutineCard(
+                    OccurrenceCard(
                         occurrence = occurrence,
                         isNext = occurrence.key == nextKey,
                         onToggle = { onToggle(occurrence) },
