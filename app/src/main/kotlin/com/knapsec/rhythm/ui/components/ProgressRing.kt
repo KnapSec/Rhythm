@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.knapsec.rhythm.ui.theme.AmberInk
 
 /**
  * The day's completion, as a ring with the count inside.
@@ -44,11 +45,11 @@ fun DayProgressRing(
     )
     val complete = scheduled > 0 && completed == scheduled
     val track = MaterialTheme.colorScheme.surfaceVariant
-    val accent = if (complete) {
-        MaterialTheme.colorScheme.secondary
-    } else {
-        MaterialTheme.colorScheme.primary
-    }
+    // The completed ring uses AmberInk, not the fill amber. Both the arc and the numeral
+    // sit directly on the canvas, where `#F59E0B` measures 2.04:1 — failing WCAG's text
+    // minimum *and* its 3:1 floor for graphical objects. AmberInk is 4.52:1 there.
+    // See the amber rule on `AmberStreak` in ui/theme/Color.kt.
+    val accent = if (complete) AmberInk else MaterialTheme.colorScheme.primary
 
     Box(
         modifier = modifier

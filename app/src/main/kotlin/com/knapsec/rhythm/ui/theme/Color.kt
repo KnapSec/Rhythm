@@ -20,10 +20,35 @@ val IndigoOnPrimary = Color(0xFFFFFFFF)
 val IndigoContainer = Color(0xFFE4E1FB)
 val IndigoOnContainer = Color(0xFF1B1560)
 
+/**
+ * The reward amber, and the one rule that governs it.
+ *
+ * > **Amber is a FILL and a SURFACE. It is never ink on the canvas.**
+ *
+ * Measured, not guessed: `#F59E0B` on the `#FAF9F7` canvas is **2.04:1**, which fails
+ * WCAG's 4.5:1 for text *and* its 3:1 floor for graphical objects. A gold streak flame
+ * drawn straight onto the canvas is an accessibility defect, not a style choice — and it
+ * is the exact bug this comment exists to stop recurring.
+ *
+ * Used correctly it is excellent: as a fill with [AmberOnStreak] on top it measures
+ * 6.57:1. When amber genuinely must be the foreground, use [AmberInk].
+ */
 val AmberStreak = Color(0xFFF59E0B)
-val AmberOnStreak = Color(0xFF3A2400)
-val AmberContainer = Color(0xFFFDECC8)
-val AmberOnContainer = Color(0xFF432D00)
+val AmberOnStreak = Color(0xFF2E2B25)
+val AmberContainer = Color(0xFFFFEDD9)
+val AmberOnContainer = Color(0xFF2E2B25)
+
+/**
+ * Amber as a foreground on the canvas — a darkened tone, because the fill amber cannot
+ * legally be ink. 4.52:1 on canvas, and 4.76:1 with white on it.
+ *
+ * ⚠️ Do not pair this with [AmberContainer]: that combination measures 4.16:1 and misses
+ * AA. Amber ink belongs on the plain canvas.
+ */
+val AmberInk = Color(0xFFA16600)
+
+/** Dark-mode amber. The light-mode fill is over-saturated against a dark ground. */
+val AmberStreakDarkTone = Color(0xFFF3AE58)
 
 // ── Light surfaces (warm, not clinical) ──────────────────────────────────────
 val LightBackground = Color(0xFFFAF9F7)
