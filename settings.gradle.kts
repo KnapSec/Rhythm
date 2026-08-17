@@ -29,3 +29,6 @@ include(":app")
 // scheduling logic untestable without a device.
 include(":core:model")
 include(":core:schedule")
+
+// Persistence. Android-flavoured because Room and DataStore need a Context.
+include(":data")

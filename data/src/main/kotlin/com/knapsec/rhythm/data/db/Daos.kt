@@ -1,0 +1,223 @@
+package com.knapsec.rhythm.data.db
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface RoutineDao {
+
+    @Query("SELECT * FROM routines ORDER BY createdAtEpochMillis ASC")
+    fun observeAll(): Flow<List<RoutineEntity>>
+
+    @Query("SELECT * FROM routines WHERE enabled = 1")
+    suspend fun enabled(): List<RoutineEntity>
+
+    @Query("SELECT * FROM routines")
+    suspend fun all(): List<RoutineEntity>
+
+    @Query("SELECT * FROM routines WHERE id = :id")
+    suspend fun byId(id: Long): RoutineEntity?
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insert(routine: RoutineEntity): Long
+
+    @Upsert
+    suspend fun upsertAll(routines: List<RoutineEntity>)
+
+    @Upsert
+    suspend fun upsert(routine: RoutineEntity)
+
+    @Delete
+    suspend fun delete(routine: RoutineEntity)
+
+    @Query("DELETE FROM routines WHERE id = :id")
+    suspend fun deleteById(id: Long)
+
+    @Query("SELECT COUNT(*) FROM routines")
+    suspend fun count(): Int
+}
+
+/** One day's scheduled-versus-completed counts, computed by the database. */
+data class DayTallyRow(
+    val localDate: String,
+    val scheduled: Int,
+    val completed: Int,
+)
+
+@Dao
+interface OccurrenceDao {
+
+    @Upsert
+    suspend fun upsertAll(occurrences: List<OccurrenceEntity>)
+
+    @Query("SELECT * FROM occurrences WHERE occurrenceKey = :key")
+    suspend fun byKey(key: String): OccurrenceEntity?
+
+    @Query(
+        """
+        SELECT * FROM occurrences
+        WHERE localDate = :date
+        ORDER BY dueAtEpochMillis ASC
+        """,
+    )
+    fun observeDay(date: String): Flow<List<OccurrenceEntity>>
+
+    /**
+     * Occurrences that were due but never delivered. The late-delivery sweep uses this;
+     * it is what rescues the user when the alarm chain was broken by a reboot or a kill.
+     */
+    @Query(
+        """
+        SELECT * FROM occurrences
+        WHERE status = 'PENDING' AND dueAtEpochMillis < :nowMillis
+        ORDER BY dueAtEpochMillis ASC
+        """,
+    )
+    suspend fun pendingBefore(nowMillis: Long): List<OccurrenceEntity>
+
+    @Query(
+        """
+        SELECT * FROM occurrences
+        WHERE status = 'PENDING' AND dueAtEpochMillis >= :nowMillis
+        ORDER BY dueAtEpochMillis ASC
+        """,
+    )
+    suspend fun pendingAfter(nowMillis: Long): List<OccurrenceEntity>
+
+    @Query(
+        """
+        UPDATE occurrences
+        SET status = 'DONE', completedAtEpochMillis = :atMillis
+        WHERE occurrenceKey = :key
+        """,
+    )
+    suspend fun markDone(key: String, atMillis: Long)
+
+    @Query(
+        """
+        UPDATE occurrences
+        SET status = 'PENDING', completedAtEpochMillis = NULL
+        WHERE occurrenceKey = :key
+        """,
+    )
+    suspend fun markNotDone(key: String)
+
+    @Query(
+        """
+        UPDATE occurrences
+        SET status = 'SNOOZED',
+            snoozedUntilEpochMillis = :untilMillis,
+            snoozeCount = snoozeCount + 1
+        WHERE occurrenceKey = :key
+        """,
+    )
+    suspend fun markSnoozed(key: String, untilMillis: Long)
+
+    @Query("UPDATE occurrences SET status = :status WHERE occurrenceKey = :key")
+    suspend fun setStatus(key: String, status: String)
+
+    @Query("UPDATE occurrences SET deliveredLate = 1 WHERE occurrenceKey = :key")
+    suspend fun markDeliveredLate(key: String)
+
+    /**
+     * Removes future occurrences that no longer correspond to any current routine rule —
+     * the routine was edited, disabled or deleted.
+     *
+     * Strictly future-only. Rewriting the past would corrupt streaks, and a completed
+     * occurrence is a fact about what the user did, not a projection.
+     */
+    @Query(
+        """
+        DELETE FROM occurrences
+        WHERE dueAtEpochMillis > :nowMillis
+          AND status = 'PENDING'
+          AND occurrenceKey NOT IN (:keepKeys)
+        """,
+    )
+    suspend fun deleteFutureOrphans(nowMillis: Long, keepKeys: List<String>)
+
+    @Query("DELETE FROM occurrences WHERE routineId = :routineId AND dueAtEpochMillis > :nowMillis AND status = 'PENDING'")
+    suspend fun deleteFutureForRoutine(routineId: Long, nowMillis: Long)
+
+    /**
+     * Per-day tallies for streaks and badges.
+     *
+     * SKIPPED_QUIET is excluded from the denominator on purpose: a reminder the app
+     * deliberately withheld during quiet hours must not count against a perfect day.
+     */
+    @Query(
+        """
+        SELECT localDate AS localDate,
+               COUNT(*) AS scheduled,
+               SUM(CASE WHEN status = 'DONE' THEN 1 ELSE 0 END) AS completed
+        FROM occurrences
+        WHERE status != 'SKIPPED_QUIET'
+        GROUP BY localDate
+        ORDER BY localDate ASC
+        """,
+    )
+    suspend fun dayTallies(): List<DayTallyRow>
+
+    @Query("SELECT * FROM occurrences WHERE status = 'DONE'")
+    suspend fun completed(): List<OccurrenceEntity>
+
+    @Query("SELECT COUNT(*) FROM occurrences")
+    suspend fun count(): Int
+}
+
+@Dao
+interface BadgeDao {
+
+    @Query("SELECT * FROM badge_unlocks")
+    suspend fun all(): List<BadgeUnlockEntity>
+
+    @Query("SELECT * FROM badge_unlocks")
+    fun observeAll(): Flow<List<BadgeUnlockEntity>>
+
+    /** IGNORE, not REPLACE: the first unlock date is the true one and must never move. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun recordUnlocks(unlocks: List<BadgeUnlockEntity>)
+}
+
+@Dao
+interface AlarmDao {
+
+    @Query("SELECT * FROM scheduled_alarms ORDER BY triggerAtEpochMillis ASC")
+    suspend fun all(): List<ScheduledAlarmEntity>
+
+    @Query("SELECT slot FROM scheduled_alarms WHERE slot BETWEEN :lo AND :hi")
+    suspend fun usedSlots(lo: Int, hi: Int): List<Int>
+
+    @Query("SELECT * FROM scheduled_alarms WHERE occurrenceKey = :key")
+    suspend fun byOccurrence(key: String): ScheduledAlarmEntity?
+
+    @Upsert
+    suspend fun upsert(alarm: ScheduledAlarmEntity)
+
+    @Query("DELETE FROM scheduled_alarms WHERE slot = :slot")
+    suspend fun deleteSlot(slot: Int)
+
+    @Query("DELETE FROM scheduled_alarms")
+    suspend fun clear()
+}
+
+@Dao
+interface ReliabilityDao {
+
+    @Insert
+    suspend fun record(entry: ReliabilityLogEntity)
+
+    @Query("SELECT * FROM reliability_log ORDER BY recordedAtEpochMillis DESC LIMIT :limit")
+    suspend fun recent(limit: Int = 500): List<ReliabilityLogEntity>
+
+    @Query("DELETE FROM reliability_log WHERE recordedAtEpochMillis < :cutoffMillis")
+    suspend fun prune(cutoffMillis: Long)
+
+    @Query("SELECT MAX(firedAtEpochMillis) FROM reliability_log WHERE event = 'FIRED'")
+    suspend fun lastDeliveryMillis(): Long?
+}

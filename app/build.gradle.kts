@@ -5,7 +5,6 @@ plugins {
     alias(libs.plugins.kotlin.android)
     // Since Kotlin 2.0 the Compose compiler ships as a Kotlin plugin, not a separate artifact.
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.ksp)
 }
 
 android {
@@ -72,8 +71,8 @@ kotlin {
 }
 
 dependencies {
-    // Pure-JVM domain. :core:schedule re-exports :core:model via `api`.
-    implementation(project(":core:schedule"))
+    // :data re-exports :core:schedule via `api`, which in turn re-exports :core:model.
+    implementation(project(":data"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -92,12 +91,10 @@ dependencies {
     implementation(libs.androidx.material.icons.extended)
     implementation(libs.androidx.navigation.compose)
 
-    implementation(libs.androidx.room.runtime)
-    implementation(libs.androidx.room.ktx)
-    ksp(libs.androidx.room.compiler)
-
+    // Room and DataStore are deliberately NOT declared here. Persistence belongs to
+    // :data, which exposes repositories rather than DAOs — so a UI or receiver bug
+    // cannot reach past the repository and issue its own query.
     implementation(libs.androidx.work.runtime.ktx)
-    implementation(libs.androidx.datastore.preferences)
 
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.material3)
