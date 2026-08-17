@@ -72,6 +72,9 @@ kotlin {
 }
 
 dependencies {
+    // Pure-JVM domain. :core:schedule re-exports :core:model via `api`.
+    implementation(project(":core:schedule"))
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)

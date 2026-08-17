@@ -23,3 +23,9 @@ dependencyResolutionManagement {
 rootProject.name = "Rhythm"
 
 include(":app")
+
+// Pure Kotlin/JVM modules. They deliberately do NOT apply the Android plugin, so an
+// accidental `import android.*` fails to compile rather than quietly making the
+// scheduling logic untestable without a device.
+include(":core:model")
+include(":core:schedule")
