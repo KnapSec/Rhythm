@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Must match LightBackground in ui/theme/Color.kt, or launch flashes. -->
+    <color name="rhythm_window_background">#FAF9F7</color>
+    <color name="ic_launcher_background">#4F46E5</color>
+</resources>

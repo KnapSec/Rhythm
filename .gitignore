@@ -1,8 +1,32 @@
-node_modules/
+### Android / Gradle ###
+*.iml
+.gradle/
 build/
-dist/
-coverage/
+captures/
+.externalNativeBuild/
+.cxx/
+local.properties
+
+### Signing — NEVER commit these ###
+*.jks
+*.keystore
+keystore.properties
+release-signing.properties
+
+### IDE ###
+.idea/
+*.hprof
+
+### Build outputs ###
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+output.json
+
+### macOS ###
 .DS_Store
-*.log
-.env*
-!.env.example
+
+### Misc ###
+/scratch/

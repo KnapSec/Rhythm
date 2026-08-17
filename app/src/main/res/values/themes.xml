@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Compose supplies the real theme at runtime (see ui/theme/Theme.kt). This XML
+      theme only covers the window before Compose takes over, so it must match the
+      warm off-white canvas or the app flashes white-then-warm on launch.
+    -->
+    <style name="Theme.Rhythm" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/rhythm_window_background</item>
+        <item name="android:statusBarColor">@color/rhythm_window_background</item>
+        <item name="android:navigationBarColor">@color/rhythm_window_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

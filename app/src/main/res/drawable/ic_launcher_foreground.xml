@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Rhythm mark: three rising beats. Drawn inside the 72x72 adaptive-icon safe zone
+  (centred in the 108x108 viewport) so no launcher mask can clip it.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path
+        android:pathData="M42,63 L42,47"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="9"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M54,71 L54,37"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="9"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M66,65 L66,43"
+        android:strokeColor="#FBBF24"
+        android:strokeWidth="9"
+        android:strokeLineCap="round" />
+
+</vector>

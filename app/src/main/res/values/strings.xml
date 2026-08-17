@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  All user-visible text lives here, never inline in Compose. This keeps the app
+  translatable later without a rewrite, and makes copy reviewable in one place.
+-->
+<resources>
+    <string name="app_name">Rhythm</string>
+    <string name="app_tagline">Your day, gently on time.</string>
+</resources>

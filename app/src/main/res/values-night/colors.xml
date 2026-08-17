@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Night override of the base value. Must match DarkBackground in ui/theme/Color.kt. -->
+    <color name="rhythm_window_background">#121116</color>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      ══════════════════════════════════════════════════════════════════════════
+      THERE IS DELIBERATELY NO android.permission.INTERNET DECLARED HERE.
+
+      That absence IS Rhythm's privacy guarantee, enforced by the operating
+      system rather than promised in a policy document. Without it the app
+      physically cannot reach the network: no analytics, no crash reporting,
+      no telemetry, no cloud sync, no data egress of any kind.
+
+      Anyone can verify this by reading this file. Do not add it.
+      ══════════════════════════════════════════════════════════════════════════
+    -->
+
+    <application
+        android:name=".RhythmApp"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Rhythm">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.Rhythm">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+    </application>
+
+</manifest>

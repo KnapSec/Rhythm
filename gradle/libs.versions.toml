@@ -1,0 +1,85 @@
+# Rhythm dependency version catalogue.
+#
+# ⚠️ THESE VERSIONS ARE CONSTRAINED BY THE BUILD MACHINE. Read before bumping anything:
+#    ~/.claude/memory/Rhythm/version-matrix_v1_17-08-2026.md
+#
+# Hard constraints:
+#   * Gradle is pinned at 8.12 (already cached locally; a bump means a 130 MB download).
+#   * Only SDK platform android-36 and build-tools 36.1.0 are installed, and there is no
+#     sdkmanager to install more. So compileSdk can NEVER exceed 36.
+#   * AGP 8.10.x is the UNIQUE version that both runs on Gradle <= 8.12 AND supports
+#     compileSdk 36. AGP 8.11+ requires Gradle 8.13+. AGP 8.9 caps at compileSdk 35.
+#   * NOTE: "AGP 8.12" is NOT "Gradle 8.12" — AGP 8.12 needs Gradle 8.13.
+#
+# ☠️ DO NOT BUMP THESE — they silently require compileSdk 37 and will break the build:
+#   * androidx.core:core-ktx  -> 1.19.0  (needs compileSdk 37 + AGP 9.1.0)
+#   * androidx.compose:compose-bom -> 2026.08.00 (ui 1.12.0; needs compileSdk 37 + AGP 9.2.0)
+#   * androidx.lifecycle -> 2.11.0  (its COMPOSE artifacts need compileSdk 37 + AGP 9.1.0,
+#     even though the base artifacts report minCompileSdk 34. Caught by a real build failure.)
+
+[versions]
+agp = "8.10.1"
+kotlin = "2.3.21"
+# KSP decoupled from Kotlin's versioning at 2.3.0 — there is NO "2.3.21-2.0.x" artifact.
+ksp = "2.3.11"
+
+composeBom = "2026.06.01"     # newest BOM that still works at compileSdk 36
+coreKtx = "1.18.0"            # DO NOT bump to 1.19.0
+activityCompose = "1.13.0"
+# DO NOT bump to 2.11.0: its *Compose* artifacts (lifecycle-runtime-compose,
+# lifecycle-viewmodel-compose) require compileSdk 37 + AGP 9.1.0, even though the
+# base lifecycle artifacts do not. Verified by build failure on 17-08-2026.
+lifecycle = "2.10.0"
+navigationCompose = "2.9.8"
+
+room = "2.8.4"
+work = "2.11.2"
+datastore = "1.2.1"
+glance = "1.1.1"              # latest STABLE (1.2.0 is only RC)
+
+junit = "4.13.2"
+androidxJunit = "1.3.0"
+espresso = "3.7.0"
+
+[libraries]
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
+androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
+androidx-lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+androidx-lifecycle-process = { group = "androidx.lifecycle", name = "lifecycle-process", version.ref = "lifecycle" }
+
+androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+androidx-ui = { group = "androidx.compose.ui", name = "ui" }
+androidx-ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics" }
+androidx-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
+androidx-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
+androidx-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
+androidx-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
+androidx-material3 = { group = "androidx.compose.material3", name = "material3" }
+androidx-material-icons-extended = { group = "androidx.compose.material", name = "material-icons-extended" }
+
+androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
+
+androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
+androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+androidx-room-testing = { group = "androidx.room", name = "room-testing", version.ref = "room" }
+
+androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "work" }
+androidx-work-testing = { group = "androidx.work", name = "work-testing", version.ref = "work" }
+
+androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
+
+androidx-glance-appwidget = { group = "androidx.glance", name = "glance-appwidget", version.ref = "glance" }
+androidx-glance-material3 = { group = "androidx.glance", name = "glance-material3", version.ref = "glance" }
+
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxJunit" }
+androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
