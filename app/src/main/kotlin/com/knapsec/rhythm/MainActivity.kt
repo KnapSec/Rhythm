@@ -1,32 +1,49 @@
 package com.knapsec.rhythm
 
+import android.Manifest
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.knapsec.rhythm.ui.theme.RhythmTheme
+import com.knapsec.rhythm.ui.today.TodayScreen
+import com.knapsec.rhythm.ui.today.TodayViewModel
 
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        val container = (application as RhythmApp).container
+
         setContent {
             RhythmTheme {
+                NotificationPermissionGate()
+
+                val viewModel: TodayViewModel = viewModel(factory = TodayViewModel.factory(container))
+                val state by viewModel.state.collectAsStateWithLifecycle()
+
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    ScaffoldPlaceholder(modifier = Modifier.padding(innerPadding))
+                    TodayScreen(
+                        state = state,
+                        clock = container.clock,
+                        onToggle = viewModel::toggle,
+                        modifier = Modifier.padding(innerPadding),
+                    )
                 }
             }
         }
@@ -34,31 +51,27 @@ class MainActivity : ComponentActivity() {
 }
 
 /**
- * Temporary placeholder proving the toolchain, theme and Compose pipeline work
- * end to end. Replaced by the Today timeline in the UI step.
+ * Asks for POST_NOTIFICATIONS on Android 13+.
+ *
+ * Without this permission the entire app is decorative: alarms still fire, the database
+ * still updates, and the user sees nothing. It is requested on first launch rather than
+ * buried behind an onboarding step, because there is no version of Rhythm that works
+ * without it — and the Reliability screen reports it as a problem if it is ever denied.
  */
 @Composable
-private fun ScaffoldPlaceholder(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.fillMaxSize().padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text = stringResource(R.string.app_name),
-            style = MaterialTheme.typography.displaySmall,
-            color = MaterialTheme.colorScheme.primary,
-        )
-        Text(
-            text = stringResource(R.string.app_tagline),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
+private fun NotificationPermissionGate() {
+    val context = LocalContext.current
+    val launcher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { /* Denial is handled by the Reliability screen, not by nagging here. */ }
 
-@Preview(showBackground = true)
-@Composable
-private fun ScaffoldPlaceholderPreview() {
-    RhythmTheme { ScaffoldPlaceholder() }
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (!granted) launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
 }

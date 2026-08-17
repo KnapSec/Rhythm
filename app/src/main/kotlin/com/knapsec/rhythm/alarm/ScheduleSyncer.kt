@@ -18,6 +18,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Clock
 import java.time.Duration
+import java.time.LocalDate
 
 /** Why a sync ran. Recorded so the reliability log can show which path is doing the work. */
 enum class SyncReason { ALARM_FIRED, BOOT, TIME_CHANGED, PACKAGE_REPLACED, WATCHDOG, APP_FOREGROUND, DATA_EDIT, PERMISSION_CHANGED }
@@ -56,10 +57,18 @@ class ScheduleSyncer(
         val active = routines.enabled()
 
         // ── 1. Materialise the schedule ──────────────────────────────────────────
-        // The window reaches slightly into the past so that a reminder which came due
-        // while the device was off still exists as a row to be delivered late.
+        // Two different concerns meet here, and conflating them is a bug:
+        //
+        //   * How far back to MATERIALISE — must cover the whole of today, or the Today
+        //     screen shows a day that starts at whenever the app last synced. Opening
+        //     the app at 5pm should still show this morning.
+        //   * How late a reminder may still be DELIVERED — a separate, much shorter
+        //     window (LATE_GRACE), applied in the sweep below.
+        val startOfToday = LocalDate.now(clock).atStartOfDay(clock.zone).toInstant()
+        val from = minOf(startOfToday, now.minus(LATE_GRACE))
+
         val wanted = generator
-            .generate(active, settings, now.minus(LATE_GRACE), now.plus(HORIZON))
+            .generate(active, settings, from, now.plus(HORIZON))
             .let { quietHours.apply(it, active, settings) }
             .jitterCollisions()
 
