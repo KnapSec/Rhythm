@@ -154,8 +154,14 @@ interface OccurrenceDao {
     /**
      * Per-day tallies for streaks and badges.
      *
-     * SKIPPED_QUIET is excluded from the denominator on purpose: a reminder the app
-     * deliberately withheld during quiet hours must not count against a perfect day.
+     * Two exclusions, both deliberate:
+     *
+     *  - **Only ROUTINE counts.** A streak is meant to measure a habit. Letting a one-off
+     *    errand or a "leave in ten minutes" nudge feed it would make the number
+     *    flattering and meaningless — you could hold a 30-day streak having built no
+     *    habit whatsoever.
+     *  - **SKIPPED_QUIET is excluded from the denominator.** A reminder the app itself
+     *    withheld overnight must never count against a perfect day.
      */
     @Query(
         """
@@ -163,14 +169,15 @@ interface OccurrenceDao {
                COUNT(*) AS scheduled,
                SUM(CASE WHEN status = 'DONE' THEN 1 ELSE 0 END) AS completed
         FROM occurrences
-        WHERE status != 'SKIPPED_QUIET'
+        WHERE status != 'SKIPPED_QUIET' AND kind = 'ROUTINE'
         GROUP BY localDate
         ORDER BY localDate ASC
         """,
     )
     suspend fun dayTallies(): List<DayTallyRow>
 
-    @Query("SELECT * FROM occurrences WHERE status = 'DONE'")
+    /** Badge progress is habit progress, so it counts routines for the same reason. */
+    @Query("SELECT * FROM occurrences WHERE status = 'DONE' AND kind = 'ROUTINE'")
     suspend fun completed(): List<OccurrenceEntity>
 
     @Query("SELECT COUNT(*) FROM occurrences")

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ListAlt
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Today
 import androidx.compose.material.icons.rounded.WbSunny
@@ -17,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -33,6 +35,8 @@ import com.knapsec.rhythm.ui.routines.RoutinesScreen
 import com.knapsec.rhythm.ui.routines.RoutinesViewModel
 import com.knapsec.rhythm.ui.settings.ReliabilityScreen
 import com.knapsec.rhythm.ui.settings.SettingsScreen
+import com.knapsec.rhythm.ui.stats.StatsScreen
+import com.knapsec.rhythm.ui.stats.StatsViewModel
 import com.knapsec.rhythm.ui.templates.TemplatesScreen
 import com.knapsec.rhythm.ui.today.TodayScreen
 import com.knapsec.rhythm.ui.today.TodayViewModel
@@ -43,6 +47,7 @@ private sealed class Dest(val route: String) {
     data object Today : Dest("today")
     data object Routines : Dest("routines")
     data object Templates : Dest("templates")
+    data object Stats : Dest("stats")
     data object Settings : Dest("settings")
     data object Reliability : Dest("reliability")
 
@@ -54,10 +59,14 @@ private sealed class Dest(val route: String) {
 
 private data class Tab(val dest: Dest, val label: String, val icon: ImageVector)
 
+// Five destinations is Material's maximum, and Templates only just earns its place —
+// it is a discovery surface used a handful of times, unlike the other four. If a sixth
+// is ever needed, Templates is the one that should move inside Routines.
 private val TABS = listOf(
     Tab(Dest.Today, "Today", Icons.Rounded.Today),
     Tab(Dest.Routines, "Routines", Icons.AutoMirrored.Rounded.ListAlt),
-    Tab(Dest.Templates, "Templates", Icons.Rounded.WbSunny),
+    Tab(Dest.Stats, "Stats", Icons.Rounded.EmojiEvents),
+    Tab(Dest.Templates, "Browse", Icons.Rounded.WbSunny),
     Tab(Dest.Settings, "Settings", Icons.Rounded.Settings),
 )
 
@@ -145,6 +154,19 @@ fun RhythmNavHost(container: AppContainer, modifier: Modifier = Modifier) {
             }
 
             composable(Dest.Templates.route) { TemplatesScreen(container) }
+
+            composable(Dest.Stats.route) {
+                val vm: StatsViewModel = viewModel(factory = StatsViewModel.factory(container))
+                val state by vm.state.collectAsStateWithLifecycle()
+                // Recomputed whenever the tab is opened, not just on first composition —
+                // the user has almost certainly ticked something off since they last
+                // looked, and a stale streak is exactly the number they would notice.
+                LifecycleResumeEffect(Unit) {
+                    vm.refresh()
+                    onPauseOrDispose { }
+                }
+                StatsScreen(state = state)
+            }
 
             composable(Dest.Settings.route) {
                 SettingsScreen(
