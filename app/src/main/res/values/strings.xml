@@ -6,4 +6,38 @@
 <resources>
     <string name="app_name">Rhythm</string>
     <string name="app_tagline">Your day, gently on time.</string>
+
+    <!-- Notification channels. These names appear in Android's own settings screens,
+         so they have to make sense out of the app's context. -->
+    <string name="channel_group_reminders">Reminders</string>
+    <string name="channel_desc_reminders">Pops up when a routine is due.</string>
+    <string name="channel_deferred">Quiet hours catch-up</string>
+    <string name="channel_deferred_desc">A single summary of reminders held back overnight.</string>
+
+    <string name="priority_urgent">Urgent</string>
+    <string name="priority_normal">Normal</string>
+    <string name="priority_gentle">Gentle</string>
+
+    <string name="channel_suffix_sound_vibrate">sound and vibrate</string>
+    <string name="channel_suffix_sound">sound</string>
+    <string name="channel_suffix_vibrate">vibrate</string>
+    <string name="channel_suffix_silent">silent</string>
+
+    <!-- Notification actions and body text. -->
+    <string name="action_done">Done</string>
+    <string name="action_snooze">Snooze</string>
+    <string name="notification_late">Late</string>
+    <string name="notification_snoozed_until">Snoozed until %1$s</string>
+    <plurals name="deferred_summary">
+        <item quantity="one">%1$d reminder while you were asleep</item>
+        <item quantity="other">%1$d reminders while you were asleep</item>
+    </plurals>
+
+    <!-- Reliability. -->
+    <string name="channel_health">Rhythm status</string>
+    <string name="channel_health_desc">Tells you when reminders may not be firing.</string>
+    <string name="health_silent_title">Reminders may not be firing</string>
+    <string name="health_silent_body">Nothing has been delivered for a while. Open the reliability check.</string>
+    <string name="test_reminder_title">Test reminder</string>
+    <string name="test_reminder_body">If you can see and hear this, the pipeline works.</string>
 </resources>

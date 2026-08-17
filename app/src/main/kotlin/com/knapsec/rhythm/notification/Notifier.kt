@@ -1,0 +1,139 @@
+package com.knapsec.rhythm.notification
+
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import com.knapsec.rhythm.MainActivity
+import com.knapsec.rhythm.R
+import com.knapsec.rhythm.alarm.AlarmScheduler
+import com.knapsec.rhythm.alarm.ReminderActionReceiver
+import com.knapsec.rhythm.core.model.AppSettings
+import com.knapsec.rhythm.core.model.Occurrence
+import com.knapsec.rhythm.core.model.Priority
+
+/**
+ * Turns an occurrence into the notification the user actually sees.
+ *
+ * Note there is no `setGroup()` anywhere here. Grouping suppresses the heads-up pop-up
+ * for everything except the group summary, which would defeat the entire point of the
+ * app — a reminder sitting silently in the shade is a reminder that did not work.
+ */
+class Notifier(private val context: Context) {
+
+    fun notify(occurrence: Occurrence, settings: AppSettings, isLate: Boolean = false) {
+        val manager = NotificationManagerCompat.from(context)
+        if (!manager.areNotificationsEnabled()) return
+        val slot = notificationId(occurrence.key)
+
+        val sound = settings.soundEnabled && occurrenceWantsSound(occurrence)
+        val vibrate = settings.vibrationEnabled && occurrenceWantsVibrate(occurrence)
+        val channelId = Channels.idFor(occurrence.priority, sound, vibrate, settings.soundTone)
+        Channels.ensure(context, channelId, occurrence.priority, sound, vibrate, settings.soundTone)
+
+        val builder = NotificationCompat.Builder(context, channelId)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(occurrence.title)
+            .setContentText(occurrence.description ?: defaultBody(occurrence))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            // Still set for pre-O parity and for OEM skins that consult it.
+            .setPriority(priorityCompat(occurrence.priority))
+            .setWhen(occurrence.dueAt.toEpochMilli())
+            .setShowWhen(true)
+            // The user dismisses by acting, not by tapping the body — otherwise a stray
+            // tap silently marks nothing done and the reminder is gone.
+            .setAutoCancel(false)
+            .setOnlyAlertOnce(false)
+            .setContentIntent(openIntent(occurrence, slot))
+            .setDeleteIntent(actionIntent(occurrence, slot, AlarmScheduler.ACTION_DISMISS, "dismiss"))
+            .addAction(
+                R.drawable.ic_check,
+                context.getString(R.string.action_done),
+                actionIntent(occurrence, slot, AlarmScheduler.ACTION_DONE, "done"),
+            )
+            .addAction(
+                R.drawable.ic_snooze,
+                context.getString(R.string.action_snooze),
+                actionIntent(occurrence, slot, AlarmScheduler.ACTION_SNOOZE, "snooze"),
+            )
+
+        if (isLate) builder.setSubText(context.getString(R.string.notification_late))
+        if (occurrence.description != null) {
+            builder.setStyle(NotificationCompat.BigTextStyle().bigText(occurrence.description))
+        }
+
+        manager.notify(slot, builder.build())
+    }
+
+    fun cancel(slot: Int) = NotificationManagerCompat.from(context).cancel(slot)
+
+    private fun occurrenceWantsSound(occurrence: Occurrence) =
+        occurrence.priority != Priority.GENTLE
+
+    private fun occurrenceWantsVibrate(occurrence: Occurrence) =
+        occurrence.priority == Priority.URGENT
+
+    private fun defaultBody(occurrence: Occurrence): String =
+        occurrence.intervalIndex?.let { index ->
+            occurrence.intervalTotal?.let { total -> "$index of $total today" }
+        } ?: context.getString(R.string.app_tagline)
+
+    private fun priorityCompat(priority: Priority) = when (priority) {
+        Priority.URGENT, Priority.NORMAL -> NotificationCompat.PRIORITY_HIGH
+        Priority.GENTLE -> NotificationCompat.PRIORITY_LOW
+    }
+
+    private fun openIntent(occurrence: Occurrence, slot: Int): PendingIntent =
+        PendingIntent.getActivity(
+            context,
+            slot,
+            Intent(context, MainActivity::class.java).apply {
+                action = AlarmScheduler.ACTION_SHOW_OCCURRENCE
+                data = AlarmScheduler.occurrenceUri(occurrence.key, "open")
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            },
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
+    /**
+     * The `verb` becomes a Uri fragment, which is what keeps Done, Snooze and Dismiss
+     * distinct. They share a receiver and an occurrence key, and `filterEquals()` ignores
+     * extras — so without the fragment all three would resolve to one PendingIntent and
+     * whichever was created last would win every button.
+     */
+    private fun actionIntent(
+        occurrence: Occurrence,
+        slot: Int,
+        action: String,
+        verb: String,
+    ): PendingIntent = PendingIntent.getBroadcast(
+        context,
+        slot,
+        Intent(context, ReminderActionReceiver::class.java).apply {
+            this.action = action
+            data = AlarmScheduler.occurrenceUri(occurrence.key, verb)
+            putExtra(AlarmScheduler.EXTRA_OCCURRENCE_KEY, occurrence.key)
+            putExtra(AlarmScheduler.EXTRA_SLOT, slot)
+        },
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
+    companion object {
+        /**
+         * Notification ids are deliberately NOT drawn from the alarm slot pool, and a
+         * hash is acceptable here where it would not be for an alarm.
+         *
+         * The two have different failure modes. A colliding alarm request code cancels
+         * the wrong alarm — silent, permanent, and the user simply never gets a reminder.
+         * A colliding notification id merely means one visible notification replaces
+         * another, and at most a handful are ever on screen at once, so the probability
+         * is negligible and the consequence is cosmetic.
+         *
+         * Using the key's hash also means the id can be recomputed anywhere the key is
+         * known — the receiver, the late-delivery sweep, the widget — without threading
+         * a slot through or reserving one from a pool that exists to serve alarms.
+         */
+        fun notificationId(occurrenceKey: String): Int = occurrenceKey.hashCode()
+    }
+}

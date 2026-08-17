@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!--
       ══════════════════════════════════════════════════════════════════════════
@@ -10,13 +11,80 @@
       physically cannot reach the network: no analytics, no crash reporting,
       no telemetry, no cloud sync, no data egress of any kind.
 
-      Anyone can verify this by reading this file. Do not add it.
+      Anyone can verify this by reading this file, or by running
+      `aapt2 dump permissions` against a release APK. Do not add it.
+
+      Also deliberately absent: ACCESS_NOTIFICATION_POLICY. Rhythm never
+      overrides your Do Not Disturb. Quiet hours is the app's own answer to
+      night-time reminders, and it does not need to fight a system setting to
+      work. Both reference apps request it; we chose not to.
       ══════════════════════════════════════════════════════════════════════════
     -->
+
+    <!--
+      WorkManager's own manifest contributes ACCESS_NETWORK_STATE and FOREGROUND_SERVICE
+      through manifest merging, even though Rhythm uses neither. They are stripped here.
+
+      ACCESS_NETWORK_STATE cannot transmit anything — only INTERNET can, and that is
+      absent — so this is not a hole in the guarantee. It is removed because a network
+      permission sitting in the permission list of an app whose entire pitch is "nothing
+      leaves your phone" invites exactly the suspicion the design exists to avoid, and
+      "trust me, that one is harmless" is a poor answer in an open-source project.
+
+      Rhythm's watchdog schedules periodic work with NO constraints, so nothing here
+      needs to observe connectivity. The emulator verification step confirms the watchdog
+      still runs with these removed.
+    -->
+    <uses-permission
+        android:name="android.permission.ACCESS_NETWORK_STATE"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.FOREGROUND_SERVICE"
+        tools:node="remove" />
+
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!--
+      Exact alarms.
+        API 26–30 : no permission required.
+        API 31–32 : SCHEDULE_EXACT_ALARM, auto-granted — hence maxSdkVersion.
+        API 33+   : USE_EXACT_ALARM, granted at install and NOT user-revocable.
+
+      USE_EXACT_ALARM is the important one. Since Android 14, SCHEDULE_EXACT_ALARM
+      is DENIED BY DEFAULT on new installs, which would leave Rhythm silent until
+      the user hunted down a settings screen. Google Play restricts USE_EXACT_ALARM
+      to alarm and calendar class apps; Rhythm is distributed as a sideloaded APK,
+      and its core function genuinely is firing timed alerts.
+    -->
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!--
+      Battery-optimisation exemption. Play policy prohibits requesting this directly
+      except where the core function is affected; sideloaded, it is the single most
+      effective fix for reminders going quiet after a few days. The Reliability screen
+      also offers the non-restricted settings-list fallback.
+    -->
+    <uses-permission
+        android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
+        tools:ignore="BatteryLife" />
+
+    <!-- Reads only our OWN app standby bucket, to explain in the Reliability screen
+         why delivery may be degraded. No grant is needed for one's own package. -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
 
     <application
         android:name=".RhythmApp"
         android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
@@ -33,6 +101,48 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!--
+          Fires a reminder. Not exported: the only thing that can trigger it is
+          AlarmManager, acting through a PendingIntent that carries our own uid.
+        -->
+        <receiver
+            android:name=".alarm.ReminderReceiver"
+            android:exported="false" />
+
+        <!-- "Done" and "Snooze" from the notification, without opening the app. -->
+        <receiver
+            android:name=".alarm.ReminderActionReceiver"
+            android:exported="false" />
+
+        <!--
+          Re-arms the alarm chain. exported="true" is REQUIRED for system broadcasts.
+
+          Note there is no LOCKED_BOOT_COMPLETED filter: before first unlock the Room
+          database is credential-encrypted and unreadable, so a receiver that woke then
+          could not read the schedule to arm anything.
+        -->
+        <receiver
+            android:name=".alarm.RescheduleReceiver"
+            android:exported="true"
+            android:directBootAware="false">
+            <intent-filter android:priority="900">
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <!-- Legacy OEM fast-boot broadcasts. Harmless where unused. -->
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <!-- Rhythm is a day-based app; widgets and the timeline must roll over. -->
+                <action android:name="android.intent.action.DATE_CHANGED" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
 
     </application>
 

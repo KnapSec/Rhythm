@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 12+ backup rules.
+
+  Rhythm keeps everything on the device, which creates one real risk this must answer:
+  lose the phone, lose the history. Auto Backup is encrypted, free, and needs no account
+  of ours, so it is worth having as a safety net.
+
+  It is a net, not the plan. The reliable path is the app's own export/import, because
+  the user chooses when it happens and can see the file. Auto Backup only runs on the
+  system's schedule and is silently skipped in several conditions.
+
+  Everything is allow-listed explicitly rather than relying on the default "back up
+  everything": a future feature that writes a cache or a token to disk should not be
+  swept into a cloud backup just because nobody updated this file.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <!-- Routines, occurrence history, badge unlocks. -->
+        <include domain="database" path="rhythm.db" />
+        <include domain="database" path="rhythm.db-wal" />
+        <include domain="database" path="rhythm.db-shm" />
+        <!-- Settings (DataStore writes under files/datastore/). -->
+        <include domain="file" path="datastore/" />
+    </cloud-backup>
+
+    <device-transfer>
+        <include domain="database" path="rhythm.db" />
+        <include domain="database" path="rhythm.db-wal" />
+        <include domain="database" path="rhythm.db-shm" />
+        <include domain="file" path="datastore/" />
+    </device-transfer>
+</data-extraction-rules>

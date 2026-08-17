@@ -1,0 +1,52 @@
+package com.knapsec.rhythm.alarm
+
+import com.knapsec.rhythm.data.repository.AlarmRepository
+import com.knapsec.rhythm.data.repository.AlarmSlots
+import com.knapsec.rhythm.data.repository.ArmedAlarm
+import com.knapsec.rhythm.data.repository.OccurrenceRepository
+import com.knapsec.rhythm.data.settings.SettingsRepository
+import java.time.Clock
+import java.time.Instant
+
+/**
+ * Re-arms a snoozed reminder.
+ *
+ * Snoozes get their own slot range so they cannot starve the main chain: a user who
+ * snoozes ten things in a row must not exhaust the pool the scheduler needs to arm the
+ * next real reminder.
+ *
+ * A snooze uses the same delivery method as the chain, so it inherits the same Doze
+ * guarantees — a snoozed reminder that quietly becomes inexact would be worse than not
+ * offering snooze at all.
+ */
+class SnoozeScheduler(
+    private val clock: Clock,
+    private val alarms: AlarmRepository,
+    private val occurrences: OccurrenceRepository,
+    private val settings: SettingsRepository,
+    private val scheduler: AlarmScheduler,
+) {
+
+    suspend fun arm(occurrenceKey: String, until: Instant) {
+        val occurrence = occurrences.byKey(occurrenceKey) ?: return
+
+        // Release any previous snooze for this occurrence, or repeated snoozing would
+        // leak a slot each time round.
+        alarms.byOccurrence(occurrenceKey)?.let {
+            scheduler.cancel(it.slot, occurrenceKey)
+            alarms.release(it.slot)
+        }
+
+        val slot = alarms.acquireSlot(AlarmSlots.SNOOZE) ?: return
+        val method = scheduler.methodFor(settings.current().maxReliabilityMode)
+        val alarm = ArmedAlarm(
+            slot = slot,
+            occurrenceKey = occurrenceKey,
+            routineId = occurrence.routineId,
+            triggerAt = until,
+            method = method,
+        )
+        alarms.record(alarm, armedAt = clock.instant())
+        scheduler.arm(alarm)
+    }
+}
