@@ -1,6 +1,7 @@
 package com.knapsec.rhythm.data.db
 
 import com.knapsec.rhythm.core.model.AnchorPoint
+import com.knapsec.rhythm.core.model.ItemKind
 import com.knapsec.rhythm.core.model.Occurrence
 import com.knapsec.rhythm.core.model.OccurrenceStatus
 import com.knapsec.rhythm.core.model.Priority
@@ -34,6 +35,8 @@ fun RoutineEntity.toDomain(): Routine = Routine(
     id = id,
     title = title,
     description = description,
+    emoji = emoji,
+    kind = enumValueOf<ItemKind>(kind),
     schedule = toSchedule(),
     category = enumValueOf<RoutineCategory>(category),
     priority = enumValueOf<Priority>(priority),
@@ -52,10 +55,17 @@ fun RoutineEntity.toDomain(): Routine = Routine(
  * not something to paper over with a default — silently substituting midnight would
  * give the user a reminder at a time they never asked for. So this throws.
  */
-private fun RoutineEntity.toSchedule(): Schedule =
-    when (enumValueOf<ScheduleType>(scheduleType)) {
+private fun RoutineEntity.toSchedule(): Schedule? =
+    when (scheduleType?.let { enumValueOf<ScheduleType>(it) }) {
+        // Undated — a backlog task with no time yet.
+        null -> null
+
         ScheduleType.FIXED -> Schedule.Fixed(
             time = requireColumn(fixedTimeMinutes, "fixedTimeMinutes").toLocalTime(),
+        )
+
+        ScheduleType.ONCE -> Schedule.Once(
+            at = LocalDateTime.parse(requireColumn(onceLocalDateTime, "onceLocalDateTime")),
         )
 
         ScheduleType.ANCHOR -> Schedule.Anchor(
@@ -89,7 +99,9 @@ fun Routine.toEntity(): RoutineEntity {
         id = id,
         title = title,
         description = description,
-        scheduleType = schedule.type.name,
+        emoji = emoji,
+        kind = kind.name,
+        scheduleType = schedule?.type?.name,
         category = category.name,
         priority = priority.name,
         repeatDaysMask = repeatDays.toMask(),
@@ -100,7 +112,9 @@ fun Routine.toEntity(): RoutineEntity {
         createdAtEpochMillis = createdAtEpochMillis,
     )
     return when (val s = schedule) {
+        null -> base
         is Schedule.Fixed -> base.copy(fixedTimeMinutes = s.time.toMinutes())
+        is Schedule.Once -> base.copy(onceLocalDateTime = s.at.toString())
         is Schedule.Anchor -> base.copy(
             anchorPoint = s.anchor.name,
             anchorOffsetMinutes = s.offset.toMinutes().toInt(),
@@ -124,6 +138,8 @@ fun OccurrenceEntity.toDomain(): Occurrence = Occurrence(
     routineId = routineId,
     title = title,
     description = description,
+    emoji = emoji,
+    kind = enumValueOf<ItemKind>(kind),
     type = enumValueOf<ScheduleType>(type),
     category = enumValueOf<RoutineCategory>(category),
     priority = enumValueOf<Priority>(priority),
@@ -142,6 +158,8 @@ fun Occurrence.toEntity(): OccurrenceEntity = OccurrenceEntity(
     routineId = routineId,
     title = title,
     description = description,
+    emoji = emoji,
+    kind = kind.name,
     type = type.name,
     category = category.name,
     priority = priority.name,

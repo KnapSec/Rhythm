@@ -29,11 +29,23 @@ data class RoutineEntity(
     val title: String,
     val description: String?,
 
-    /** Discriminator for the type-specific columns below. [com.knapsec.rhythm.core.model.ScheduleType] name. */
-    val scheduleType: String,
+    /** User-chosen emoji, or null to fall back to the category icon. */
+    val emoji: String? = null,
+
+    /** [com.knapsec.rhythm.core.model.ItemKind] name — ROUTINE, TASK or REMINDER. */
+    val kind: String = "ROUTINE",
+
+    /**
+     * Discriminator for the type-specific columns below, or **null for an undated item**
+     * — a task in the backlog that has no time yet and therefore fires nothing.
+     */
+    val scheduleType: String? = null,
 
     // FIXED
     val fixedTimeMinutes: Int? = null,
+
+    // ONCE — a single moment, stored as an ISO local date-time
+    val onceLocalDateTime: String? = null,
 
     // ANCHOR
     val anchorPoint: String? = null,
@@ -84,6 +96,8 @@ data class OccurrenceEntity(
     // without a second query while the device is waking from Doze.
     val title: String,
     val description: String?,
+    val emoji: String? = null,
+    val kind: String = "ROUTINE",
     val type: String,
     val category: String,
     val priority: String,
@@ -103,6 +117,17 @@ data class OccurrenceEntity(
     val completedAtEpochMillis: Long? = null,
     val snoozedUntilEpochMillis: Long? = null,
     val snoozeCount: Int = 0,
+
+    /**
+     * When Rhythm first became aware of this occurrence.
+     *
+     * This distinguishes a reminder we scheduled and failed to deliver from one that was
+     * simply backfilled as history. Installing the app at 3pm materialises the whole of
+     * today, including this morning — but those were never scheduled, so calling them
+     * "missed" would tell a brand-new user they have already failed. If firstSeen is at
+     * or after dueAt, the occurrence is history, not a failure.
+     */
+    val firstSeenEpochMillis: Long = 0,
 )
 
 /**

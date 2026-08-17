@@ -72,7 +72,7 @@ class ScheduleSyncer(
             .let { quietHours.apply(it, active, settings) }
             .jitterCollisions()
 
-        occurrences.upsertAll(wanted)
+        occurrences.upsertAll(wanted, now)
         // Future-only, and only PENDING. A completed occurrence is a fact about what the
         // user did; a routine edited today must not rewrite yesterday.
         occurrences.pruneFutureOrphans(now, wanted.map { it.key })

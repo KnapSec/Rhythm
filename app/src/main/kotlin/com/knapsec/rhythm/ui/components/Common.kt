@@ -8,7 +8,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.LocalDrink
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.SelfImprovement
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +44,24 @@ fun colorFor(category: RoutineCategory): Color = when (category) {
     RoutineCategory.NUTRITION -> CategoryColors.Nutrition
     RoutineCategory.SLEEP -> CategoryColors.Sleep
     RoutineCategory.GENERAL -> CategoryColors.General
+}
+
+/**
+ * An icon for each category.
+ *
+ * A coloured dot alone is weak: it carries no meaning until you learn the key, it is
+ * invisible to anyone with a colour vision deficiency, and nine identical rows
+ * distinguished only by hue read as a list of nothing. An icon is recognisable at a
+ * glance and survives greyscale, so every routine gets one.
+ */
+fun iconFor(category: RoutineCategory): ImageVector = when (category) {
+    RoutineCategory.HEALTH -> Icons.Rounded.FavoriteBorder
+    RoutineCategory.FOCUS -> Icons.Rounded.Bolt
+    RoutineCategory.MINDFULNESS -> Icons.Rounded.SelfImprovement
+    RoutineCategory.MOVEMENT -> Icons.AutoMirrored.Rounded.DirectionsRun
+    RoutineCategory.NUTRITION -> Icons.Rounded.LocalDrink
+    RoutineCategory.SLEEP -> Icons.Rounded.Bedtime
+    RoutineCategory.GENERAL -> Icons.Rounded.Schedule
 }
 
 fun labelFor(category: RoutineCategory): String = when (category) {

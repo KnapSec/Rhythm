@@ -1,0 +1,97 @@
+package com.knapsec.rhythm.ui.components
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+
+/**
+ * The day's completion, as a ring with the count inside.
+ *
+ * This replaced a thin horizontal progress bar, which had the fatal property of being
+ * invisible at zero — so on the morning of a fresh day, when encouragement matters most,
+ * the screen showed nothing at all. A ring always has presence: the track is visible
+ * even when the progress is not.
+ *
+ * It turns amber on completion because amber is Rhythm's reward colour and nothing else
+ * on the screen is allowed to use it. That is what makes finishing a day feel like it
+ * registered.
+ */
+@Composable
+fun DayProgressRing(
+    completed: Int,
+    scheduled: Int,
+    modifier: Modifier = Modifier,
+    size: androidx.compose.ui.unit.Dp = 64.dp,
+) {
+    val target = if (scheduled == 0) 0f else completed.toFloat() / scheduled
+    val progress by animateFloatAsState(
+        targetValue = target,
+        animationSpec = spring(dampingRatio = 0.75f, stiffness = 180f),
+        label = "dayRing",
+    )
+    val complete = scheduled > 0 && completed == scheduled
+    val track = MaterialTheme.colorScheme.surfaceVariant
+    val accent = if (complete) {
+        MaterialTheme.colorScheme.secondary
+    } else {
+        MaterialTheme.colorScheme.primary
+    }
+
+    Box(
+        modifier = modifier
+            .size(size)
+            .semantics { contentDescription = "$completed of $scheduled routines done today" },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(modifier = Modifier.size(size)) {
+            val stroke = 7.dp.toPx()
+            val inset = stroke / 2f
+            drawArc(
+                color = track,
+                startAngle = 0f,
+                sweepAngle = 360f,
+                useCenter = false,
+                topLeft = androidx.compose.ui.geometry.Offset(inset, inset),
+                size = androidx.compose.ui.geometry.Size(
+                    this.size.width - stroke,
+                    this.size.height - stroke,
+                ),
+                style = Stroke(width = stroke, cap = StrokeCap.Round),
+            )
+            if (progress > 0f) {
+                drawArc(
+                    color = accent,
+                    // Starts at twelve o'clock, which is where a person expects a dial
+                    // to begin.
+                    startAngle = -90f,
+                    sweepAngle = 360f * progress,
+                    useCenter = false,
+                    topLeft = androidx.compose.ui.geometry.Offset(inset, inset),
+                    size = androidx.compose.ui.geometry.Size(
+                        this.size.width - stroke,
+                        this.size.height - stroke,
+                    ),
+                    style = Stroke(width = stroke, cap = StrokeCap.Round),
+                )
+            }
+        }
+        Text(
+            text = if (complete) "✓" else "$completed",
+            style = MaterialTheme.typography.titleLarge,
+            color = accent,
+        )
+    }
+}

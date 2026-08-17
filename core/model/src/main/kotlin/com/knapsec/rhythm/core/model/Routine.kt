@@ -12,7 +12,27 @@ data class Routine(
     val id: Long,
     val title: String,
     val description: String? = null,
-    val schedule: Schedule,
+
+    /**
+     * A user-chosen emoji shown instead of the category icon.
+     *
+     * Optional on purpose: a routine is perfectly usable without one, and the category
+     * icon is a sensible fallback. But letting people pick their own mark is what turns
+     * a list of nine similar rows into *their* list — and it lets each person set the
+     * app's tone rather than having one imposed.
+     */
+    val emoji: String? = null,
+
+    val kind: ItemKind = ItemKind.ROUTINE,
+
+    /**
+     * Null means undated — a task sitting in the backlog with no time yet.
+     *
+     * An undated item generates no occurrences and fires no notification. It exists so
+     * that "I must do this at some point" has somewhere to live other than the user's
+     * head, and becomes real the moment they give it a time.
+     */
+    val schedule: Schedule?,
     val category: RoutineCategory = RoutineCategory.GENERAL,
     val priority: Priority = Priority.NORMAL,
     val repeatDays: Set<DayOfWeek> = ALL_DAYS,
@@ -26,8 +46,19 @@ data class Routine(
         require(title.isNotBlank()) { "Routine title must not be blank" }
     }
 
-    /** True if this routine should produce occurrences on the given weekday. */
-    fun runsOn(day: DayOfWeek): Boolean = enabled && day in repeatDays
+    /**
+     * True if this item should produce occurrences on the given weekday.
+     *
+     * A one-off is pinned to its own date rather than to weekdays, so the repeat-days
+     * test does not apply to it — the generator resolves it by date instead.
+     */
+    fun runsOn(day: DayOfWeek): Boolean = when {
+        !enabled -> false
+        schedule is Schedule.Once -> true
+        else -> day in repeatDays
+    }
+
+    val isUndated: Boolean get() = schedule == null
 
     companion object {
         val ALL_DAYS: Set<DayOfWeek> = DayOfWeek.entries.toSet()

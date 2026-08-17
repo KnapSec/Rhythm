@@ -124,9 +124,21 @@ class OccurrenceGenerator(private val clock: Clock) {
         to: Instant,
     ) {
         when (val schedule = routine.schedule) {
+            // Undated: a task in the backlog with no time yet. It exists, but it has
+            // nothing to fire and belongs on no day.
+            null -> return
+
             is Schedule.Fixed -> {
                 val zdt = resolve(date, schedule.time)
                 addIfInWindow(out, routine, zdt, from, to)
+            }
+
+            // Pinned to its own date, so it is emitted once — on that date only — rather
+            // than on every day the outer loop walks.
+            is Schedule.Once -> {
+                if (date == schedule.at.toLocalDate()) {
+                    addIfInWindow(out, routine, resolve(schedule.at), from, to)
+                }
             }
 
             is Schedule.Anchor -> {
@@ -217,12 +229,15 @@ class OccurrenceGenerator(private val clock: Clock) {
         // The local date-time recorded is the one the zone actually resolved to, so on a
         // spring-forward day a 02:30 routine honestly reports itself as 03:30.
         val local = zdt.toLocalDateTime()
+        val schedule = routine.schedule ?: return
         out += Occurrence(
             key = OccurrenceKey.of(routine.id, local),
             routineId = routine.id,
             title = routine.title,
             description = routine.description,
-            type = routine.schedule.type,
+            emoji = routine.emoji,
+            kind = routine.kind,
+            type = schedule.type,
             category = routine.category,
             priority = routine.priority,
             dueAt = dueAt,

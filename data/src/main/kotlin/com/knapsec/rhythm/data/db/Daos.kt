@@ -68,13 +68,20 @@ interface OccurrenceDao {
     fun observeDay(date: String): Flow<List<OccurrenceEntity>>
 
     /**
-     * Occurrences that were due but never delivered. The late-delivery sweep uses this;
+     * Occurrences we scheduled and failed to deliver. The late-delivery sweep uses this;
      * it is what rescues the user when the alarm chain was broken by a reboot or a kill.
+     *
+     * The `firstSeen < dueAt` clause is what keeps it honest. Installing the app at 3pm
+     * backfills the whole of today, and those morning occurrences are history rather than
+     * failures — they must never be notified late, and must never be branded "missed".
+     * They stay PENDING so the user can still tick off something they genuinely did.
      */
     @Query(
         """
         SELECT * FROM occurrences
-        WHERE status = 'PENDING' AND dueAtEpochMillis < :nowMillis
+        WHERE status = 'PENDING'
+          AND dueAtEpochMillis < :nowMillis
+          AND firstSeenEpochMillis < dueAtEpochMillis
         ORDER BY dueAtEpochMillis ASC
         """,
     )

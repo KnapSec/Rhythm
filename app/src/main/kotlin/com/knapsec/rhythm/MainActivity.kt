@@ -8,20 +8,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import com.knapsec.rhythm.ui.RhythmNavHost
 import com.knapsec.rhythm.ui.theme.RhythmTheme
-import com.knapsec.rhythm.ui.today.TodayScreen
-import com.knapsec.rhythm.ui.today.TodayViewModel
 
 class MainActivity : ComponentActivity() {
 
@@ -33,18 +25,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             RhythmTheme {
                 NotificationPermissionGate()
-
-                val viewModel: TodayViewModel = viewModel(factory = TodayViewModel.factory(container))
-                val state by viewModel.state.collectAsStateWithLifecycle()
-
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    TodayScreen(
-                        state = state,
-                        clock = container.clock,
-                        onToggle = viewModel::toggle,
-                        modifier = Modifier.padding(innerPadding),
-                    )
-                }
+                RhythmNavHost(container = container)
             }
         }
     }

@@ -23,14 +23,17 @@ class OccurrenceRepository(private val dao: OccurrenceDao) {
      * completion. Regenerating the schedule must never quietly un-complete something the
      * user already ticked off.
      */
-    suspend fun upsertAll(occurrences: List<Occurrence>) {
+    suspend fun upsertAll(occurrences: List<Occurrence>, now: Instant) {
         if (occurrences.isEmpty()) return
         val existing = occurrences.mapNotNull { dao.byKey(it.key) }.associateBy { it.occurrenceKey }
         val rows = occurrences.map { generated ->
             val prior = existing[generated.key]
             val row = generated.toEntity()
             if (prior == null) {
-                row
+                // Stamped once, on creation, and never touched again — it is the record
+                // of when we first knew, which is what separates a genuine miss from
+                // backfilled history.
+                row.copy(firstSeenEpochMillis = now.toEpochMilli())
             } else {
                 // Keep everything the user did; refresh only what the schedule owns.
                 prior.copy(

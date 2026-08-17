@@ -20,12 +20,28 @@ import java.time.LocalDate
 
 data class TodayUiState(
     val date: LocalDate,
-    val occurrences: List<Occurrence> = emptyList(),
+    private val allOccurrences: List<Occurrence> = emptyList(),
     val streak: Int = 0,
     val loading: Boolean = true,
 ) {
-    val completed: Int get() = occurrences.count { it.status == OccurrenceStatus.DONE }
-    val scheduled: Int get() = occurrences.count { it.status != OccurrenceStatus.SKIPPED_QUIET }
+    /**
+     * What the timeline actually shows.
+     *
+     * A completed one-off task drops off: it is done, and leaving it ticked is clutter.
+     * A completed routine stays, because seeing the shape of the day you had is the
+     * whole point of a habit tracker.
+     */
+    val occurrences: List<Occurrence> get() = allOccurrences.filterNot {
+        it.hiddenWhenDone && it.status == OccurrenceStatus.DONE
+    }
+
+    /** Reminders have nothing to complete, so they are not part of the day's score. */
+    private val scorable: List<Occurrence> get() = allOccurrences.filter {
+        it.isCompletable && it.status != OccurrenceStatus.SKIPPED_QUIET
+    }
+
+    val completed: Int get() = scorable.count { it.status == OccurrenceStatus.DONE }
+    val scheduled: Int get() = scorable.size
     val allDone: Boolean get() = scheduled > 0 && completed == scheduled
 }
 
@@ -39,7 +55,7 @@ class TodayViewModel(private val container: AppContainer) : ViewModel() {
         selectedDate.flatMapLatest { container.occurrences.observeDay(it) },
         streakFlow(),
     ) { date, occurrences, streak ->
-        TodayUiState(date = date, occurrences = occurrences, streak = streak, loading = false)
+        TodayUiState(date = date, allOccurrences = occurrences, streak = streak, loading = false)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),

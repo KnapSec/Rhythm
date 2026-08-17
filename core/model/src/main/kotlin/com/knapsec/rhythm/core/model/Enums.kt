@@ -1,7 +1,38 @@
 package com.knapsec.rhythm.core.model
 
-/** How a routine's times are derived. */
-enum class ScheduleType { FIXED, ANCHOR, INTERVAL, RANGE }
+/**
+ * What kind of thing this is.
+ *
+ * All three share the schedule engine, the alarm pipeline and the notification stack —
+ * the kind changes only three behaviours, and each one exists for a reason:
+ *
+ *  - **Streaks count routines only.** A streak is meant to measure a habit. Letting a
+ *    one-off errand or a "leave in ten minutes" nudge feed it would make the number
+ *    flattering and meaningless.
+ *  - **Completed tasks disappear.** A finished errand is done; leaving it ticked on
+ *    Today is clutter. A completed routine stays, because seeing the day you had is
+ *    the point.
+ *  - **Reminders have nothing to tick.** "Leave now" is not an achievement, and
+ *    offering a checkbox invites guilt for not pressing it.
+ */
+enum class ItemKind {
+    /** A recurring habit. Repeats, builds streaks, stays visible once done. */
+    ROUTINE,
+
+    /** A one-off thing to do. May be undated. Drops off the list once completed. */
+    TASK,
+
+    /** A nudge at a time. Fires, then goes. No completion, never affects streaks. */
+    REMINDER,
+    ;
+
+    val countsTowardStreaks: Boolean get() = this == ROUTINE
+    val isCompletable: Boolean get() = this != REMINDER
+    val hidesWhenDone: Boolean get() = this == TASK
+}
+
+/** How an item's times are derived. */
+enum class ScheduleType { FIXED, ANCHOR, INTERVAL, RANGE, ONCE }
 
 /** The two movable points a routine can hang off. */
 enum class AnchorPoint { WAKE, SLEEP }

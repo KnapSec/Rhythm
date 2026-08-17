@@ -13,9 +13,20 @@ sealed interface Schedule {
 
     val type: ScheduleType
 
-    /** A specific clock time. "Supplements at 08:00." */
+    /** A specific clock time, repeating on the item's chosen days. "Supplements at 08:00." */
     data class Fixed(val time: LocalTime) : Schedule {
         override val type get() = ScheduleType.FIXED
+    }
+
+    /**
+     * A single moment, once. "Call the dentist, Thursday at 10:00."
+     *
+     * Unlike every other schedule this is tied to a specific date rather than a clock
+     * time that recurs, so an item's repeat-days are irrelevant to it and are ignored.
+     * Undated items carry no schedule at all — see `Routine.schedule` being nullable.
+     */
+    data class Once(val at: java.time.LocalDateTime) : Schedule {
+        override val type get() = ScheduleType.ONCE
     }
 
     /**

@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "c72eae69e2f8b5c593cbdb6acf657d00",
+    "identityHash": "40268852568f80acbf4aac3bf1e845d8",
     "entities": [
       {
         "tableName": "routines",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `description` TEXT, `scheduleType` TEXT NOT NULL, `fixedTimeMinutes` INTEGER, `anchorPoint` TEXT, `anchorOffsetMinutes` INTEGER, `intervalEveryMinutes` INTEGER, `intervalStartMinutes` INTEGER, `intervalEndMinutes` INTEGER, `rangeStartMinutes` INTEGER, `rangeEndMinutes` INTEGER, `category` TEXT NOT NULL, `priority` TEXT NOT NULL, `repeatDaysMask` INTEGER NOT NULL, `enabled` INTEGER NOT NULL, `soundEnabled` INTEGER NOT NULL, `vibrateEnabled` INTEGER NOT NULL, `quietPolicy` TEXT NOT NULL, `createdAtEpochMillis` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `description` TEXT, `emoji` TEXT, `kind` TEXT NOT NULL, `scheduleType` TEXT, `fixedTimeMinutes` INTEGER, `onceLocalDateTime` TEXT, `anchorPoint` TEXT, `anchorOffsetMinutes` INTEGER, `intervalEveryMinutes` INTEGER, `intervalStartMinutes` INTEGER, `intervalEndMinutes` INTEGER, `rangeStartMinutes` INTEGER, `rangeEndMinutes` INTEGER, `category` TEXT NOT NULL, `priority` TEXT NOT NULL, `repeatDaysMask` INTEGER NOT NULL, `enabled` INTEGER NOT NULL, `soundEnabled` INTEGER NOT NULL, `vibrateEnabled` INTEGER NOT NULL, `quietPolicy` TEXT NOT NULL, `createdAtEpochMillis` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -26,15 +26,30 @@
             "affinity": "TEXT"
           },
           {
-            "fieldPath": "scheduleType",
-            "columnName": "scheduleType",
+            "fieldPath": "emoji",
+            "columnName": "emoji",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "kind",
+            "columnName": "kind",
             "affinity": "TEXT",
             "notNull": true
+          },
+          {
+            "fieldPath": "scheduleType",
+            "columnName": "scheduleType",
+            "affinity": "TEXT"
           },
           {
             "fieldPath": "fixedTimeMinutes",
             "columnName": "fixedTimeMinutes",
             "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "onceLocalDateTime",
+            "columnName": "onceLocalDateTime",
+            "affinity": "TEXT"
           },
           {
             "fieldPath": "anchorPoint",
@@ -129,7 +144,7 @@
       },
       {
         "tableName": "occurrences",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`occurrenceKey` TEXT NOT NULL, `routineId` INTEGER NOT NULL, `title` TEXT NOT NULL, `description` TEXT, `type` TEXT NOT NULL, `category` TEXT NOT NULL, `priority` TEXT NOT NULL, `dueAtEpochMillis` INTEGER NOT NULL, `localDateTime` TEXT NOT NULL, `localDate` TEXT NOT NULL, `endsAtEpochMillis` INTEGER, `status` TEXT NOT NULL, `intervalIndex` INTEGER, `intervalTotal` INTEGER, `quietPolicyApplied` TEXT, `deliveredLate` INTEGER NOT NULL, `completedAtEpochMillis` INTEGER, `snoozedUntilEpochMillis` INTEGER, `snoozeCount` INTEGER NOT NULL, PRIMARY KEY(`occurrenceKey`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`occurrenceKey` TEXT NOT NULL, `routineId` INTEGER NOT NULL, `title` TEXT NOT NULL, `description` TEXT, `emoji` TEXT, `kind` TEXT NOT NULL, `type` TEXT NOT NULL, `category` TEXT NOT NULL, `priority` TEXT NOT NULL, `dueAtEpochMillis` INTEGER NOT NULL, `localDateTime` TEXT NOT NULL, `localDate` TEXT NOT NULL, `endsAtEpochMillis` INTEGER, `status` TEXT NOT NULL, `intervalIndex` INTEGER, `intervalTotal` INTEGER, `quietPolicyApplied` TEXT, `deliveredLate` INTEGER NOT NULL, `completedAtEpochMillis` INTEGER, `snoozedUntilEpochMillis` INTEGER, `snoozeCount` INTEGER NOT NULL, `firstSeenEpochMillis` INTEGER NOT NULL, PRIMARY KEY(`occurrenceKey`))",
         "fields": [
           {
             "fieldPath": "occurrenceKey",
@@ -153,6 +168,17 @@
             "fieldPath": "description",
             "columnName": "description",
             "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "emoji",
+            "columnName": "emoji",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "kind",
+            "columnName": "kind",
+            "affinity": "TEXT",
+            "notNull": true
           },
           {
             "fieldPath": "type",
@@ -235,6 +261,12 @@
           {
             "fieldPath": "snoozeCount",
             "columnName": "snoozeCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "firstSeenEpochMillis",
+            "columnName": "firstSeenEpochMillis",
             "affinity": "INTEGER",
             "notNull": true
           }
@@ -441,7 +473,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'c72eae69e2f8b5c593cbdb6acf657d00')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '40268852568f80acbf4aac3bf1e845d8')"
     ]
   }
 }

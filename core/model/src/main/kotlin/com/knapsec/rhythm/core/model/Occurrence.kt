@@ -17,6 +17,10 @@ data class Occurrence(
     val routineId: Long,
     val title: String,
     val description: String? = null,
+    /** Denormalised from the routine, so a notification can show it without a join. */
+    val emoji: String? = null,
+    /** Denormalised so the timeline and notifier can behave correctly without a join. */
+    val kind: ItemKind = ItemKind.ROUTINE,
     val type: ScheduleType,
     val category: RoutineCategory,
     val priority: Priority,
@@ -43,6 +47,15 @@ data class Occurrence(
     val deliveredLate: Boolean = false,
 ) {
     val isInterval: Boolean get() = type == ScheduleType.INTERVAL
+
+    /** A reminder has nothing to tick — it fires and it is gone. */
+    val isCompletable: Boolean get() = kind.isCompletable
+
+    /** A completed one-off drops off the day; a completed routine stays as history. */
+    val hiddenWhenDone: Boolean get() = kind.hidesWhenDone
+
+    /** Only habits feed the streak. Errands and nudges would make the number meaningless. */
+    val countsTowardStreaks: Boolean get() = kind.countsTowardStreaks
 }
 
 /**
