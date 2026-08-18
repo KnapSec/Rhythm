@@ -1,12 +1,14 @@
 package com.knapsec.rhythm.ui.theme
 
 import android.app.Activity
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
@@ -90,6 +92,10 @@ fun RhythmTheme(
         colorScheme = colorScheme,
         typography = RhythmTypography,
         shapes = RhythmShapes,
-        content = content,
-    )
+    ) {
+        // Replaces Material's stock ripple everywhere in the app with the press-origin
+        // scale in RhythmIndication.kt — one change, applied globally, rather than a
+        // per-component override that would need repeating on every new screen.
+        CompositionLocalProvider(LocalIndication provides ScaleIndication, content = content)
+    }
 }

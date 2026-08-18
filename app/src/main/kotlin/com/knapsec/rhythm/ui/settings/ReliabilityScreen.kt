@@ -2,6 +2,7 @@ package com.knapsec.rhythm.ui.settings
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -23,6 +25,7 @@ import androidx.compose.material.icons.rounded.PriorityHigh
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -68,6 +71,9 @@ import java.time.LocalDateTime
 
 /** Long enough to lock the phone and put it down, short enough that nobody wanders off. */
 private const val TEST_DELAY_SECONDS = 60
+
+/** Tint strength for a status disc — matches the category-mark discs used elsewhere. */
+private const val STATUS_DISC_ALPHA = 0.14f
 
 /**
  * The screen that answers "why didn't my reminder arrive?".
@@ -160,17 +166,7 @@ private fun CheckCard(check: ReliabilityCheck, onFix: (Intent) -> Unit) {
                 .padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // The icon is the redundant, non-colour carrier of status; the text label
-            // below it is the third. Someone in greyscale, or colour blind, or reading
-            // this in bright sun, still gets the answer.
-            Icon(
-                imageVector = visual.icon,
-                contentDescription = null,
-                tint = visual.color,
-                modifier = Modifier
-                    .padding(top = 2.dp)
-                    .size(22.dp),
-            )
+            StatusDisc(visual)
             Column(modifier = Modifier.weight(1f)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -194,6 +190,13 @@ private fun CheckCard(check: ReliabilityCheck, onFix: (Intent) -> Unit) {
                     val label = check.fixLabel ?: "Open settings"
                     FilledTonalButton(
                         onClick = { onFix(intent) },
+                        // Same amber-default fix as elsewhere: FilledTonalButton's
+                        // Material default reads secondaryContainer, which this theme
+                        // reserves for streaks.
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        ),
                         modifier = Modifier
                             .padding(top = 12.dp)
                             .heightIn(min = 48.dp)
@@ -204,6 +207,30 @@ private fun CheckCard(check: ReliabilityCheck, onFix: (Intent) -> Unit) {
                 }
             }
         }
+    }
+}
+
+/**
+ * A tinted disc, not a bare icon — the same mark every category icon in the app sits in,
+ * so "system health" reads in the same visual language as "habit health" (DESIGN.md §8)
+ * rather than as a different, plainer screen. The icon is still the redundant, non-colour
+ * carrier of status; the text label beside it is the third. Someone in greyscale, or
+ * colour blind, or reading this in bright sun, still gets the answer.
+ */
+@Composable
+private fun StatusDisc(visual: StatusVisual) {
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .background(visual.color.copy(alpha = STATUS_DISC_ALPHA), CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = visual.icon,
+            contentDescription = null,
+            tint = visual.color,
+            modifier = Modifier.size(22.dp),
+        )
     }
 }
 

@@ -29,6 +29,7 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -627,6 +628,14 @@ private fun DaysSection(
                     label = {
                         Text(day.getDisplayName(TextStyle.SHORT, Locale.getDefault()))
                     },
+                    // FilterChip's Material default selected state reads secondaryContainer,
+                    // which this theme maps to the streak amber — see RhythmNavHost's own
+                    // override of the same default. A selected day is an ordinary choice,
+                    // not a reward.
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ),
                     modifier = Modifier
                         .heightIn(min = 48.dp)
                         .semantics {
@@ -672,6 +681,11 @@ private fun CategorySection(
                     // colour is never doing the work on its own.
                     leadingIcon = { CategoryDot(category) },
                     label = { Text(labelFor(category)) },
+                    // Same amber-default fix as DaysSection's chips above.
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ),
                     modifier = Modifier
                         .heightIn(min = 48.dp)
                         .semantics {
@@ -981,10 +995,17 @@ private fun TwoWayChoice(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            // SegmentedButton's Material default active state also reads secondaryContainer
+            // — same amber-default fix as the FilterChips above.
+            val segmentColors = SegmentedButtonDefaults.colors(
+                activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
             SegmentedButton(
                 selected = firstSelected,
                 onClick = onSelectFirst,
                 shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+                colors = segmentColors,
                 modifier = Modifier.semantics {
                     stateDescription = if (firstSelected) "Selected" else "Not selected"
                 },
@@ -995,6 +1016,7 @@ private fun TwoWayChoice(
                 selected = !firstSelected,
                 onClick = onSelectSecond,
                 shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+                colors = segmentColors,
                 modifier = Modifier.semantics {
                     stateDescription = if (firstSelected) "Not selected" else "Selected"
                 },

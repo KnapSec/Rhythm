@@ -76,13 +76,24 @@ val AmberStreakDark = Color(0xFFFBBF24)
 val ErrorLight = Color(0xFFB3261E)
 val ErrorDark = Color(0xFFF2B8B5)
 
-/** Muted category accents. Always paired with an icon + label — colour alone never carries meaning. */
+/**
+ * Muted category accents, at the iso-chroma `L=0.500 C=0.085` DESIGN.md §4 computes so no
+ * hue whispers next to another. Always paired with an icon + label — colour alone never
+ * carries meaning.
+ *
+ * Two values here used to be wrong in a way that mattered: `Focus` was `#4F46E5` — the
+ * exact hex of [IndigoPrimary] — so a Focus routine's category mark was visually
+ * indistinguishable from an interactive element, breaking "exactly one confident accent
+ * carries interaction" (DESIGN.md §2/§4). `Movement` was `#D97706`, close enough to the
+ * reserved streak amber (`#F59E0B`, DESIGN.md §2) that a Movement routine could read as a
+ * reward. Both now come from the computed, collision-free set instead.
+ */
 object CategoryColors {
-    val Health = Color(0xFF2F9E6E)
-    val Focus = Color(0xFF4F46E5)
-    val Mindfulness = Color(0xFF7C6BB5)
-    val Movement = Color(0xFFD97706)
-    val Nutrition = Color(0xFF0E9AA7)
-    val Sleep = Color(0xFF5B6B9E)
-    val General = Color(0xFF7A736B)
+    val Health = Color(0xFF466F41)
+    val Focus = Color(0xFF575E93)
+    val Mindfulness = Color(0xFF7A5280)
+    val Movement = Color(0xFF895433)
+    val Nutrition = Color(0xFF0A736B)
+    val Sleep = Color(0xFF256B8B)
+    val General = Color(0xFF716323)
 }

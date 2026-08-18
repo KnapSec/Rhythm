@@ -42,6 +42,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
@@ -50,6 +51,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.knapsec.rhythm.core.model.AnchorPoint
 import com.knapsec.rhythm.core.model.AppSettings
 import com.knapsec.rhythm.core.model.Activity
@@ -550,10 +552,12 @@ private fun RoutineRow(
 /**
  * The item's mark: its own emoji if it has one, otherwise the category icon.
  *
- * Both sit in the same soft tinted disc, so a list mixing the two still reads as one
- * column of aligned marks rather than as two different designs. The tint is the category
- * colour at low alpha — a row of fully saturated blocks turns the screen into a paint
- * chart and makes the real accent colour meaningless.
+ * A user-chosen emoji is shown bare and large — DESIGN.md §3 names "emoji shrunk inside
+ * a pale tinted circle" as the single most recognisable generic-Compose-app tell, and
+ * both DearMe's and MyRoutine's own seed data (`☕ 커피 내리기`, `🧘 스트레칭`) confirm bare
+ * emoji as the real convention this category of app uses. The category-icon fallback
+ * keeps its tinted disc: an icon with no colour behind it reads as unstyled, and the
+ * anti-slop rule is specifically about emoji, which already carries its own colour.
  */
 @Composable
 private fun CategoryMark(
@@ -564,27 +568,42 @@ private fun CategoryMark(
 ) {
     val accent = colorFor(category)
 
-    Box(
-        modifier = modifier
-            .size(44.dp)
-            .background(accent.copy(alpha = if (dimmed) 0.08f else 0.16f), CircleShape)
-            // This mark is now the ONLY place the category is conveyed in a row, since
-            // repeating it in the meta line under a category heading was visual noise.
-            // So it announces itself rather than being decorative — otherwise the
-            // category would be carried by colour alone, which fails anyone who cannot
-            // distinguish these hues.
-            .semantics { contentDescription = labelFor(category) },
-        contentAlignment = Alignment.Center,
-    ) {
-        if (emoji != null) {
-            Text(text = emoji, style = MaterialTheme.typography.titleLarge)
-        } else {
+    if (emoji != null) {
+        Box(
+            modifier = modifier
+                .size(44.dp)
+                // Same category label a screen reader would get from the tinted-disc
+                // fallback below — colour/shape is never the only carrier of meaning,
+                // and here there is no colour at all to carry it.
+                .semantics { contentDescription = labelFor(category) },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = emoji,
+                fontSize = BARE_EMOJI_SIZE,
+                modifier = Modifier.alpha(if (dimmed) DIMMED_ALPHA else 1f),
+            )
+        }
+    } else {
+        Box(
+            modifier = modifier
+                .size(44.dp)
+                .background(accent.copy(alpha = if (dimmed) 0.08f else 0.16f), CircleShape)
+                .semantics { contentDescription = labelFor(category) },
+            contentAlignment = Alignment.Center,
+        ) {
             Icon(
                 imageVector = iconFor(category),
                 contentDescription = null,
-                tint = accent.copy(alpha = if (dimmed) 0.5f else 1f),
+                tint = accent.copy(alpha = if (dimmed) DIMMED_ALPHA else 1f),
                 modifier = Modifier.size(22.dp),
             )
         }
     }
 }
+
+/** Large enough to read as a deliberate bare-emoji mark, not a shrunken glyph. */
+private val BARE_EMOJI_SIZE = 30.sp
+
+/** How much a paused routine's mark fades — matches the tinted-disc fallback's own dimming. */
+private const val DIMMED_ALPHA = 0.5f

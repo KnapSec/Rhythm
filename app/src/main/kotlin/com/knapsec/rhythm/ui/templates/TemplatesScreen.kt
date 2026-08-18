@@ -1,7 +1,6 @@
 package com.knapsec.rhythm.ui.templates
 
 import android.text.format.DateFormat
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,11 +12,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -34,7 +36,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.knapsec.rhythm.AppContainer
 import com.knapsec.rhythm.alarm.SyncReason
 import com.knapsec.rhythm.core.model.AnchorPoint
@@ -81,11 +85,20 @@ fun TemplatesScreen(container: AppContainer, modifier: Modifier = Modifier) {
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        LazyColumn(
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
+        // A staggered two-column grid, not a flat column of full-width rows: this is the
+        // one screen meant to feel like browsing a shelf rather than operating a list
+        // (DESIGN.md §8) — the reference apps' own template pickers use exactly this
+        // shape, and a poster card's natural height (a two-line description staggers
+        // against a one-line one) is what makes a grid read as curated instead of gridded.
+        LazyVerticalStaggeredGrid(
+            columns = StaggeredGridCells.Fixed(2),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalItemSpacing = 12.dp,
+            modifier = Modifier.fillMaxSize(),
         ) {
-            item {
-                Column(modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)) {
+            fullLine {
+                Column(modifier = Modifier.padding(bottom = 8.dp)) {
                     Text(
                         text = "Templates",
                         style = MaterialTheme.typography.headlineMedium,
@@ -103,7 +116,7 @@ fun TemplatesScreen(container: AppContainer, modifier: Modifier = Modifier) {
             }
 
             for ((category, templates) in grouped) {
-                item(key = "header-${category.name}") {
+                fullLine(key = "header-${category.name}") {
                     CategoryHeader(category)
                 }
                 items(templates, key = { it.title }) { template ->
@@ -141,6 +154,14 @@ fun TemplatesScreen(container: AppContainer, modifier: Modifier = Modifier) {
     }
 }
 
+/** A grid item spanning both columns — for the page header and each category's heading. */
+private fun LazyStaggeredGridScope.fullLine(
+    key: Any? = null,
+    content: @Composable () -> Unit,
+) {
+    item(key = key, span = StaggeredGridItemSpan.FullLine) { content() }
+}
+
 @Composable
 private fun CategoryHeader(category: ActivityCategory) {
     Row(
@@ -155,6 +176,14 @@ private fun CategoryHeader(category: ActivityCategory) {
     }
 }
 
+/**
+ * A poster card, not a list row: bare emoji large and top-left (DESIGN.md §3's answer to
+ * "emoji shrunk inside a tinted circle"), on a soft category wash rather than a plain
+ * white card — the one screen where that reads as inviting rather than noisy, because it
+ * is meant to feel like browsing a shelf. Height is whatever its own content needs, which
+ * is what actually staggers the grid: a two-line description sits taller than a one-line
+ * one, so the column heights never mechanically line up.
+ */
 @Composable
 private fun TemplateCard(
     template: ActivityTemplate,
@@ -162,117 +191,103 @@ private fun TemplateCard(
     addedCount: Int,
     onAdd: () -> Unit,
 ) {
-    Surface(
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surface,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 12.dp),
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                TemplateIcon(template)
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = template.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        text = template.description,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                }
-            }
-            Text(
-                text = scheduleSummary(template, formatter, DATE_FORMAT),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(top = 10.dp),
-            )
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                // The disc above already carries the category visually; this is the text
-                // half of the same fact, so the category never rides on colour alone.
-                //
-                // One Text rather than two in a row, taking the remaining width: at 200%
-                // font it wraps to a second line instead of squeezing the Add button into
-                // an ellipsis.
-                Text(
-                    text = buildString {
-                        append(labelFor(template.category))
-                        if (addedCount > 0) append(" · added $addedCount")
-                    },
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f),
-                )
-                FilledTonalButton(
-                    onClick = onAdd,
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .semantics {
-                            contentDescription = if (addedCount > 0) {
-                                "Add ${template.title} again. Added $addedCount so far."
-                            } else {
-                                "Add ${template.title} to your routines"
-                            }
-                        },
-                ) {
-                    Icon(
-                        Icons.Rounded.Add,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(Modifier.size(8.dp))
-                    Text(if (addedCount > 0) "Add again" else "Add")
-                }
-            }
-        }
-    }
-}
-
-/**
- * The category icon in a soft tinted disc — the same treatment `OccurrenceCard` gives a real
- * routine, so a template looks like the thing it is about to become.
- *
- * A user-chosen emoji wins over the category icon when there is one. Templates read it
- * from the routine they would produce rather than holding their own copy, so the day a
- * template ships with an emoji this picks it up with no change here.
- */
-@Composable
-private fun TemplateIcon(template: ActivityTemplate) {
     val accent = colorFor(template.category)
     val emoji = remember(template) { template.toActivity(0L).emoji }
 
-    Box(
-        modifier = Modifier
-            .size(44.dp)
-            .background(accent.copy(alpha = 0.16f), CircleShape),
-        contentAlignment = Alignment.Center,
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = accent.copy(alpha = CARD_WASH_ALPHA),
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        if (!emoji.isNullOrBlank()) {
-            Text(text = emoji, style = MaterialTheme.typography.titleLarge)
-        } else {
-            Icon(
-                imageVector = iconFor(template.category),
-                // The category label further down the card already names it; announcing
-                // the icon as well would make TalkBack say it twice.
-                contentDescription = null,
-                tint = accent,
-                modifier = Modifier.size(22.dp),
+        Column(modifier = Modifier.padding(16.dp)) {
+            if (!emoji.isNullOrBlank()) {
+                Text(text = emoji, fontSize = POSTER_EMOJI_SIZE)
+            } else {
+                Icon(
+                    imageVector = iconFor(template.category),
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.padding(bottom = 2.dp),
+                )
+            }
+
+            Text(
+                text = template.title,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(top = 10.dp),
             )
+            Text(
+                text = template.description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+            Text(
+                text = scheduleSummary(template, formatter, DATE_FORMAT),
+                style = MaterialTheme.typography.labelMedium,
+                color = accent,
+                modifier = Modifier.padding(top = 10.dp),
+            )
+
+            // One Text rather than a Row sharing space with the button: at 200% font a
+            // long category label wraps onto its own line instead of squeezing "Add"
+            // into an ellipsis.
+            if (addedCount > 0) {
+                Text(
+                    text = "Added $addedCount",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+            }
+
+            FilledTonalButton(
+                onClick = onAdd,
+                // FilledTonalButton's Material default reads secondaryContainer, which
+                // this theme maps to the streak amber (see RhythmNavHost's own override
+                // of the same default) — an "Add" action is not a reward, so it must not
+                // borrow that colour.
+                colors = ButtonDefaults.filledTonalButtonColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .padding(top = 10.dp)
+                    .semantics {
+                        contentDescription = if (addedCount > 0) {
+                            "Add ${template.title} again. Added $addedCount so far."
+                        } else {
+                            "Add ${template.title} to your routines"
+                        }
+                    },
+            ) {
+                Icon(
+                    Icons.Rounded.Add,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.size(8.dp))
+                Text(if (addedCount > 0) "Add again" else "Add")
+            }
         }
     }
 }
+
+/** Large enough that the emoji, not a container around it, is the card's visual anchor. */
+private val POSTER_EMOJI_SIZE = 34.sp
+
+/**
+ * Card-background wash alpha for the poster grid — bolder than the `0.16f` icon-disc
+ * tint used elsewhere, because here the colour covers the whole card rather than a 44dp
+ * disc, and this is the one screen (DESIGN.md §8) meant to read as browsing rather than
+ * the restrained per-item wash Today and Routines use.
+ */
+private const val CARD_WASH_ALPHA = 0.10f
 
 // ── Copy and formatting ─────────────────────────────────────────────────────────
 
