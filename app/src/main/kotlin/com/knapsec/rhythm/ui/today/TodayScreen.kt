@@ -1,6 +1,10 @@
 package com.knapsec.rhythm.ui.today
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -9,14 +13,27 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.knapsec.rhythm.core.model.Occurrence
@@ -27,7 +44,10 @@ import com.knapsec.rhythm.ui.components.IntervalGroupCard
 import com.knapsec.rhythm.ui.components.OccurrenceCard
 import com.knapsec.rhythm.ui.components.TimelineItem
 import com.knapsec.rhythm.ui.components.toTimelineItems
+import com.knapsec.rhythm.ui.theme.TabularLabelLarge
 import java.time.Clock
+import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -35,6 +55,9 @@ import java.util.Locale
 
 private val WEEKDAY_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("EEEE", Locale.getDefault())
 private val MONTH_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("MMMM", Locale.getDefault())
+private val MONTH_YEAR_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault())
+private val DAY_LABEL_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE", Locale.getDefault())
+private val DAY_A11Y_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.getDefault())
 
 /**
  * How the day is broken up.
@@ -69,6 +92,7 @@ fun TodayScreen(
     state: TodayUiState,
     clock: Clock,
     onToggle: (Occurrence) -> Unit,
+    onDateSelected: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val now = LocalDateTime.now(clock)
@@ -87,6 +111,14 @@ fun TodayScreen(
     ) {
         item { TodayHero(state = state, clock = clock) }
 
+        item {
+            WeekStrip(
+                selectedDate = state.date,
+                today = LocalDate.now(clock),
+                onDateSelected = onDateSelected,
+            )
+        }
+
         if (state.occurrences.isEmpty() && !state.loading) {
             item {
                 EmptyState(
@@ -100,33 +132,42 @@ fun TodayScreen(
             item { DayCompleteCard() }
         }
 
-        val grouped = items.groupBy { DayPart.of(it.sortTime) }
-        DayPart.entries.forEach { part ->
-            val partItems = grouped[part].orEmpty()
-            if (partItems.isEmpty()) return@forEach
+        dayPartItems(items = items, nextKey = nextKey, onToggle = onToggle)
+    }
+}
 
-            item(key = "header-${part.name}") {
-                DayPartHeader(
-                    label = part.label,
-                    done = partItems.sumOf { it.doneCount() },
-                    total = partItems.sumOf { it.totalCount() },
-                )
-            }
-            partItems.forEach { timelineItem ->
-                item(key = timelineItem.key) {
-                    when (timelineItem) {
-                        is TimelineItem.Single -> OccurrenceCard(
-                            occurrence = timelineItem.occurrence,
-                            isNext = timelineItem.occurrence.key == nextKey,
-                            onToggle = { onToggle(timelineItem.occurrence) },
-                        )
+/** The Morning/Afternoon/Evening groups: a header pill, then each row in time order. */
+private fun LazyListScope.dayPartItems(
+    items: List<TimelineItem>,
+    nextKey: String?,
+    onToggle: (Occurrence) -> Unit,
+) {
+    val grouped = items.groupBy { DayPart.of(it.sortTime) }
+    DayPart.entries.forEach { part ->
+        val partItems = grouped[part].orEmpty().sortedBy { it.sortTime }
+        if (partItems.isEmpty()) return@forEach
 
-                        is TimelineItem.Group -> IntervalGroupCard(
-                            group = timelineItem,
-                            isNext = timelineItem.occurrences.any { it.key == nextKey },
-                            onToggle = onToggle,
-                        )
-                    }
+        item(key = "header-${part.name}") {
+            DayPartHeader(
+                label = part.label,
+                done = partItems.sumOf { it.doneCount() },
+                total = partItems.sumOf { it.totalCount() },
+            )
+        }
+        partItems.forEach { timelineItem ->
+            item(key = timelineItem.key) {
+                when (timelineItem) {
+                    is TimelineItem.Single -> OccurrenceCard(
+                        occurrence = timelineItem.occurrence,
+                        isNext = timelineItem.occurrence.key == nextKey,
+                        onToggle = { onToggle(timelineItem.occurrence) },
+                    )
+
+                    is TimelineItem.Group -> IntervalGroupCard(
+                        group = timelineItem,
+                        isNext = timelineItem.occurrences.any { it.key == nextKey },
+                        onToggle = onToggle,
+                    )
                 }
             }
         }
@@ -200,6 +241,127 @@ private fun TodayHero(state: TodayUiState, clock: Clock, modifier: Modifier = Mo
             StreakChip(days = state.streak)
         }
         Spacer(Modifier.height(6.dp))
+    }
+}
+
+/**
+ * The date navigator: a Monday-first week strip with a month/year label and week-paging
+ * arrows, in the shape MyRoutine's own home screen validates (a week strip above a
+ * time-ordered agenda, not a hidden calendar behind a menu). Selecting a day re-queries
+ * that day's occurrences through [TodayViewModel.show] — this is the only UI in the app
+ * that reaches the date-scoping the view model already supported.
+ */
+@Composable
+private fun WeekStrip(
+    selectedDate: LocalDate,
+    today: LocalDate,
+    onDateSelected: (LocalDate) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val monday = selectedDate.with(DayOfWeek.MONDAY)
+    val week = (0 until DayOfWeek.entries.size).map { monday.plusDays(it.toLong()) }
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = selectedDate.format(MONTH_YEAR_FORMAT),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { onDateSelected(selectedDate.minusWeeks(1)) }) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
+                        contentDescription = "Previous week",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                IconButton(onClick = { onDateSelected(selectedDate.plusWeeks(1)) }) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                        contentDescription = "Next week",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            week.forEach { date ->
+                DayCell(
+                    date = date,
+                    selected = date == selectedDate,
+                    isToday = date == today,
+                    onClick = { onDateSelected(date) },
+                )
+            }
+        }
+    }
+}
+
+/**
+ * One day in the [WeekStrip]. Selected uses `primaryContainer` rather than the Material
+ * default `secondaryContainer` — this app's amber is reserved for streaks alone (see
+ * [RhythmNavHost]'s own nav-bar override of the same default), so a second thing turning
+ * amber on selection would quietly break that rule.
+ */
+@Composable
+private fun DayCell(
+    date: LocalDate,
+    selected: Boolean,
+    isToday: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 6.dp, horizontal = 6.dp)
+            .semantics {
+                contentDescription = date.format(DAY_A11Y_FORMAT)
+                stateDescription = when {
+                    selected -> "Selected"
+                    isToday -> "Today"
+                    else -> ""
+                }
+            },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(
+            text = date.format(DAY_LABEL_FORMAT),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        val ringModifier = if (isToday && !selected) {
+            Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, CircleShape)
+        } else {
+            Modifier
+        }
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .background(
+                    color = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                    shape = CircleShape,
+                )
+                .then(ringModifier),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = "${date.dayOfMonth}",
+                style = TabularLabelLarge,
+                color = if (selected) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
+            )
+        }
     }
 }
 

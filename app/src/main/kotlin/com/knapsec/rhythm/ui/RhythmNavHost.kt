@@ -134,6 +134,7 @@ fun RhythmNavHost(container: AppContainer, modifier: Modifier = Modifier) {
                     state = state,
                     clock = container.clock,
                     onToggle = vm::toggle,
+                    onDateSelected = vm::show,
                 )
             }
 
