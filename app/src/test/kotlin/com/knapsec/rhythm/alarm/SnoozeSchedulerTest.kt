@@ -44,7 +44,6 @@ import java.time.ZoneOffset
 // with "WorkManager is not initialized" — unrelated to anything this test exercises.
 @Config(sdk = [35], application = android.app.Application::class)
 class SnoozeSchedulerTest {
-
     private lateinit var db: RhythmDatabase
     private lateinit var alarms: AlarmRepository
     private lateinit var occurrences: OccurrenceRepository
@@ -58,7 +57,8 @@ class SnoozeSchedulerTest {
     @Before
     fun setUp() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-        db = Room.inMemoryDatabaseBuilder(context, RhythmDatabase::class.java)
+        db = Room
+            .inMemoryDatabaseBuilder(context, RhythmDatabase::class.java)
             .allowMainThreadQueries()
             .build()
         alarms = AlarmRepository(db.alarmDao())
@@ -104,7 +104,8 @@ class SnoozeSchedulerTest {
         )
 
         val notificationManager = shadowOf(
-            ApplicationProvider.getApplicationContext<android.content.Context>()
+            ApplicationProvider
+                .getApplicationContext<android.content.Context>()
                 .getSystemService(NotificationManager::class.java),
         )
         assertEquals(

@@ -5,6 +5,8 @@ plugins {
     alias(libs.plugins.kotlin.android)
     // Since Kotlin 2.0 the Compose compiler ships as a Kotlin plugin, not a separate artifact.
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.detekt)
+    alias(libs.plugins.ktlint)
 }
 
 android {
@@ -57,6 +59,14 @@ android {
 
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+    }
+
+    lint {
+        // Same rationale as the Detekt baseline: snapshots findings that predate lint
+        // being wired into CI, so CI fails on NEW issues in NEW or touched code, not on
+        // every pre-existing finding at once. Regenerate deliberately with
+        // `./gradlew updateLintBaseline`, never to silence a genuinely new finding.
+        baseline = file("lint-baseline.xml")
     }
 
     sourceSets["main"].kotlin.srcDir("src/main/kotlin")
@@ -133,4 +143,13 @@ dependencies {
 
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
+}
+
+detekt {
+    buildUponDefaultConfig = true
+    // Deliberately NOT including no-wall-clock.yml: :app is where the one sanctioned
+    // exception lives (AppContainer's default Clock.systemDefaultZone() parameter).
+    config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
+    // See :core:model's build file for why this exists — same rationale, per module.
+    baseline = file("$projectDir/detekt-baseline.xml")
 }

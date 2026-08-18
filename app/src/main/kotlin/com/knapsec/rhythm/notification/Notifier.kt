@@ -1,5 +1,6 @@
 package com.knapsec.rhythm.notification
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -23,6 +24,12 @@ import java.time.LocalDate
  */
 class Notifier(private val context: Context) {
 
+    // Lint's MissingPermission check for POST_NOTIFICATIONS only recognises
+    // ActivityCompat/ContextCompat.checkSelfPermission as a valid guard — it doesn't
+    // know that NotificationManagerCompat.areNotificationsEnabled() (below) already
+    // reflects that exact permission state on API 33+, which is the actually-correct
+    // check here since this is the compat wrapper's own notify(), not the framework's.
+    @SuppressLint("MissingPermission")
     fun notify(occurrence: Occurrence, settings: AppSettings, isLate: Boolean = false) {
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return
@@ -86,6 +93,7 @@ class Notifier(private val context: Context) {
      * bottom-sheet-worth of per-item controls this notification isn't. It opens the app,
      * where every item is still visible and actionable individually.
      */
+    @SuppressLint("MissingPermission") // See notify()'s comment — same guard, same reason.
     fun notifyDeferredGroup(group: List<Occurrence>, settings: AppSettings) {
         if (group.isEmpty()) return
         val manager = NotificationManagerCompat.from(context)

@@ -12,7 +12,6 @@ import com.knapsec.rhythm.core.model.Priority
 import com.knapsec.rhythm.core.model.QuietPolicy
 import com.knapsec.rhythm.core.model.ScheduleType
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -36,7 +35,6 @@ import java.time.LocalDateTime
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35]) // No API 36 Robolectric shadow exists yet — see libs.versions.toml.
 class NotifierTest {
-
     private lateinit var notifier: Notifier
     private lateinit var shadowManager: ShadowNotificationManager
     private val settings = AppSettings()

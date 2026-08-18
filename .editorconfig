@@ -1,0 +1,45 @@
+root = true
+
+[*.{kt,kts}]
+# Composable functions are PascalCase by Compose's own convention (a capital letter
+# marks "this reads like a component"), which is deliberately not normal Kotlin function
+# naming — without this, ktlint would ask for every @Composable in the app to be renamed.
+ktlint_function_naming_ignore_when_annotated_with = Composable
+
+# The codebase's existing wrapping/trailing-comma style was hand-formatted before ktlint
+# was ever wired in and is internally consistent; ktlint's own opinion on exactly where
+# to wrap a multi-line call or whether a trailing comma belongs disagrees with it often
+# enough to touch nearly every file. Disabling these specific rules is what lets ktlint
+# catch genuine mistakes (unused imports, inconsistent indentation, trailing whitespace)
+# without demanding a repo-wide reformat as the price of adopting it. Re-enable
+# individually, deliberately, if the team ever wants to standardise on ktlint's wrapping
+# style — that is a real decision with a real diff, not a default to slide into.
+ktlint_standard_wrapping = disabled
+ktlint_standard_argument-list-wrapping = disabled
+ktlint_standard_parameter-list-wrapping = disabled
+ktlint_standard_multiline-expression-wrapping = disabled
+ktlint_standard_function-signature = disabled
+ktlint_standard_trailing-comma-on-call-site = disabled
+ktlint_standard_trailing-comma-on-declaration-site = disabled
+ktlint_standard_chain-wrapping = disabled
+ktlint_standard_chain-method-continuation = disabled
+ktlint_standard_string-template-indent = disabled
+ktlint_standard_class-signature = disabled
+ktlint_standard_binary-expression-wrapping = disabled
+
+# Same rationale, for blank-line and comment placement rather than wrapping: this
+# codebase deliberately opens a class body with a blank line, aligns table-driven test
+# data with extra spaces for readability, and groups doc comments in ways ktlint's
+# "standard" style has its own (different) opinion about. None of these affect behavior.
+ktlint_standard_no-empty-first-line-in-class-body = disabled
+ktlint_standard_no-blank-line-in-list = disabled
+ktlint_standard_blank-line-before-declaration = disabled
+ktlint_standard_no-multi-spaces = disabled
+ktlint_standard_import-ordering = disabled
+ktlint_standard_max-line-length = disabled
+ktlint_standard_comment-wrapping = disabled
+ktlint_standard_no-consecutive-comments = disabled
+
+# Left ACTIVE deliberately (unlike everything above, these catch real problems, not
+# taste): no-unused-imports, no-wildcard-imports, indent, final-newline,
+# no-trailing-spaces, and everything else ktlint enables by default.

@@ -1,0 +1,13 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MagicNumber:Settings.kt$AppSettings$120</ID>
+    <ID>MagicNumber:Settings.kt$AppSettings$23</ID>
+    <ID>MagicNumber:Settings.kt$AppSettings$7</ID>
+    <ID>MagicNumber:Settings.kt$QuietHours$22</ID>
+    <ID>MagicNumber:Settings.kt$QuietHours$30</ID>
+    <ID>MagicNumber:Settings.kt$QuietHours$6</ID>
+    <ID>ReturnCount:Settings.kt$QuietHours$fun contains(time: LocalTime): Boolean</ID>
+  </CurrentIssues>
+</SmellBaseline>

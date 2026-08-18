@@ -4,6 +4,8 @@ plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.detekt)
+    alias(libs.plugins.ktlint)
 }
 
 android {
@@ -74,4 +76,12 @@ dependencies {
     testImplementation(libs.androidx.room.testing)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.room.testing)
+}
+
+detekt {
+    buildUponDefaultConfig = true
+    // This module IS the "below :app" the wall-clock ban means — no exception lives here.
+    config.setFrom(files("$rootDir/config/detekt/detekt.yml", "$rootDir/config/detekt/no-wall-clock.yml"))
+    // See :core:model's build file for why this exists — same rationale, per module.
+    baseline = file("$projectDir/detekt-baseline.xml")
 }

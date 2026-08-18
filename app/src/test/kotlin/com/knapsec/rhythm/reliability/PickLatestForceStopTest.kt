@@ -12,7 +12,6 @@ import java.time.Instant
  * part of force-stop detection that can be tested at all without a real device.
  */
 class PickLatestForceStopTest {
-
     @Test
     fun `no records returns null`() {
         assertNull(pickLatestForceStop(emptyList()))

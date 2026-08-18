@@ -1,0 +1,25 @@
+# Enforces the project's own non-negotiable rule (see MEMORY.md and every architecture
+# doc): time enters below :app ONLY through an injected java.time.Clock. Applied to
+# :core:model, :core:schedule and :data — never to :app, which holds the single
+# deliberate exception (AppContainer's default `Clock.systemDefaultZone()` parameter).
+#
+# This was promised in approved-plan_v1 ("Enforced by a Detekt ForbiddenMethodCall rule
+# in CI, because someone will otherwise reintroduce it") but never actually implemented
+# until now — the ban existed only as a code-review convention.
+style:
+  ForbiddenMethodCall:
+    active: true
+    methods:
+      - "java.time.Instant.now"
+      - "java.time.LocalDate.now"
+      - "java.time.LocalDateTime.now"
+      - "java.time.LocalTime.now"
+      - "java.time.ZonedDateTime.now"
+      - "java.time.OffsetDateTime.now"
+      - "java.time.Year.now"
+      - "java.time.YearMonth.now"
+      - "java.time.Clock.systemDefaultZone"
+      - "java.time.Clock.systemUTC"
+      - "java.time.Clock.system"
+      - "java.lang.System.currentTimeMillis"
+      - "java.lang.System.nanoTime"

@@ -1,0 +1,34 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>IgnoredReturnValue:ActivityRepository.kt$ActivityRepository$map { it.toDomain() }</ID>
+    <ID>IgnoredReturnValue:OccurrenceRepository.kt$OccurrenceRepository$map { it.toDomain() }</ID>
+    <ID>LongParameterList:AlarmRepository.kt$ReliabilityRepository$( event: ReliabilityEvent, now: Instant, occurrenceKey: String? = null, method: AlarmMethod? = null, scheduledFor: Instant? = null, firedAt: Instant? = null, detail: String? = null, )</ID>
+    <ID>MagicNumber:ActivityTemplates.kt$ActivityTemplates$10</ID>
+    <ID>MagicNumber:ActivityTemplates.kt$ActivityTemplates$12</ID>
+    <ID>MagicNumber:ActivityTemplates.kt$ActivityTemplates$13</ID>
+    <ID>MagicNumber:ActivityTemplates.kt$ActivityTemplates$15</ID>
+    <ID>MagicNumber:ActivityTemplates.kt$ActivityTemplates$17</ID>
+    <ID>MagicNumber:ActivityTemplates.kt$ActivityTemplates$18</ID>
+    <ID>MagicNumber:ActivityTemplates.kt$ActivityTemplates$3</ID>
+    <ID>MagicNumber:ActivityTemplates.kt$ActivityTemplates$30</ID>
+    <ID>MagicNumber:ActivityTemplates.kt$ActivityTemplates$45</ID>
+    <ID>MagicNumber:ActivityTemplates.kt$ActivityTemplates$50</ID>
+    <ID>MagicNumber:ActivityTemplates.kt$ActivityTemplates$60</ID>
+    <ID>MagicNumber:ActivityTemplates.kt$ActivityTemplates$8</ID>
+    <ID>MagicNumber:ActivityTemplates.kt$ActivityTemplates$9</ID>
+    <ID>MagicNumber:ActivityTemplates.kt$ActivityTemplates$90</ID>
+    <ID>MagicNumber:AlarmRepository.kt$AlarmSlots$1_000</ID>
+    <ID>MagicNumber:AlarmRepository.kt$AlarmSlots$1_063</ID>
+    <ID>MagicNumber:AlarmRepository.kt$AlarmSlots$2_000</ID>
+    <ID>MagicNumber:AlarmRepository.kt$AlarmSlots$2_255</ID>
+    <ID>MagicNumber:AlarmRepository.kt$ReliabilityRepository$24</ID>
+    <ID>MagicNumber:AlarmRepository.kt$ReliabilityRepository$3600</ID>
+    <ID>MagicNumber:Mappers.kt$60</ID>
+    <ID>MagicNumber:SettingsRepository.kt$SettingsRepository$86_399</ID>
+    <ID>MaxLineLength:Daos.kt$OccurrenceDao$@Query("DELETE FROM occurrences WHERE activityId = :activityId AND dueAtEpochMillis &gt; :nowMillis AND status = 'PENDING'")</ID>
+    <ID>TooManyFunctions:Daos.kt$OccurrenceDao</ID>
+    <ID>TooManyFunctions:OccurrenceRepository.kt$OccurrenceRepository</ID>
+  </CurrentIssues>
+</SmellBaseline>

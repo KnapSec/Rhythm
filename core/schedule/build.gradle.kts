@@ -2,6 +2,8 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.detekt)
+    alias(libs.plugins.ktlint)
 }
 
 // Pure JVM. This is where the hardest logic in Rhythm lives — occurrence generation,
@@ -21,4 +23,12 @@ kotlin {
 dependencies {
     api(project(":core:model"))
     testImplementation(libs.junit)
+}
+
+detekt {
+    buildUponDefaultConfig = true
+    // This module IS the "below :app" the wall-clock ban means — no exception lives here.
+    config.setFrom(files("$rootDir/config/detekt/detekt.yml", "$rootDir/config/detekt/no-wall-clock.yml"))
+    // See :core:model's build file for why this exists — same rationale, per module.
+    baseline = file("$projectDir/detekt-baseline.xml")
 }

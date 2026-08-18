@@ -1,0 +1,19 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ForbiddenMethodCall:GamificationEngine.kt$GamificationEngine$now(clock)</ID>
+    <ID>ForbiddenMethodCall:StreakCalculator.kt$StreakCalculator$now(clock)</ID>
+    <ID>LongParameterList:OccurrenceGenerator.kt$OccurrenceGenerator$( out: MutableList&lt;Occurrence&gt;, routine: Activity, settings: AppSettings, date: LocalDate, from: Instant, to: Instant, )</ID>
+    <ID>LongParameterList:OccurrenceGenerator.kt$OccurrenceGenerator$( out: MutableList&lt;Occurrence&gt;, routine: Activity, zdt: ZonedDateTime, from: Instant, to: Instant, intervalIndex: Int? = null, intervalTotal: Int? = null, endsAt: Instant? = null, )</ID>
+    <ID>MagicNumber:GamificationEngine.kt$GamificationEngine$25</ID>
+    <ID>MagicNumber:GamificationEngine.kt$GamificationEngine$50</ID>
+    <ID>MagicNumber:GamificationEngine.kt$GamificationEngine$60</ID>
+    <ID>MagicNumber:LevelCurve.kt$LevelCurve$3</ID>
+    <ID>MagicNumber:LevelCurve.kt$LevelCurve$4</ID>
+    <ID>MagicNumber:LevelCurve.kt$LevelCurve$5</ID>
+    <ID>MagicNumber:LevelCurve.kt$LevelCurve$6</ID>
+    <ID>MagicNumber:LevelCurve.kt$LevelCurve$7</ID>
+    <ID>ReturnCount:StreakCalculator.kt$StreakCalculator$fun summarise(tallies: List&lt;DayTally&gt;): StreakSummary</ID>
+  </CurrentIssues>
+</SmellBaseline>

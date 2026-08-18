@@ -1,0 +1,225 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:OccurrenceCard.kt$@Composable fun OccurrenceCard( occurrence: Occurrence, isNext: Boolean, onToggle: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>CyclomaticComplexMethod:RoutinesViewModel.kt$fun ActivityDraft.validate(): DraftErrors</ID>
+    <ID>FunctionNaming:Common.kt$@Composable fun CategoryDot(category: ActivityCategory, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:Common.kt$@Composable fun EmptyState( title: String, body: String, modifier: Modifier = Modifier, action: @Composable (() -&gt; Unit)? = null, )</ID>
+    <ID>FunctionNaming:Common.kt$@Composable fun SectionHeader(text: String, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:MainActivity.kt$@Composable private fun NotificationPermissionGate()</ID>
+    <ID>FunctionNaming:OccurrenceCard.kt$@Composable fun OccurrenceCard( occurrence: Occurrence, isNext: Boolean, onToggle: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:OccurrenceCard.kt$@Composable private fun IconDisc( occurrence: Occurrence, accent: Color, dimmed: Boolean, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:OccurrenceCard.kt$@Composable private fun TickCircle( checked: Boolean, label: String, accent: Color, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:ProgressRing.kt$@Composable fun DayProgressRing( completed: Int, scheduled: Int, modifier: Modifier = Modifier, size: androidx.compose.ui.unit.Dp = 64.dp, )</ID>
+    <ID>FunctionNaming:ReliabilityScreen.kt$@Composable fun ReliabilityScreen(container: AppContainer, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:ReliabilityScreen.kt$@Composable private fun CheckCard(check: ReliabilityCheck, onFix: (Intent) -&gt; Unit)</ID>
+    <ID>FunctionNaming:ReliabilityScreen.kt$@Composable private fun GuidanceRow(step: GuidanceStep)</ID>
+    <ID>FunctionNaming:ReliabilityScreen.kt$@Composable private fun GuidanceSection(guidance: DeviceGuidance, onOpenReference: (String) -&gt; Unit)</ID>
+    <ID>FunctionNaming:ReliabilityScreen.kt$@Composable private fun ReliabilityCard(content: @Composable () -&gt; Unit)</ID>
+    <ID>FunctionNaming:ReliabilityScreen.kt$@Composable private fun StatusPill(label: String, color: Color)</ID>
+    <ID>FunctionNaming:ReliabilityScreen.kt$@Composable private fun TestReminderSection(container: AppContainer)</ID>
+    <ID>FunctionNaming:RhythmNavHost.kt$@Composable fun RhythmNavHost(container: AppContainer, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:RoutineEditorScreen.kt$@Composable private fun AlertSection(draft: ActivityDraft, onDraftChange: (ActivityDraft) -&gt; Unit)</ID>
+    <ID>FunctionNaming:RoutineEditorScreen.kt$@Composable private fun AnchorFields( draft: ActivityDraft, error: String?, onDraftChange: (ActivityDraft) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:RoutineEditorScreen.kt$@Composable private fun ChoiceRow( title: String, body: String, selected: Boolean, onSelect: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:RoutineEditorScreen.kt$@Composable private fun EditorSection( title: String, content: @Composable ColumnScope.() -&gt; Unit, )</ID>
+    <ID>FunctionNaming:RoutineEditorScreen.kt$@Composable private fun EmojiField( emoji: String?, onEmojiChange: (String?) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:RoutineEditorScreen.kt$@Composable private fun FieldError(message: String?)</ID>
+    <ID>FunctionNaming:RoutineEditorScreen.kt$@Composable private fun IntervalFields( draft: ActivityDraft, everyError: String?, windowError: String?, onDraftChange: (ActivityDraft) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:RoutineEditorScreen.kt$@Composable private fun KindSection(selected: ActivityKind, onSelect: (ActivityKind) -&gt; Unit)</ID>
+    <ID>FunctionNaming:RoutineEditorScreen.kt$@Composable private fun MinutesField( label: String, value: String, errorText: String?, helper: String, onValueChange: (String) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:RoutineEditorScreen.kt$@Composable private fun OnceFields( draft: ActivityDraft, today: LocalDate, onDraftChange: (ActivityDraft) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:RoutineEditorScreen.kt$@Composable private fun PrioritySection(selected: Priority, onSelect: (Priority) -&gt; Unit)</ID>
+    <ID>FunctionNaming:RoutineEditorScreen.kt$@Composable private fun QuietHoursSection(selected: QuietPolicy, onSelect: (QuietPolicy) -&gt; Unit)</ID>
+    <ID>FunctionNaming:RoutineEditorScreen.kt$@Composable private fun RangeFields( draft: ActivityDraft, error: String?, onDraftChange: (ActivityDraft) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:RoutineEditorScreen.kt$@Composable private fun SchedulePreview(state: RoutineEditorUiState)</ID>
+    <ID>FunctionNaming:RoutineEditorScreen.kt$@Composable private fun ScheduleTypeSelector( kind: ActivityKind, selected: ScheduleType?, onSelect: (ScheduleType?) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:RoutineEditorScreen.kt$@Composable private fun ToggleRow( title: String, body: String, checked: Boolean, onCheckedChange: (Boolean) -&gt; Unit, onLabel: String = "On", offLabel: String = "Off", )</ID>
+    <ID>FunctionNaming:RoutineEditorScreen.kt$@Composable private fun TwoWayChoice( label: String, firstLabel: String, secondLabel: String, firstSelected: Boolean, onSelectFirst: () -&gt; Unit, onSelectSecond: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:RoutineEditorScreen.kt$@Composable private fun ValueField( label: String, value: String, isError: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:RoutineEditorScreen.kt$@Composable private fun WhatSection( draft: ActivityDraft, titleError: String?, onDraftChange: (ActivityDraft) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:RoutineEditorScreen.kt$@Composable private fun WhenSection( state: RoutineEditorUiState, onDraftChange: (ActivityDraft) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:RoutineEditorScreen.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun CategorySection( selected: ActivityCategory, onSelect: (ActivityCategory) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:RoutineEditorScreen.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun DaysSection( days: Set&lt;DayOfWeek&gt;, error: String?, onDaysChange: (Set&lt;DayOfWeek&gt;) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:RoutineEditorScreen.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun EmojiPickerDialog( selected: String?, onPick: (String?) -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:RoutineEditorScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun RoutineEditorScreen( state: RoutineEditorUiState, onDraftChange: (ActivityDraft) -&gt; Unit, onSave: () -&gt; Unit, onClose: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:RoutineEditorScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable private fun DateField( label: String, value: LocalDate, onValueChange: (LocalDate) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:RoutineEditorScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable private fun TimeField( label: String, value: LocalTime, onValueChange: (LocalTime) -&gt; Unit, modifier: Modifier = Modifier, isError: Boolean = false, )</ID>
+    <ID>FunctionNaming:RoutinesScreen.kt$@Composable private fun CategoryMark( category: ActivityCategory, emoji: String?, dimmed: Boolean, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:RoutinesScreen.kt$@Composable private fun RoutineRow( routine: Activity, settings: AppSettings, today: LocalDate, onEdit: () -&gt; Unit, onDelete: () -&gt; Unit, onSetEnabled: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:RoutinesScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun RoutinesScreen( state: RoutinesUiState, recentlyDeleted: DeletedRoutine?, onAdd: () -&gt; Unit, onEdit: (Activity) -&gt; Unit, onSetEnabled: (Activity, Boolean) -&gt; Unit, onDelete: (Activity) -&gt; Unit, onUndoDelete: () -&gt; Unit, onUndoExpired: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable fun SettingsScreen( container: AppContainer, onOpenReliability: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun AboutSection()</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun Explainer(text: String)</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun InfoRow(label: String, value: String)</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun QuietHoursSection( settings: AppSettings, formatter: DateTimeFormatter, viewModel: SettingsViewModel, onEdit: (TimeField) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun ReliabilitySection(onOpenReliability: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun RemindersSection(settings: AppSettings, viewModel: SettingsViewModel)</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun RowDivider()</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun SettingsCard(content: @Composable () -&gt; Unit)</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun SoundSection(settings: AppSettings, viewModel: SettingsViewModel)</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun StepperRow( label: String, value: Int, unit: String, onChange: (Int) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun SwitchRow( label: String, description: String, checked: Boolean, onCheckedChange: (Boolean) -&gt; Unit, icon: (@Composable () -&gt; Unit)? = null, )</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun TimeRow( icon: (@Composable () -&gt; Unit)?, label: String, value: String, onClick: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun ToneRow(tone: SoundTone, selected: Boolean, onSelect: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun YourDaySection( settings: AppSettings, formatter: DateTimeFormatter, onEdit: (TimeField) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class) @Composable private fun RhythmTimePickerDialog( title: String, initial: LocalTime, onDismiss: () -&gt; Unit, onConfirm: (LocalTime) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:StatsScreen.kt$@Composable fun StatsScreen(state: StatsUiState, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:StatsScreen.kt$@Composable private fun ActivityGrid(days: List&lt;DayTally&gt;, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:StatsScreen.kt$@Composable private fun BadgeCard(badge: Badge, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:StatsScreen.kt$@Composable private fun CategoryBreakdown(totals: Map&lt;ActivityCategory, Int&gt;, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:StatsScreen.kt$@Composable private fun DaySquare(day: DayTally, accent: Color, empty: Color)</ID>
+    <ID>FunctionNaming:StatsScreen.kt$@Composable private fun LevelCard(state: StatsUiState, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:StatsScreen.kt$@Composable private fun StatTile(icon: String, value: String, label: String, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:StatsScreen.kt$@Composable private fun StreakRow(state: StatsUiState, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:TemplatesScreen.kt$@Composable fun TemplatesScreen(container: AppContainer, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:TemplatesScreen.kt$@Composable private fun CategoryHeader(category: ActivityCategory)</ID>
+    <ID>FunctionNaming:TemplatesScreen.kt$@Composable private fun TemplateCard( template: ActivityTemplate, formatter: DateTimeFormatter, addedCount: Int, onAdd: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:TemplatesScreen.kt$@Composable private fun TemplateIcon(template: ActivityTemplate)</ID>
+    <ID>FunctionNaming:Theme.kt$@Composable fun RhythmTheme( darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:TodayScreen.kt$@Composable fun TodayScreen( state: TodayUiState, clock: Clock, onToggle: (Occurrence) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:TodayScreen.kt$@Composable private fun DayCompleteCard(modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:TodayScreen.kt$@Composable private fun DayPartHeader(label: String, done: Int, total: Int, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:TodayScreen.kt$@Composable private fun StreakChip(days: Int, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:TodayScreen.kt$@Composable private fun TodayHeader(state: TodayUiState, clock: Clock, modifier: Modifier = Modifier)</ID>
+    <ID>InjectDispatcher:RhythmApp.kt$RhythmApp$IO</ID>
+    <ID>LongMethod:OccurrenceCard.kt$@Composable fun OccurrenceCard( occurrence: Occurrence, isNext: Boolean, onToggle: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:ReliabilityScreen.kt$@Composable private fun TestReminderSection(container: AppContainer)</ID>
+    <ID>LongMethod:RhythmNavHost.kt$@Composable fun RhythmNavHost(container: AppContainer, modifier: Modifier = Modifier)</ID>
+    <ID>LongMethod:RoutineEditorScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun RoutineEditorScreen( state: RoutineEditorUiState, onDraftChange: (ActivityDraft) -&gt; Unit, onSave: () -&gt; Unit, onClose: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:RoutinesScreen.kt$@Composable private fun RoutineRow( routine: Activity, settings: AppSettings, today: LocalDate, onEdit: () -&gt; Unit, onDelete: () -&gt; Unit, onSetEnabled: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:RoutinesScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun RoutinesScreen( state: RoutinesUiState, recentlyDeleted: DeletedRoutine?, onAdd: () -&gt; Unit, onEdit: (Activity) -&gt; Unit, onSetEnabled: (Activity, Boolean) -&gt; Unit, onDelete: (Activity) -&gt; Unit, onUndoDelete: () -&gt; Unit, onUndoExpired: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:RoutinesViewModel.kt$fun ActivityDraft.validate(): DraftErrors</ID>
+    <ID>LongMethod:ScheduleSyncer.kt$ScheduleSyncer$suspend fun sync(reason: SyncReason)</ID>
+    <ID>LongMethod:SettingsScreen.kt$@Composable fun SettingsScreen( container: AppContainer, onOpenReliability: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:StatsScreen.kt$@Composable private fun BadgeCard(badge: Badge, modifier: Modifier = Modifier)</ID>
+    <ID>LongMethod:TemplatesScreen.kt$@Composable fun TemplatesScreen(container: AppContainer, modifier: Modifier = Modifier)</ID>
+    <ID>LongMethod:TemplatesScreen.kt$@Composable private fun TemplateCard( template: ActivityTemplate, formatter: DateTimeFormatter, addedCount: Int, onAdd: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:Channels.kt$Channels$( context: Context, id: String, priority: Priority, sound: Boolean, vibrate: Boolean, tone: SoundTone, )</ID>
+    <ID>LongParameterList:RoutineEditorScreen.kt$( label: String, firstLabel: String, secondLabel: String, firstSelected: Boolean, onSelectFirst: () -&gt; Unit, onSelectSecond: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:RoutineEditorScreen.kt$( title: String, body: String, checked: Boolean, onCheckedChange: (Boolean) -&gt; Unit, onLabel: String = "On", offLabel: String = "Off", )</ID>
+    <ID>LongParameterList:RoutinesScreen.kt$( routine: Activity, settings: AppSettings, today: LocalDate, onEdit: () -&gt; Unit, onDelete: () -&gt; Unit, onSetEnabled: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:RoutinesScreen.kt$( state: RoutinesUiState, recentlyDeleted: DeletedRoutine?, onAdd: () -&gt; Unit, onEdit: (Activity) -&gt; Unit, onSetEnabled: (Activity, Boolean) -&gt; Unit, onDelete: (Activity) -&gt; Unit, onUndoDelete: () -&gt; Unit, onUndoExpired: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:ScheduleSyncer.kt$ScheduleSyncer$( private val clock: Clock, private val activities: ActivityRepository, private val occurrences: OccurrenceRepository, private val settingsRepo: SettingsRepository, private val alarms: AlarmRepository, private val reliability: ReliabilityRepository, private val scheduler: AlarmScheduler, private val notifier: Notifier, private val generator: OccurrenceGenerator, private val quietHours: QuietHoursPolicy, private val forceStopChecker: ReliabilityChecker, )</ID>
+    <ID>MagicNumber:AlarmScheduler.kt$AlarmScheduler$10</ID>
+    <ID>MagicNumber:AlarmScheduler.kt$AlarmScheduler$5</ID>
+    <ID>MagicNumber:AlarmScheduler.kt$AlarmScheduler$60_000L</ID>
+    <ID>MagicNumber:Channels.kt$Channels$120</ID>
+    <ID>MagicNumber:Channels.kt$Channels$90</ID>
+    <ID>MagicNumber:Color.kt$0xFF121116</ID>
+    <ID>MagicNumber:Color.kt$0xFF1B1560</ID>
+    <ID>MagicNumber:Color.kt$0xFF1C1B21</ID>
+    <ID>MagicNumber:Color.kt$0xFF22201D</ID>
+    <ID>MagicNumber:Color.kt$0xFF23197A</ID>
+    <ID>MagicNumber:Color.kt$0xFF2A2830</ID>
+    <ID>MagicNumber:Color.kt$0xFF2E2B25</ID>
+    <ID>MagicNumber:Color.kt$0xFF4A4750</ID>
+    <ID>MagicNumber:Color.kt$0xFF4F46E5</ID>
+    <ID>MagicNumber:Color.kt$0xFF544F48</ID>
+    <ID>MagicNumber:Color.kt$0xFFA16600</ID>
+    <ID>MagicNumber:Color.kt$0xFFA5B4FC</ID>
+    <ID>MagicNumber:Color.kt$0xFFB3261E</ID>
+    <ID>MagicNumber:Color.kt$0xFFC9C4BC</ID>
+    <ID>MagicNumber:Color.kt$0xFFD8D4CE</ID>
+    <ID>MagicNumber:Color.kt$0xFFE4E1FB</ID>
+    <ID>MagicNumber:Color.kt$0xFFE7E3DD</ID>
+    <ID>MagicNumber:Color.kt$0xFFF2B8B5</ID>
+    <ID>MagicNumber:Color.kt$0xFFF2F0E9</ID>
+    <ID>MagicNumber:Color.kt$0xFFF3AE58</ID>
+    <ID>MagicNumber:Color.kt$0xFFF59E0B</ID>
+    <ID>MagicNumber:Color.kt$0xFFFAF9F7</ID>
+    <ID>MagicNumber:Color.kt$0xFFFBBF24</ID>
+    <ID>MagicNumber:Color.kt$0xFFFFEDD9</ID>
+    <ID>MagicNumber:Color.kt$0xFFFFFFFF</ID>
+    <ID>MagicNumber:Color.kt$CategoryColors$0xFF0E9AA7</ID>
+    <ID>MagicNumber:Color.kt$CategoryColors$0xFF2F9E6E</ID>
+    <ID>MagicNumber:Color.kt$CategoryColors$0xFF4F46E5</ID>
+    <ID>MagicNumber:Color.kt$CategoryColors$0xFF5B6B9E</ID>
+    <ID>MagicNumber:Color.kt$CategoryColors$0xFF7A736B</ID>
+    <ID>MagicNumber:Color.kt$CategoryColors$0xFF7C6BB5</ID>
+    <ID>MagicNumber:Color.kt$CategoryColors$0xFFD97706</ID>
+    <ID>MagicNumber:OccurrenceCard.kt$0.08f</ID>
+    <ID>MagicNumber:OccurrenceCard.kt$0.15f</ID>
+    <ID>MagicNumber:OccurrenceCard.kt$0.27f</ID>
+    <ID>MagicNumber:OccurrenceCard.kt$0.29f</ID>
+    <ID>MagicNumber:OccurrenceCard.kt$0.31f</ID>
+    <ID>MagicNumber:OccurrenceCard.kt$0.44f</ID>
+    <ID>MagicNumber:OccurrenceCard.kt$0.51f</ID>
+    <ID>MagicNumber:OccurrenceCard.kt$0.55f</ID>
+    <ID>MagicNumber:OccurrenceCard.kt$0.5f</ID>
+    <ID>MagicNumber:OccurrenceCard.kt$0.66f</ID>
+    <ID>MagicNumber:Receivers.kt$ReminderActionReceiver$60L</ID>
+    <ID>MagicNumber:ReliabilityScreen.kt$1_000</ID>
+    <ID>MagicNumber:ReliabilityScreen.kt$1_000L</ID>
+    <ID>MagicNumber:RoutinesScreen.kt$60</ID>
+    <ID>MagicNumber:RoutinesScreen.kt$60L</ID>
+    <ID>MagicNumber:RoutinesScreen.kt$7</ID>
+    <ID>MagicNumber:RoutinesViewModel.kt$ActivityDraft$12</ID>
+    <ID>MagicNumber:RoutinesViewModel.kt$ActivityDraft$18</ID>
+    <ID>MagicNumber:RoutinesViewModel.kt$ActivityDraft$30</ID>
+    <ID>MagicNumber:RoutinesViewModel.kt$ActivityDraft$8</ID>
+    <ID>MagicNumber:RoutinesViewModel.kt$ActivityDraft$9</ID>
+    <ID>MagicNumber:RoutinesViewModel.kt$RoutinesViewModel$5_000</ID>
+    <ID>MagicNumber:SettingsViewModel.kt$SettingsViewModel$5_000</ID>
+    <ID>MagicNumber:StatsScreen.kt$0.33f</ID>
+    <ID>MagicNumber:StatsScreen.kt$0.35f</ID>
+    <ID>MagicNumber:StatsScreen.kt$0.5f</ID>
+    <ID>MagicNumber:StatsScreen.kt$0.66f</ID>
+    <ID>MagicNumber:StatsScreen.kt$7</ID>
+    <ID>MagicNumber:StatsViewModel.kt$StatsViewModel$12</ID>
+    <ID>MagicNumber:TemplatesScreen.kt$60L</ID>
+    <ID>MagicNumber:TodayScreen.kt$12</ID>
+    <ID>MagicNumber:TodayScreen.kt$17</ID>
+    <ID>MagicNumber:TodayScreen.kt$50</ID>
+    <ID>MagicNumber:TodayScreen.kt$DayPart.EVENING$17</ID>
+    <ID>MagicNumber:TodayViewModel.kt$TodayViewModel$5_000</ID>
+    <ID>MagicNumber:Watchdog.kt$Watchdog$15</ID>
+    <ID>MagicNumber:Watchdog.kt$Watchdog$30</ID>
+    <ID>MaxLineLength:DeviceGuidance.kt$DeviceGuidance.Companion$detail = "Major Samsung updates have been known to quietly reset these. Rhythm will warn you if it notices nothing has fired."</ID>
+    <ID>MaxLineLength:DeviceGuidance.kt$DeviceGuidance.Companion$detail = "Many manufacturers add one outside the standard Android settings, usually in a \"Security\" or \"Phone Manager\" app. Enable it for Rhythm."</ID>
+    <ID>MaxLineLength:DeviceGuidance.kt$DeviceGuidance.Companion$detail = "Open Recents, pull down on the Rhythm card and tap the padlock. MIUI clears unlocked apps aggressively."</ID>
+    <ID>MaxLineLength:DeviceGuidance.kt$DeviceGuidance.Companion$detail = "Phone Manager → App launch → Rhythm → switch off automatic, then enable all three: auto-launch, secondary launch, run in background."</ID>
+    <ID>MaxLineLength:DeviceGuidance.kt$DeviceGuidance.Companion$detail = "Same screen — check both \"Sleeping apps\" and \"Deep sleeping apps\", and add Rhythm to \"Never sleeping apps\"."</ID>
+    <ID>MaxLineLength:DeviceGuidance.kt$DeviceGuidance.Companion$detail = "Security app → Permissions → Autostart → turn on for Rhythm. Without this, reminders stop completely after a reboot."</ID>
+    <ID>MaxLineLength:DeviceGuidance.kt$DeviceGuidance.Companion$detail = "Settings → App management → Rhythm → Auto-launch. Required for reminders to survive a reboot."</ID>
+    <ID>MaxLineLength:DeviceGuidance.kt$DeviceGuidance.Companion$detail = "Settings → Apps → Rhythm → Battery → Unrestricted. Rhythm can ask for this directly — use the button above."</ID>
+    <ID>MaxLineLength:DeviceGuidance.kt$DeviceGuidance.Companion$detail = "Settings → Battery → Background usage limits. This one setting is the most common reason reminders stop after a few days."</ID>
+    <ID>MaxLineLength:ReliabilityChecker.kt$ReliabilityChecker$"Android may stop waking Rhythm after a few idle days. This is the most common reason reminder apps go quiet."</ID>
+    <ID>MaxLineLength:ReliabilityChecker.kt$ReliabilityChecker$CheckStatus.PROBLEM to "Android has restricted Rhythm in the background. Granting unrestricted battery use is the fastest way out of this."</ID>
+    <ID>MaxLineLength:ReliabilityChecker.kt$ReliabilityChecker$explanation = "Reminders will stay silent while it is on. Rhythm never overrides Do Not Disturb — use quiet hours in Settings if you want Rhythm itself to stay quiet at night."</ID>
+    <ID>MaxLineLength:ScheduleSyncer.kt$SyncReason$enum</ID>
+    <ID>NoNameShadowing:RhythmNavHost.kt${ navController.navigate(Dest.Editor.of(it.id)) }</ID>
+    <ID>RedundantSuspendModifier:RhythmApp.kt$RhythmApp$suspend</ID>
+    <ID>ReturnCount:ReliabilityChecker.kt$ReliabilityChecker$fun latestForceStop(): ForceStopExit?</ID>
+    <ID>ReturnCount:ReliabilityChecker.kt$ReliabilityChecker$private fun doNotDisturb(): ReliabilityCheck?</ID>
+    <ID>ReturnCount:ReliabilityChecker.kt$ReliabilityChecker$private fun forceStopDetected(): ReliabilityCheck?</ID>
+    <ID>ReturnCount:ReliabilityChecker.kt$ReliabilityChecker$private fun notificationVolume(): ReliabilityCheck?</ID>
+    <ID>ReturnCount:ReliabilityChecker.kt$ReliabilityChecker$private fun standbyBucket(): ReliabilityCheck?</ID>
+    <ID>ReturnCount:SnoozeScheduler.kt$SnoozeScheduler$suspend fun arm(occurrenceKey: String, until: Instant)</ID>
+    <ID>SwallowedException:Watchdog.kt$WatchdogWorker$t: Throwable</ID>
+    <ID>TooGenericExceptionCaught:Receivers.kt$t: Throwable</ID>
+    <ID>TooGenericExceptionCaught:Watchdog.kt$WatchdogWorker$t: Throwable</ID>
+    <ID>TooManyFunctions:ReliabilityChecker.kt$ReliabilityChecker</ID>
+    <ID>TooManyFunctions:ReliabilityScreen.kt$com.knapsec.rhythm.ui.settings.ReliabilityScreen.kt</ID>
+    <ID>TooManyFunctions:RoutineEditorScreen.kt$com.knapsec.rhythm.ui.routines.RoutineEditorScreen.kt</ID>
+    <ID>TooManyFunctions:RoutinesScreen.kt$com.knapsec.rhythm.ui.routines.RoutinesScreen.kt</ID>
+    <ID>TooManyFunctions:SettingsScreen.kt$com.knapsec.rhythm.ui.settings.SettingsScreen.kt</ID>
+    <ID>TooManyFunctions:SettingsViewModel.kt$SettingsViewModel : ViewModel</ID>
+    <ID>UnreachableCode:ReliabilityChecker.kt$ReliabilityChecker$if (filter == NotificationManager.INTERRUPTION_FILTER_ALL) return null</ID>
+    <ID>UnreachableCode:ReliabilityChecker.kt$ReliabilityChecker$return ReliabilityCheck( id = "dnd", title = "Do Not Disturb is on", status = CheckStatus.WARNING, explanation = "Reminders will stay silent while it is on. Rhythm never overrides Do Not Disturb — use quiet hours in Settings if you want Rhythm itself to stay quiet at night.", // ACTION_ZEN_MODE_SETTINGS is not part of the public SDK, so the constant is // written out. It resolves on stock Android and every major OEM skin; the // caller guards with resolveActivity and falls back to app details, so a // device without it degrades rather than crashes. fixIntent = Intent("android.settings.ZEN_MODE_SETTINGS"), fixLabel = "Open Do Not Disturb settings", )</ID>
+    <ID>UnreachableCode:ReliabilityChecker.kt$ReliabilityChecker$return ReliabilityCheck( id = "standby", title = "App standby", status = status, explanation = text, )</ID>
+    <ID>UnreachableCode:ReliabilityChecker.kt$ReliabilityChecker$return pickLatestForceStop( reasons.map { ExitRecord(it.reason, it.timestamp, it.description) }, )</ID>
+    <ID>UnreachableCode:ReliabilityChecker.kt$ReliabilityChecker$status</ID>
+    <ID>UnreachableCode:ReliabilityChecker.kt$ReliabilityChecker$text</ID>
+    <ID>UnreachableCode:ReliabilityChecker.kt$ReliabilityChecker$val bucket = runCatching { usm.appStandbyBucket }.getOrNull() ?: return null</ID>
+    <ID>UnreachableCode:ReliabilityChecker.kt$ReliabilityChecker$val filter = runCatching { nm.currentInterruptionFilter }.getOrNull() ?: return null</ID>
+    <ID>UnreachableCode:ReliabilityChecker.kt$ReliabilityChecker$val reasons = runCatching { am.getHistoricalProcessExitReasons(/* packageName = */ null, /* pid = */ 0, /* maxNum = */ 0) }.getOrNull() ?: return null</ID>
+    <ID>UnreachableCode:ReliabilityChecker.kt$ReliabilityChecker$when { bucket &lt;= UsageStatsManager.STANDBY_BUCKET_ACTIVE -&gt; CheckStatus.OK to "Android considers Rhythm actively used." bucket &lt;= UsageStatsManager.STANDBY_BUCKET_FREQUENT -&gt; CheckStatus.OK to "Android is happy to wake Rhythm on schedule." bucket &lt;= UsageStatsManager.STANDBY_BUCKET_RARE -&gt; CheckStatus.WARNING to "Android has marked Rhythm as rarely used, which can delay reminders." else -&gt; CheckStatus.PROBLEM to "Android has restricted Rhythm in the background. Granting unrestricted battery use is the fastest way out of this." }</ID>
+    <ID>UnreachableCode:ReliabilityChecker.kt$return ForceStopExit(Instant.ofEpochMilli(latest.timestampMillis), latest.description)</ID>
+    <ID>UnreachableCode:ReliabilityChecker.kt$val latest = records .filter { it.reason == ApplicationExitInfo.REASON_USER_REQUESTED } .maxByOrNull { it.timestampMillis } ?: return null</ID>
+    <ID>UnreachableCode:StatsScreen.kt$Surface( shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface, modifier = modifier.fillMaxWidth(), ) { Column( modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), ) { ranked.forEach { (category, count) -&gt; Column( modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "${labelFor(category)}: $count completed" }, ) { Row( modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, ) { Text( text = labelFor(category), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface, ) Text( text = count.toString(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, ) } Spacer(Modifier.height(4.dp)) LinearProgressIndicator( progress = { count.toFloat() / max }, modifier = Modifier.fillMaxWidth().height(6.dp), color = colorFor(category), trackColor = MaterialTheme.colorScheme.surfaceVariant, gapSize = 0.dp, drawStopIndicator = {}, ) } } } }</ID>
+    <ID>UnreachableCode:StatsScreen.kt$count.toFloat() / max</ID>
+    <ID>UnreachableCode:StatsScreen.kt$val max = ranked.firstOrNull()?.value ?: return</ID>
+  </CurrentIssues>
+</SmellBaseline>

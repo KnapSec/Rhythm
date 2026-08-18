@@ -32,6 +32,10 @@ activityCompose = "1.13.0"
 lifecycle = "2.10.0"
 navigationCompose = "2.9.8"
 
+# CI tooling — versions verified against Maven Central / Gradle Plugin Portal metadata.
+detekt = "1.23.8"
+ktlintGradle = "14.2.0"
+
 room = "2.8.4"
 work = "2.11.2"
 datastore = "1.2.1"
@@ -99,3 +103,5 @@ kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }

@@ -1,0 +1,8 @@
+# Base Detekt config, shared by every module. `buildUponDefaultConfig = true` in each
+# module's build.gradle.kts means this file only needs to hold *overrides* to Detekt's
+# own defaults — everything not mentioned here still runs at Detekt's default severity.
+#
+# Deliberately empty at setup time: overrides get added here in response to a violation
+# actually seen and judged wrong for this codebase, with a one-line reason, not
+# pre-emptively guessed. A big suppression list authored before ever running the tool is
+# how static analysis quietly becomes decorative.
