@@ -23,6 +23,26 @@ enum class CheckStatus { OK, WARNING, PROBLEM, UNKNOWN }
 /** One historical force-stop, as Android itself reported it. */
 data class ForceStopExit(val at: Instant, val description: String?)
 
+/**
+ * The three fields of [ApplicationExitInfo] the picking logic actually needs, lifted
+ * out into a plain data class.
+ *
+ * [ApplicationExitInfo] has no public constructor — the OS is the only source of a real
+ * instance — so testing the filter/pick logic against it directly is impossible without
+ * an Android runtime. This tiny seam is what lets [pickLatestForceStop] be a pure
+ * function with a plain JUnit test, no Robolectric required.
+ */
+data class ExitRecord(val reason: Int, val timestampMillis: Long, val description: String?)
+
+/** Pure: the most recent user-requested exit in [records], or null. See [ExitRecord]. */
+fun pickLatestForceStop(records: List<ExitRecord>): ForceStopExit? {
+    val latest = records
+        .filter { it.reason == ApplicationExitInfo.REASON_USER_REQUESTED }
+        .maxByOrNull { it.timestampMillis }
+        ?: return null
+    return ForceStopExit(Instant.ofEpochMilli(latest.timestampMillis), latest.description)
+}
+
 data class ReliabilityCheck(
     val id: String,
     val title: String,
@@ -61,17 +81,21 @@ class ReliabilityChecker(private val context: Context) {
     }
 
     /**
-     * The one failure this app cannot survive, at least disclosed rather than silent.
+     * A real force-stop cancels every alarm and cannot be undone by any API — Rhythm
+     * only finds out after the fact, from the OS's own exit history. Re-opening the app
+     * (as the user is doing right now, by looking at this screen) already re-arms
+     * everything via the normal foreground sync, so there is nothing to *fix* here, only
+     * to explain.
      *
-     * A force-stop cancels every alarm and cannot be undone by any API — Rhythm only
-     * finds out after the fact, from the OS's own exit history. Re-opening the app (as
-     * the user is doing right now, by looking at this screen) already re-arms everything
-     * via the normal foreground sync, so there is nothing to *fix* here, only to explain.
-     *
-     * `REASON_USER_REQUESTED` is what Android's docs describe for a user-initiated
-     * "Force stop" from Settings. Worth reconfirming against a real force-stop on a
-     * device — this is the one check in this file that could not be tested that way
-     * before shipping.
+     * `REASON_USER_REQUESTED` is confirmed, from the AOSP javadoc itself (not a
+     * secondary source), to be the exit reason for tapping "Force stop" in Settings:
+     * "Application process was killed because of the user request, for example, user
+     * clicked the 'Force stop' button of the application in the Settings, **or removed
+     * the application away from Recents**." That second clause matters: the *same*
+     * reason code also fires for an ordinary Recents swipe-away, which does not cancel
+     * alarms (only `forceStopPackageLocked` does that) and is not remotely alarming.
+     * There is no public API to distinguish the two cases, so the copy below has to be
+     * honest about the ambiguity rather than asserting alarms were definitely cancelled.
      */
     private fun forceStopDetected(): ReliabilityCheck? {
         val exit = latestForceStop() ?: return null
@@ -82,28 +106,31 @@ class ReliabilityChecker(private val context: Context) {
             .format(exit.at)
         return ReliabilityCheck(
             id = "force_stop",
-            title = "Rhythm was force-stopped",
+            title = "Rhythm was stopped by a user action",
             status = CheckStatus.WARNING,
-            explanation = "Android cancels every reminder when this happens, and no app " +
-                "can prevent or detect it in the moment — this is Rhythm noticing after " +
-                "the fact. It happened on $whenText. Opening the app, like you're doing " +
-                "now, already re-arms everything.",
+            explanation = "Android reports this happened on $whenText — either \"Force " +
+                "stop\" in Settings, or Rhythm being swiped away from Recents; it can't " +
+                "tell which from here. Only the Settings version cancels every reminder. " +
+                "Either way, opening the app, like you're doing now, re-arms everything.",
         )
     }
 
-    /** The most recent user-initiated force-stop Android still has a record of, if any. */
+    /**
+     * The most recent user-initiated stop Android still has a record of, if any.
+     *
+     * Pure filter/pick logic lives in [pickLatestForceStop] so it can be unit tested
+     * without needing to construct an [ApplicationExitInfo] — the class has no public
+     * constructor, so a real instance is only ever obtainable from the OS itself.
+     */
     fun latestForceStop(): ForceStopExit? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
         val am = context.getSystemService(ActivityManager::class.java) ?: return null
         val reasons = runCatching {
             am.getHistoricalProcessExitReasons(/* packageName = */ null, /* pid = */ 0, /* maxNum = */ 0)
         }.getOrNull() ?: return null
-
-        val latest = reasons
-            .filter { it.reason == ApplicationExitInfo.REASON_USER_REQUESTED }
-            .maxByOrNull { it.timestamp }
-            ?: return null
-        return ForceStopExit(Instant.ofEpochMilli(latest.timestamp), latest.description)
+        return pickLatestForceStop(
+            reasons.map { ExitRecord(it.reason, it.timestamp, it.description) },
+        )
     }
 
     private fun notificationsEnabled(): ReliabilityCheck {
