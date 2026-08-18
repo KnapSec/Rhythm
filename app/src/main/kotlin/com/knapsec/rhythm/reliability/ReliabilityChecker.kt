@@ -1,6 +1,8 @@
 package com.knapsec.rhythm.reliability
 
+import android.app.ActivityManager
 import android.app.AlarmManager
+import android.app.ApplicationExitInfo
 import android.app.NotificationManager
 import android.app.usage.UsageStatsManager
 import android.content.Context
@@ -11,8 +13,15 @@ import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.core.app.NotificationManagerCompat
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 enum class CheckStatus { OK, WARNING, PROBLEM, UNKNOWN }
+
+/** One historical force-stop, as Android itself reported it. */
+data class ForceStopExit(val at: Instant, val description: String?)
 
 data class ReliabilityCheck(
     val id: String,
@@ -44,10 +53,57 @@ class ReliabilityChecker(private val context: Context) {
         addNotNull(standbyBucket())
         addNotNull(doNotDisturb())
         addNotNull(notificationVolume())
+        addNotNull(forceStopDetected())
     }
 
     private fun MutableList<ReliabilityCheck>.addNotNull(check: ReliabilityCheck?) {
         if (check != null) add(check)
+    }
+
+    /**
+     * The one failure this app cannot survive, at least disclosed rather than silent.
+     *
+     * A force-stop cancels every alarm and cannot be undone by any API — Rhythm only
+     * finds out after the fact, from the OS's own exit history. Re-opening the app (as
+     * the user is doing right now, by looking at this screen) already re-arms everything
+     * via the normal foreground sync, so there is nothing to *fix* here, only to explain.
+     *
+     * `REASON_USER_REQUESTED` is what Android's docs describe for a user-initiated
+     * "Force stop" from Settings. Worth reconfirming against a real force-stop on a
+     * device — this is the one check in this file that could not be tested that way
+     * before shipping.
+     */
+    private fun forceStopDetected(): ReliabilityCheck? {
+        val exit = latestForceStop() ?: return null
+        if (Duration.between(exit.at, Instant.now()) > FORCE_STOP_RECENCY) return null
+
+        val whenText = DateTimeFormatter.ofPattern("d MMM, HH:mm")
+            .withZone(ZoneId.systemDefault())
+            .format(exit.at)
+        return ReliabilityCheck(
+            id = "force_stop",
+            title = "Rhythm was force-stopped",
+            status = CheckStatus.WARNING,
+            explanation = "Android cancels every reminder when this happens, and no app " +
+                "can prevent or detect it in the moment — this is Rhythm noticing after " +
+                "the fact. It happened on $whenText. Opening the app, like you're doing " +
+                "now, already re-arms everything.",
+        )
+    }
+
+    /** The most recent user-initiated force-stop Android still has a record of, if any. */
+    fun latestForceStop(): ForceStopExit? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+        val am = context.getSystemService(ActivityManager::class.java) ?: return null
+        val reasons = runCatching {
+            am.getHistoricalProcessExitReasons(/* packageName = */ null, /* pid = */ 0, /* maxNum = */ 0)
+        }.getOrNull() ?: return null
+
+        val latest = reasons
+            .filter { it.reason == ApplicationExitInfo.REASON_USER_REQUESTED }
+            .maxByOrNull { it.timestamp }
+            ?: return null
+        return ForceStopExit(Instant.ofEpochMilli(latest.timestamp), latest.description)
     }
 
     private fun notificationsEnabled(): ReliabilityCheck {
@@ -209,4 +265,9 @@ class ReliabilityChecker(private val context: Context) {
         } else {
             appDetailsIntent()
         }
+
+    companion object {
+        /** Matches the reliability log's own retention — old force-stops stop being news. */
+        private val FORCE_STOP_RECENCY: Duration = Duration.ofDays(14)
+    }
 }

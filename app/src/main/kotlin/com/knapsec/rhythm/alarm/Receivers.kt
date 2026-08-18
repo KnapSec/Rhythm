@@ -6,6 +6,7 @@ import android.content.Intent
 import androidx.core.app.NotificationManagerCompat
 import com.knapsec.rhythm.RhythmApp
 import com.knapsec.rhythm.core.model.OccurrenceStatus
+import com.knapsec.rhythm.core.model.QuietPolicy
 import com.knapsec.rhythm.data.repository.ReliabilityEvent
 import com.knapsec.rhythm.notification.Notifier
 import kotlinx.coroutines.launch
@@ -66,7 +67,18 @@ class ReminderReceiver : BroadcastReceiver() {
             val occurrence = c.occurrences.byKey(key)
 
             if (occurrence != null) {
-                c.notifier.notify(occurrence, c.settings.current())
+                if (occurrence.quietPolicyApplied == QuietPolicy.DEFER) {
+                    // Every occurrence quiet hours pushed to this same morning fires its
+                    // own alarm, but they must read as ONE catch-up notification, not
+                    // one ping each — that duplication is the exact bug being fixed.
+                    // Querying "still pending" here rather than passing just this one
+                    // occurrence is what makes it correct however many of the group's
+                    // alarms have already fired.
+                    val group = c.occurrences.pendingDeferredOn(occurrence.localDateTime.toLocalDate())
+                    c.notifier.notifyDeferredGroup(group, c.settings.current())
+                } else {
+                    c.notifier.notify(occurrence, c.settings.current())
+                }
                 c.reliability.record(
                     event = ReliabilityEvent.FIRED,
                     now = now,

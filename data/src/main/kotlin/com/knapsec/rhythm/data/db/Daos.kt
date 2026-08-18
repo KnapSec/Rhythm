@@ -96,6 +96,23 @@ interface OccurrenceDao {
     )
     suspend fun pendingAfter(nowMillis: Long): List<OccurrenceEntity>
 
+    /**
+     * Still-pending occurrences quiet hours deferred to [date].
+     *
+     * This is what lets the notification layer post ONE catch-up notification per
+     * morning instead of one per deferred reminder — the exact failure mode quiet hours
+     * exist to prevent. Filtering on PENDING means an occurrence the user already acted
+     * on (or a duplicate alarm firing a moment later) never appears twice.
+     */
+    @Query(
+        """
+        SELECT * FROM occurrences
+        WHERE status = 'PENDING' AND quietPolicyApplied = 'DEFER' AND localDate = :date
+        ORDER BY dueAtEpochMillis ASC, activityId ASC
+        """,
+    )
+    suspend fun pendingDeferredOnDate(date: String): List<OccurrenceEntity>
+
     @Query(
         """
         UPDATE occurrences
@@ -234,4 +251,12 @@ interface ReliabilityDao {
 
     @Query("SELECT MAX(firedAtEpochMillis) FROM reliability_log WHERE event = 'FIRED'")
     suspend fun lastDeliveryMillis(): Long?
+
+    /**
+     * When [event] was last recorded, by the moment it describes (`scheduledForEpochMillis`),
+     * not when the row was written. Lets a caller dedupe against something that happened
+     * once (like a force-stop) rather than re-recording it every time it re-checks.
+     */
+    @Query("SELECT MAX(scheduledForEpochMillis) FROM reliability_log WHERE event = :event")
+    suspend fun lastEventMillis(event: String): Long?
 }

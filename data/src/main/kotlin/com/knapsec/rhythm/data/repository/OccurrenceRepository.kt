@@ -65,6 +65,9 @@ class OccurrenceRepository(private val dao: OccurrenceDao) {
     suspend fun pendingAfter(now: Instant): List<Occurrence> =
         dao.pendingAfter(now.toEpochMilli()).map { it.toDomain() }
 
+    suspend fun pendingDeferredOn(date: LocalDate): List<Occurrence> =
+        dao.pendingDeferredOnDate(date.toString()).map { it.toDomain() }
+
     suspend fun markDone(key: String, at: Instant) = dao.markDone(key, at.toEpochMilli())
 
     suspend fun markNotDone(key: String) = dao.markNotDone(key)

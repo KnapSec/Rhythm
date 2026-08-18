@@ -111,6 +111,9 @@ class ReliabilityRepository(private val dao: ReliabilityDao) {
 
     suspend fun lastDelivery(): Instant? = dao.lastDeliveryMillis()?.let(Instant::ofEpochMilli)
 
+    suspend fun lastEventAt(event: ReliabilityEvent): Instant? =
+        dao.lastEventMillis(event.name)?.let(Instant::ofEpochMilli)
+
     /** 14 days is enough to diagnose a pattern without the log becoming the biggest table. */
     suspend fun prune(now: Instant, retentionDays: Long = 14) =
         dao.prune(now.minusSeconds(retentionDays * 24 * 3600).toEpochMilli())

@@ -11,6 +11,7 @@ import com.knapsec.rhythm.core.schedule.QuietHoursPolicy
 import com.knapsec.rhythm.core.schedule.StreakCalculator
 import com.knapsec.rhythm.data.RhythmData
 import com.knapsec.rhythm.notification.Notifier
+import com.knapsec.rhythm.reliability.ReliabilityChecker
 import java.time.Clock
 
 /**
@@ -54,9 +55,10 @@ class AppContainer(
     val notifier by lazy { Notifier(context) }
     val alarmScheduler by lazy { AlarmScheduler(context) }
     val watchdog by lazy { Watchdog(context) }
+    val reliabilityChecker by lazy { ReliabilityChecker(context) }
 
     val snoozes by lazy {
-        SnoozeScheduler(clock, alarms, occurrences, settings, alarmScheduler)
+        SnoozeScheduler(clock, alarms, occurrences, settings, alarmScheduler, notifier)
     }
 
     val syncer by lazy {
@@ -71,6 +73,7 @@ class AppContainer(
             notifier = notifier,
             generator = generator,
             quietHours = quietHours,
+            forceStopChecker = reliabilityChecker,
         )
     }
 }

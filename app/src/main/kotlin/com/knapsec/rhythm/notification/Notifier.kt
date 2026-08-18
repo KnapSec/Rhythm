@@ -12,6 +12,7 @@ import com.knapsec.rhythm.alarm.ReminderActionReceiver
 import com.knapsec.rhythm.core.model.AppSettings
 import com.knapsec.rhythm.core.model.Occurrence
 import com.knapsec.rhythm.core.model.Priority
+import java.time.LocalDate
 
 /**
  * Turns an occurrence into the notification the user actually sees.
@@ -52,18 +53,66 @@ class Notifier(private val context: Context) {
                 context.getString(R.string.action_done),
                 actionIntent(occurrence, slot, AlarmScheduler.ACTION_DONE, "done"),
             )
-            .addAction(
+
+        // Once the cap is reached, the button simply isn't offered — the notification
+        // still opens and can still be marked Done, it just cannot be pushed off again.
+        if (occurrence.snoozeCount < AlarmScheduler.MAX_SNOOZES) {
+            builder.addAction(
                 R.drawable.ic_snooze,
                 context.getString(R.string.action_snooze),
                 actionIntent(occurrence, slot, AlarmScheduler.ACTION_SNOOZE, "snooze"),
             )
+        }
 
-        if (isLate) builder.setSubText(context.getString(R.string.notification_late))
+        when {
+            // Late takes priority: it is more actionable information than the snooze
+            // count, and the two are rare enough together that showing only one is fine.
+            isLate -> builder.setSubText(context.getString(R.string.notification_late))
+            occurrence.snoozeCount == AlarmScheduler.MAX_SNOOZES - 1 ->
+                builder.setSubText(context.getString(R.string.notification_last_snooze))
+        }
         if (occurrence.description != null) {
             builder.setStyle(NotificationCompat.BigTextStyle().bigText(occurrence.description))
         }
 
         manager.notify(slot, builder.build())
+    }
+
+    /**
+     * One coalesced notification for every reminder quiet hours held back overnight,
+     * instead of one per reminder — the failure mode quiet hours exist to prevent.
+     *
+     * Deliberately no Done/Snooze actions: acting on a specific item here would need a
+     * bottom-sheet-worth of per-item controls this notification isn't. It opens the app,
+     * where every item is still visible and actionable individually.
+     */
+    fun notifyDeferredGroup(group: List<Occurrence>, settings: AppSettings) {
+        if (group.isEmpty()) return
+        val manager = NotificationManagerCompat.from(context)
+        if (!manager.areNotificationsEnabled()) return
+
+        Channels.ensureDeferred(context, settings.soundTone)
+        val resumeDate = group.first().localDateTime.toLocalDate()
+        val id = deferredNotificationId(resumeDate)
+
+        val summary = context.resources.getQuantityString(
+            R.plurals.deferred_summary,
+            group.size,
+            group.size,
+        )
+        val body = group.joinToString(limit = 4, truncated = "…") { it.title }
+
+        val builder = NotificationCompat.Builder(context, Channels.DEFERRED_ID)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(summary)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setAutoCancel(true)
+            .setContentIntent(openAppIntent(id))
+
+        manager.notify(id, builder.build())
     }
 
     fun cancel(slot: Int) = NotificationManagerCompat.from(context).cancel(slot)
@@ -83,6 +132,16 @@ class Notifier(private val context: Context) {
         Priority.URGENT, Priority.NORMAL -> NotificationCompat.PRIORITY_HIGH
         Priority.GENTLE -> NotificationCompat.PRIORITY_LOW
     }
+
+    /** Opens the app plainly — used by the coalesced notification, which has no single occurrence to deep-link to. */
+    private fun openAppIntent(requestCode: Int): PendingIntent = PendingIntent.getActivity(
+        context,
+        requestCode,
+        Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        },
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
 
     private fun openIntent(occurrence: Occurrence, slot: Int): PendingIntent =
         PendingIntent.getActivity(
@@ -135,5 +194,12 @@ class Notifier(private val context: Context) {
          * a slot through or reserving one from a pool that exists to serve alarms.
          */
         fun notificationId(occurrenceKey: String): Int = occurrenceKey.hashCode()
+
+        /**
+         * One id per resume date, not per occurrence, so every alarm in the same
+         * deferred group updates the same notification instead of posting a new one —
+         * this is what makes coalescing idempotent under near-simultaneous alarm fires.
+         */
+        fun deferredNotificationId(resumeDate: LocalDate): Int = "deferred:$resumeDate".hashCode()
     }
 }

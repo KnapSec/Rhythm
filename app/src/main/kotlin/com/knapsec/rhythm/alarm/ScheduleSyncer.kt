@@ -14,10 +14,12 @@ import com.knapsec.rhythm.data.repository.ReliabilityEvent
 import com.knapsec.rhythm.data.repository.ReliabilityRepository
 import com.knapsec.rhythm.data.settings.SettingsRepository
 import com.knapsec.rhythm.notification.Notifier
+import com.knapsec.rhythm.reliability.ReliabilityChecker
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Clock
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 
 /** Why a sync ran. Recorded so the reliability log can show which path is doing the work. */
@@ -47,6 +49,7 @@ class ScheduleSyncer(
     private val notifier: Notifier,
     private val generator: OccurrenceGenerator,
     private val quietHours: QuietHoursPolicy,
+    private val forceStopChecker: ReliabilityChecker,
 ) {
 
     private val mutex = Mutex()
@@ -55,6 +58,8 @@ class ScheduleSyncer(
         val now = clock.instant()
         val settings = settingsRepo.current()
         val active = activities.enabled()
+
+        recordForceStopIfNew(now)
 
         // ── 1. Materialise the schedule ──────────────────────────────────────────
         // Two different concerns meet here, and conflating them is a bug:
@@ -163,6 +168,27 @@ class ScheduleSyncer(
         }
 
         reliability.prune(now)
+    }
+
+    /**
+     * Writes ONE `FORCE_STOP_DETECTED` entry per real force-stop, however many times
+     * [sync] runs afterward.
+     *
+     * Android only exposes force-stops as a short rolling history, not an event stream —
+     * there is no "notify me when this happens" API. Comparing the most recent one
+     * against what is already logged is what keeps this idempotent across the many
+     * `sync()` calls that will see the same historical entry.
+     */
+    private suspend fun recordForceStopIfNew(now: Instant) {
+        val exit = forceStopChecker.latestForceStop() ?: return
+        val lastRecorded = reliability.lastEventAt(ReliabilityEvent.FORCE_STOP_DETECTED)
+        if (lastRecorded != null && !exit.at.isAfter(lastRecorded)) return
+        reliability.record(
+            event = ReliabilityEvent.FORCE_STOP_DETECTED,
+            now = now,
+            scheduledFor = exit.at,
+            detail = exit.description,
+        )
     }
 
     companion object {

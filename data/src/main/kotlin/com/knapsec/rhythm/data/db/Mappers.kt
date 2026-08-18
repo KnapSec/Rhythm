@@ -151,6 +151,7 @@ fun OccurrenceEntity.toDomain(): Occurrence = Occurrence(
     intervalTotal = intervalTotal,
     quietPolicyApplied = quietPolicyApplied?.let { enumValueOf<QuietPolicy>(it) },
     deliveredLate = deliveredLate,
+    snoozeCount = snoozeCount,
 )
 
 fun Occurrence.toEntity(): OccurrenceEntity = OccurrenceEntity(
@@ -172,4 +173,5 @@ fun Occurrence.toEntity(): OccurrenceEntity = OccurrenceEntity(
     intervalTotal = intervalTotal,
     quietPolicyApplied = quietPolicyApplied?.name,
     deliveredLate = deliveredLate,
+    snoozeCount = snoozeCount,
 )

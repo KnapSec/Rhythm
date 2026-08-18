@@ -81,7 +81,7 @@ private const val TEST_DELAY_SECONDS = 60
 @Composable
 fun ReliabilityScreen(container: AppContainer, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val checker = remember(context) { ReliabilityChecker(context) }
+    val checker = container.reliabilityChecker
     val guidance = remember { DeviceGuidance.forThisDevice() }
 
     var checks by remember { mutableStateOf(emptyList<ReliabilityCheck>()) }

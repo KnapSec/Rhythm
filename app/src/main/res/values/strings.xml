@@ -28,6 +28,7 @@
     <string name="action_snooze">Snooze</string>
     <string name="notification_late">Late</string>
     <string name="notification_snoozed_until">Snoozed until %1$s</string>
+    <string name="notification_last_snooze">Last snooze</string>
     <plurals name="deferred_summary">
         <item quantity="one">%1$d reminder while you were asleep</item>
         <item quantity="other">%1$d reminders while you were asleep</item>

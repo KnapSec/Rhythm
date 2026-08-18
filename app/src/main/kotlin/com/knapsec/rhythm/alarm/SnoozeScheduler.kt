@@ -5,6 +5,7 @@ import com.knapsec.rhythm.data.repository.AlarmSlots
 import com.knapsec.rhythm.data.repository.ArmedAlarm
 import com.knapsec.rhythm.data.repository.OccurrenceRepository
 import com.knapsec.rhythm.data.settings.SettingsRepository
+import com.knapsec.rhythm.notification.Notifier
 import java.time.Clock
 import java.time.Instant
 
@@ -25,10 +26,20 @@ class SnoozeScheduler(
     private val occurrences: OccurrenceRepository,
     private val settings: SettingsRepository,
     private val scheduler: AlarmScheduler,
+    private val notifier: Notifier,
 ) {
 
     suspend fun arm(occurrenceKey: String, until: Instant) {
         val occurrence = occurrences.byKey(occurrenceKey) ?: return
+
+        // Belt-and-braces: `Notifier` already stops offering the Snooze button once the
+        // cap is reached, so this should be unreachable in normal use. It exists for a
+        // stale action intent (an old notification tapped after the count moved on) —
+        // re-notify immediately instead of silently granting one more snooze.
+        if (occurrence.snoozeCount >= AlarmScheduler.MAX_SNOOZES) {
+            notifier.notify(occurrence, settings.current())
+            return
+        }
 
         // Release any previous snooze for this occurrence, or repeated snoozing would
         // leak a slot each time round.

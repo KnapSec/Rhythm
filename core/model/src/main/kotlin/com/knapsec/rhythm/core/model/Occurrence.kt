@@ -45,6 +45,9 @@ data class Occurrence(
 
     /** True when delivered after its due time by the late-delivery sweep. */
     val deliveredLate: Boolean = false,
+
+    /** How many times this occurrence has been snoozed. Caps snoozing — see `AlarmScheduler.MAX_SNOOZES`. */
+    val snoozeCount: Int = 0,
 ) {
     val isInterval: Boolean get() = type == ScheduleType.INTERVAL
 

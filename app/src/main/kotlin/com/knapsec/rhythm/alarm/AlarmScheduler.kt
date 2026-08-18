@@ -144,6 +144,16 @@ class AlarmScheduler(private val context: Context) {
         const val EXTRA_SLOT = "slot"
 
         /**
+         * How many times one occurrence may be snoozed before Rhythm stops offering it.
+         *
+         * Unbounded snoozing is a real failure mode, not a hypothetical one: without a
+         * cap the Snooze button lets a reminder be deferred forever, which is the exact
+         * outcome the app exists to prevent. The last offered snooze escalates its
+         * copy (see `Notifier`) so the cap is not a silent surprise.
+         */
+        const val MAX_SNOOZES = 3
+
+        /**
          * The fragment is what separates Done from Snooze for the same occurrence: both
          * target the same receiver with the same key, so without it `filterEquals()`
          * would treat them as one PendingIntent and the buttons would collide.
