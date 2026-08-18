@@ -40,6 +40,17 @@ glance = "1.1.1"              # latest STABLE (1.2.0 is only RC)
 junit = "4.13.2"
 androidxJunit = "1.3.0"
 espresso = "3.7.0"
+# Latest release on Maven Central as of this writing (verified against Maven Central's
+# own index — do not guess higher). Its newest bundled Android platform shadow is API 35
+# ("android-all-instrumented" tops out at "15-robolectric-...-i7"); there is NO API 36
+# shadow yet, even though this project compiles against 36. Every Robolectric test MUST
+# pin @Config(sdk = 35) explicitly, or Robolectric defaults to targetSdk (36) and fails
+# to find a matching platform jar.
+robolectric = "4.15.1"
+androidxTestCore = "1.7.0"
+# Matches the kotlinx-coroutines-core version already resolved transitively (via Room) —
+# kept in lockstep on purpose, since a mismatched -test artifact is a classic silent-break.
+coroutinesTest = "1.9.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -77,6 +88,9 @@ androidx-glance-material3 = { group = "androidx.glance", name = "glance-material
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxJunit" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso" }
+robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
+androidx-test-core = { group = "androidx.test", name = "core", version.ref = "androidxTestCore" }
+kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutinesTest" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
