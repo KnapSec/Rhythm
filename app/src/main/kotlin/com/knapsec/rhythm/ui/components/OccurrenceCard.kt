@@ -37,13 +37,72 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.knapsec.rhythm.core.model.ActivityCategory
 import com.knapsec.rhythm.core.model.Occurrence
 import com.knapsec.rhythm.core.model.OccurrenceStatus
+import com.knapsec.rhythm.ui.theme.TabularLabelLarge
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 private val TIME_FORMAT: DateTimeFormatter =
     DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault())
+
+/**
+ * One row on the Today timeline: either a single occurrence, or every instance of one
+ * repeating-interval activity collapsed into one row.
+ *
+ * See [toTimelineItems] for why the collapse exists — it is not cosmetic grouping, it is
+ * the fix for a real density problem (a 7-times-daily nudge otherwise costing 7 rows).
+ */
+sealed interface TimelineItem {
+    val key: String
+
+    data class Single(val occurrence: Occurrence) : TimelineItem {
+        override val key: String get() = occurrence.key
+    }
+
+    data class Group(
+        val activityId: Long,
+        val title: String,
+        val emoji: String?,
+        val category: ActivityCategory,
+        /** Sorted by due time, ascending. */
+        val occurrences: List<Occurrence>,
+    ) : TimelineItem {
+        override val key: String get() = "group|$activityId|${occurrences.first().localDateTime.toLocalDate()}"
+        val total: Int get() = occurrences.size
+        val done: Int get() = occurrences.count { it.status == OccurrenceStatus.DONE }
+        val nextPending: Occurrence? get() = occurrences.firstOrNull { it.status == OccurrenceStatus.PENDING }
+        val lastDone: Occurrence? get() = occurrences.lastOrNull { it.status == OccurrenceStatus.DONE }
+    }
+}
+
+/**
+ * One row per activity, never per instance.
+ *
+ * A hydration nudge firing 7 times a day used to cost 7 identical rows — 504dp of a
+ * ~72dp-row screen for one activity. This collapses every occurrence of the same
+ * interval activity, on the same day, into a single row with a "4 of 7" count and a pip
+ * stepper — a 7x density win on exactly this case, and the reason the Today screen no
+ * longer reads as a wall of duplicate cards. Non-interval occurrences (a fixed time, an
+ * anchor, a range, a one-off) are never collapsed — each is already a single event.
+ */
+fun List<Occurrence>.toTimelineItems(): List<TimelineItem> {
+    val (repeating, single) = partition { (it.intervalTotal ?: 1) > 1 }
+    val groups = repeating
+        .groupBy { it.activityId }
+        .map { (activityId, occurrences) ->
+            val sorted = occurrences.sortedBy { it.dueAt }
+            TimelineItem.Group(
+                activityId = activityId,
+                title = sorted.first().title,
+                emoji = sorted.first().emoji,
+                category = sorted.first().category,
+                occurrences = sorted,
+            )
+        }
+    return single.map { TimelineItem.Single(it) } + groups
+}
 
 /**
  * One routine on the Today timeline.
@@ -149,6 +208,173 @@ fun OccurrenceCard(
 }
 
 /**
+ * One row for every instance of a repeating-interval activity on the same day. See
+ * [TimelineItem.Group] and [toTimelineItems] for why this exists.
+ *
+ * Tapping advances the stepper: marks the next pending instance done, or — once every
+ * instance is done — un-marks the most recently completed one, so the row stays a single
+ * reversible control rather than a dead end once it fills up.
+ */
+@Composable
+fun IntervalGroupCard(
+    group: TimelineItem.Group,
+    isNext: Boolean,
+    onToggle: (Occurrence) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val haptics = LocalHapticFeedback.current
+    val accent = colorFor(group.category)
+    val complete = group.done == group.total
+
+    val containerColor by animateColorAsState(
+        targetValue = when {
+            complete -> MaterialTheme.colorScheme.surfaceVariant
+            isNext -> MaterialTheme.colorScheme.primaryContainer
+            else -> MaterialTheme.colorScheme.surface
+        },
+        animationSpec = spring(stiffness = 200f),
+        label = "groupCardColor",
+    )
+
+    Surface(
+        onClick = {
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            val target = group.nextPending ?: group.lastDone
+            target?.let(onToggle)
+        },
+        shape = RoundedCornerShape(22.dp),
+        color = containerColor,
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics {
+                contentDescription = "${group.title}, ${group.done} of ${group.total} done today"
+            },
+    ) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            IconDiscFor(emoji = group.emoji, category = group.category, accent = accent, dimmed = complete)
+
+            Column(
+                modifier = Modifier.weight(1f).alpha(if (complete) COMPLETE_DIM_ALPHA else 1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = group.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    Text(
+                        text = "${group.done} of ${group.total}",
+                        style = TabularLabelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                IntervalPips(total = group.total, done = group.done, accent = accent)
+            }
+
+            IntervalStepper(complete = complete, accent = accent)
+        }
+    }
+}
+
+/**
+ * Small dots, one per instance — filled up to how many are done. Capped visually at 8
+ * (the density rule): an interval activity firing more than 8 times a day is rare enough
+ * that a ring would be the better call, but nothing in Rhythm's schedule types currently
+ * produces one, so pips cover every real case today.
+ */
+@Composable
+private fun IntervalPips(total: Int, done: Int, accent: Color, modifier: Modifier = Modifier) {
+    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        repeat(total.coerceAtMost(MAX_VISIBLE_PIPS)) { index ->
+            val filled = index < done
+            Box(
+                modifier = Modifier
+                    .size(7.dp)
+                    .background(
+                        color = if (filled) accent else accent.copy(alpha = UNFILLED_PIP_ALPHA),
+                        shape = CircleShape,
+                    ),
+            )
+        }
+    }
+}
+
+/** Density rule: 8 pips before a ring would read better — see [IntervalPips]'s doc. */
+private const val MAX_VISIBLE_PIPS = 8
+private const val UNFILLED_PIP_ALPHA = 0.2f
+
+/** How much an [IntervalGroupCard] dims once every instance is done. */
+private const val COMPLETE_DIM_ALPHA = 0.7f
+
+/**
+ * The 48dp tap target for an interval group — a plus, since "the next one" is implicit.
+ *
+ * Hand-tuned glyph geometry, same category as [TickCircle]'s existing checkmark strokes
+ * (already the accepted pattern in this file) — the fractions are the drawing, not
+ * configuration, so naming each one would not make the code more readable.
+ */
+@Suppress("MagicNumber")
+@Composable
+private fun IntervalStepper(complete: Boolean, accent: Color, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(48.dp)
+            .background(
+                color = if (complete) accent.copy(alpha = 0.16f) else accent.copy(alpha = 0.12f),
+                shape = CircleShape,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        androidx.compose.foundation.Canvas(modifier = Modifier.size(20.dp)) {
+            val c = size.minDimension
+            val stroke = 3f
+            if (complete) {
+                // The same checkmark stroke TickCircle draws — one completion mark, used
+                // everywhere something finishes, not a different glyph per component.
+                drawLine(
+                    color = accent,
+                    start = Offset(c * 0.20f, c * 0.52f),
+                    end = Offset(c * 0.42f, c * 0.74f),
+                    strokeWidth = stroke,
+                    cap = StrokeCap.Round,
+                )
+                drawLine(
+                    color = accent,
+                    start = Offset(c * 0.42f, c * 0.74f),
+                    end = Offset(c * 0.82f, c * 0.26f),
+                    strokeWidth = stroke,
+                    cap = StrokeCap.Round,
+                )
+            } else {
+                val mid = c / 2f
+                drawLine(
+                    color = accent,
+                    start = Offset(mid, c * 0.1f),
+                    end = Offset(mid, c * 0.9f),
+                    strokeWidth = stroke,
+                    cap = StrokeCap.Round,
+                )
+                drawLine(
+                    color = accent,
+                    start = Offset(c * 0.1f, mid),
+                    end = Offset(c * 0.9f, mid),
+                    strokeWidth = stroke,
+                    cap = StrokeCap.Round,
+                )
+            }
+        }
+    }
+}
+
+/**
  * The category icon in a soft tinted disc.
  *
  * The tint is the category colour at low alpha rather than at full saturation: a row of
@@ -161,6 +387,19 @@ private fun IconDisc(
     accent: Color,
     dimmed: Boolean,
     modifier: Modifier = Modifier,
+) = IconDiscFor(occurrence.emoji, occurrence.category, accent, dimmed, modifier)
+
+/**
+ * The emoji/category-icon disc, independent of a single [Occurrence] — [IntervalGroupCard]
+ * needs it for a group, not one instance.
+ */
+@Composable
+fun IconDiscFor(
+    emoji: String?,
+    category: ActivityCategory,
+    accent: Color,
+    dimmed: Boolean,
+    modifier: Modifier = Modifier,
 ) {
     Box(
         modifier = modifier
@@ -168,7 +407,6 @@ private fun IconDisc(
             .background(accent.copy(alpha = if (dimmed) 0.08f else 0.16f), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        val emoji = occurrence.emoji
         if (!emoji.isNullOrBlank()) {
             // A user-chosen emoji always wins over the category icon. It is the one place
             // in the app where someone can make an entry unmistakably theirs, and a list
@@ -180,7 +418,7 @@ private fun IconDisc(
             )
         } else {
             Icon(
-                imageVector = iconFor(occurrence.category),
+                imageVector = iconFor(category),
                 // The label beside it already names the category, so announcing the icon
                 // too would make a screen reader say everything twice.
                 contentDescription = null,

@@ -23,15 +23,18 @@ import com.knapsec.rhythm.core.model.Occurrence
 import com.knapsec.rhythm.core.model.OccurrenceStatus
 import com.knapsec.rhythm.ui.components.DayProgressRing
 import com.knapsec.rhythm.ui.components.EmptyState
+import com.knapsec.rhythm.ui.components.IntervalGroupCard
 import com.knapsec.rhythm.ui.components.OccurrenceCard
+import com.knapsec.rhythm.ui.components.TimelineItem
+import com.knapsec.rhythm.ui.components.toTimelineItems
 import java.time.Clock
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val DAY_FORMAT: DateTimeFormatter =
-    DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.getDefault())
+private val WEEKDAY_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("EEEE", Locale.getDefault())
+private val MONTH_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("MMMM", Locale.getDefault())
 
 /**
  * How the day is broken up.
@@ -55,6 +58,12 @@ private enum class DayPart(val label: String, val start: LocalTime) {
     }
 }
 
+private val TimelineItem.sortTime: LocalTime
+    get() = when (this) {
+        is TimelineItem.Single -> occurrence.localDateTime.toLocalTime()
+        is TimelineItem.Group -> occurrences.first().localDateTime.toLocalTime()
+    }
+
 @Composable
 fun TodayScreen(
     state: TodayUiState,
@@ -69,12 +78,14 @@ fun TodayScreen(
         .firstOrNull { it.localDateTime.isAfter(now) && it.status == OccurrenceStatus.PENDING }
         ?.key
 
+    val items = state.occurrences.toTimelineItems()
+
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        item { TodayHeader(state = state, clock = clock) }
+        item { TodayHero(state = state, clock = clock) }
 
         if (state.occurrences.isEmpty() && !state.loading) {
             item {
@@ -89,33 +100,57 @@ fun TodayScreen(
             item { DayCompleteCard() }
         }
 
-        val grouped = state.occurrences.groupBy { DayPart.of(it.localDateTime.toLocalTime()) }
+        val grouped = items.groupBy { DayPart.of(it.sortTime) }
         DayPart.entries.forEach { part ->
-            val items = grouped[part].orEmpty()
-            if (items.isEmpty()) return@forEach
+            val partItems = grouped[part].orEmpty()
+            if (partItems.isEmpty()) return@forEach
 
             item(key = "header-${part.name}") {
                 DayPartHeader(
                     label = part.label,
-                    done = items.count { it.status == OccurrenceStatus.DONE },
-                    total = items.count { it.status != OccurrenceStatus.SKIPPED_QUIET },
+                    done = partItems.sumOf { it.doneCount() },
+                    total = partItems.sumOf { it.totalCount() },
                 )
             }
-            items.forEach { occurrence ->
-                item(key = occurrence.key) {
-                    OccurrenceCard(
-                        occurrence = occurrence,
-                        isNext = occurrence.key == nextKey,
-                        onToggle = { onToggle(occurrence) },
-                    )
+            partItems.forEach { timelineItem ->
+                item(key = timelineItem.key) {
+                    when (timelineItem) {
+                        is TimelineItem.Single -> OccurrenceCard(
+                            occurrence = timelineItem.occurrence,
+                            isNext = timelineItem.occurrence.key == nextKey,
+                            onToggle = { onToggle(timelineItem.occurrence) },
+                        )
+
+                        is TimelineItem.Group -> IntervalGroupCard(
+                            group = timelineItem,
+                            isNext = timelineItem.occurrences.any { it.key == nextKey },
+                            onToggle = onToggle,
+                        )
+                    }
                 }
             }
         }
     }
 }
 
+private fun TimelineItem.doneCount(): Int = when (this) {
+    is TimelineItem.Single -> if (occurrence.status == OccurrenceStatus.DONE) 1 else 0
+    is TimelineItem.Group -> occurrences.count { it.status == OccurrenceStatus.DONE }
+}
+
+private fun TimelineItem.totalCount(): Int = when (this) {
+    is TimelineItem.Single -> if (occurrence.status == OccurrenceStatus.SKIPPED_QUIET) 0 else 1
+    is TimelineItem.Group -> occurrences.count { it.status != OccurrenceStatus.SKIPPED_QUIET }
+}
+
+/**
+ * The hero: a giant tabular-figure date numeral, the way DearMe's home screen anchors
+ * itself (validated at 25M installs) — but original composition, weekday and month spelt
+ * out beside it rather than copied verbatim, and paired with the streak/progress ring
+ * this app already earned rather than a bare number.
+ */
 @Composable
-private fun TodayHeader(state: TodayUiState, clock: Clock, modifier: Modifier = Modifier) {
+private fun TodayHero(state: TodayUiState, clock: Clock, modifier: Modifier = Modifier) {
     val hour = LocalDateTime.now(clock).hour
     val greeting = when {
         hour < 12 -> "Good morning"
@@ -123,33 +158,48 @@ private fun TodayHeader(state: TodayUiState, clock: Clock, modifier: Modifier = 
         else -> "Good evening"
     }
 
-    Column(modifier = modifier.padding(top = 20.dp, bottom = 6.dp)) {
+    Column(modifier = modifier.padding(top = 12.dp, bottom = 6.dp)) {
+        Text(
+            text = greeting,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(2.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Bottom,
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.Bottom) {
                 Text(
-                    text = greeting,
-                    style = MaterialTheme.typography.headlineMedium,
+                    text = "%02d".format(state.date.dayOfMonth),
+                    style = MaterialTheme.typography.displayLarge,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
-                Text(
-                    text = state.date.format(DAY_FORMAT),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (state.streak > 0) {
-                    Spacer(Modifier.height(10.dp))
-                    StreakChip(days = state.streak)
+                Column(
+                    modifier = Modifier.padding(start = 10.dp, bottom = 10.dp),
+                ) {
+                    Text(
+                        text = state.date.format(WEEKDAY_FORMAT),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                    Text(
+                        text = state.date.format(MONTH_FORMAT),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
             if (state.scheduled > 0) {
                 DayProgressRing(completed = state.completed, scheduled = state.scheduled)
             }
         }
-        Spacer(Modifier.height(10.dp))
+        if (state.streak > 0) {
+            Spacer(Modifier.height(12.dp))
+            StreakChip(days = state.streak)
+        }
+        Spacer(Modifier.height(6.dp))
     }
 }
 
@@ -158,7 +208,8 @@ private fun TodayHeader(state: TodayUiState, clock: Clock, modifier: Modifier = 
  *
  * Amber appears nowhere else in the app. Reserving one colour exclusively for reward is
  * what lets a small chip carry real weight on an otherwise cool screen — if buttons and
- * links used it too, this would just be another orange thing.
+ * links used it too, this would just be another orange thing. Tabular figures keep the
+ * chip's width from jittering as the streak count changes.
  */
 @Composable
 private fun StreakChip(days: Int, modifier: Modifier = Modifier) {
@@ -167,17 +218,29 @@ private fun StreakChip(days: Int, modifier: Modifier = Modifier) {
         color = MaterialTheme.colorScheme.secondaryContainer,
         modifier = modifier,
     ) {
-        Text(
-            text = "🔥  $days day${if (days == 1) "" else "s"} in a row",
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSecondaryContainer,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-        )
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(text = "🔥", style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = "$days",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+            Text(
+                text = if (days == 1) "day streak" else "day streak",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+        }
     }
 }
 
 @Composable
 private fun DayPartHeader(label: String, done: Int, total: Int, modifier: Modifier = Modifier) {
+    val complete = total > 0 && done == total
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -190,11 +253,25 @@ private fun DayPartHeader(label: String, done: Int, total: Int, modifier: Modifi
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onBackground,
         )
-        Text(
-            text = "$done/$total",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Surface(
+            shape = RoundedCornerShape(50),
+            color = if (complete) {
+                MaterialTheme.colorScheme.secondaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceVariant
+            },
+        ) {
+            Text(
+                text = "$done/$total",
+                style = MaterialTheme.typography.labelMedium,
+                color = if (complete) {
+                    MaterialTheme.colorScheme.onSecondaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+            )
+        }
     }
 }
 

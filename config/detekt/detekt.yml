@@ -2,7 +2,18 @@
 # module's build.gradle.kts means this file only needs to hold *overrides* to Detekt's
 # own defaults — everything not mentioned here still runs at Detekt's default severity.
 #
-# Deliberately empty at setup time: overrides get added here in response to a violation
-# actually seen and judged wrong for this codebase, with a one-line reason, not
-# pre-emptively guessed. A big suppression list authored before ever running the tool is
-# how static analysis quietly becomes decorative.
+# Deliberately small: overrides get added here in response to a violation actually seen
+# and judged wrong for this codebase, with a one-line reason, not pre-emptively guessed.
+# A big suppression list authored before ever running the tool is how static analysis
+# quietly becomes decorative.
+
+naming:
+  FunctionNaming:
+    # Composable functions are PascalCase by Compose's own naming convention (a capital
+    # letter marks "this reads like a component") — the same exception already applied
+    # to ktlint in .editorconfig. Detekt 1.23's FunctionNaming has no annotation-based
+    # exception (verified against its actual default-detekt-config.yml, not guessed —
+    # `ignoreAnnotated` does not exist on this rule), so the `ui` package — Compose-only
+    # in this codebase — is excluded wholesale instead of broadening the name pattern
+    # and losing the check everywhere else.
+    excludes: ["**/ui/**"]
