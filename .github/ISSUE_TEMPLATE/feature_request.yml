@@ -1,0 +1,34 @@
+name: Feature request
+description: Suggest an idea for Rhythm
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before requesting: Rhythm has firm rules it won't cross regardless of how
+        useful a feature might otherwise be — no `INTERNET` permission (so no cloud
+        sync, no account, no server-backed anything), no Do Not Disturb override, and
+        no long onboarding flow. If your idea needs one of those, it's likely to be
+        declined on that basis alone — worth a quick look at `CONTRIBUTING.md` first.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: What are you trying to do that Rhythm doesn't support today?
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: What would you like to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false

@@ -1,0 +1,71 @@
+name: Bug report
+description: Something isn't working
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. If this is about a reminder not
+        firing, please fill in the "Reliability" section below — it's the single most
+        useful diagnostic Rhythm has, and without it a "it didn't fire" report is very
+        hard to act on (Rhythm has no crash reporting or analytics by design, so this
+        form and the in-app Reliability screen are the only signal that exists).
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: false
+
+  - type: input
+    id: version
+    attributes:
+      label: Rhythm version
+      description: Settings → About, or the APK filename from GitHub Releases
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      description: e.g. Samsung Galaxy S24, Android 15
+    validations:
+      required: true
+
+  - type: markdown
+    attributes:
+      value: "### Reliability (fill in if this is about a missed or late reminder)"
+
+  - type: checkboxes
+    id: reliability
+    attributes:
+      label: Reliability screen checks
+      description: Open Rhythm → Settings → Reliability check, and tick what it reports as OK.
+      options:
+        - label: Notifications enabled
+        - label: Exact alarms allowed
+        - label: Battery optimisation — Rhythm is exempt
+        - label: I ran "send me a test reminder in 60 seconds" and it arrived
+    validations:
+      required: false
+
+  - type: textarea
+    id: manufacturer
+    attributes:
+      label: Manufacturer-specific battery settings
+      description: >
+        Samsung, Xiaomi, Huawei, OnePlus and others have their own aggressive
+        battery-killer settings beyond stock Android's. Did you check the
+        device-specific guidance on the Reliability screen?
+    validations:
+      required: false
