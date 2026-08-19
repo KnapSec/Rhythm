@@ -15,6 +15,7 @@ import com.knapsec.rhythm.data.repository.ReliabilityRepository
 import com.knapsec.rhythm.data.settings.SettingsRepository
 import com.knapsec.rhythm.notification.Notifier
 import com.knapsec.rhythm.reliability.ReliabilityChecker
+import com.knapsec.rhythm.widget.WidgetUpdater
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Clock
@@ -50,6 +51,7 @@ class ScheduleSyncer(
     private val generator: OccurrenceGenerator,
     private val quietHours: QuietHoursPolicy,
     private val forceStopChecker: ReliabilityChecker,
+    private val widgetUpdater: WidgetUpdater,
 ) {
 
     private val mutex = Mutex()
@@ -168,6 +170,11 @@ class ScheduleSyncer(
         }
 
         reliability.prune(now)
+
+        // Same "sync is the one place everything converges" reasoning as the rest of
+        // this function — a widget must never show yesterday's next-up item, or one
+        // this same sync just marked done, armed, or moved.
+        widgetUpdater.refreshAll()
     }
 
     /**

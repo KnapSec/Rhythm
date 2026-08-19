@@ -30,7 +30,7 @@
         errorLine2="                                                                 ~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/com/knapsec/rhythm/ui/routines/RoutineEditorScreen.kt"
-            line="628"
+            line="629"
             column="66"/>
     </issue>
 
@@ -259,6 +259,17 @@
     <issue
         id="ConstantLocale"
         message="Assigning `Locale.getDefault()` to a final static field is suspicious; this code will not work correctly if the user changes locale while the app is running"
+        errorLine1="private val TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern(&quot;h:mm a&quot;, Locale.getDefault())"
+        errorLine2="                                                                                   ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/com/knapsec/rhythm/widget/NextActivityWidget.kt"
+            line="44"
+            column="84"/>
+    </issue>
+
+    <issue
+        id="ConstantLocale"
+        message="Assigning `Locale.getDefault()` to a final static field is suspicious; this code will not work correctly if the user changes locale while the app is running"
         errorLine1="    DateTimeFormatter.ofPattern(&quot;h:mm a&quot;, Locale.getDefault())"
         errorLine2="                                          ~~~~~~~~~~~~~~~~~~~">
         <location
@@ -274,7 +285,7 @@
         errorLine2="                                          ~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/com/knapsec/rhythm/ui/routines/RoutineEditorScreen.kt"
-            line="89"
+            line="90"
             column="43"/>
     </issue>
 
@@ -285,7 +296,7 @@
         errorLine2="                                                  ~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/com/knapsec/rhythm/ui/routines/RoutineEditorScreen.kt"
-            line="92"
+            line="93"
             column="51"/>
     </issue>
 
@@ -296,7 +307,7 @@
         errorLine2="                                          ~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/com/knapsec/rhythm/ui/routines/RoutinesScreen.kt"
-            line="73"
+            line="75"
             column="43"/>
     </issue>
 
@@ -307,7 +318,7 @@
         errorLine2="                                         ~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/com/knapsec/rhythm/ui/routines/RoutinesScreen.kt"
-            line="77"
+            line="79"
             column="42"/>
     </issue>
 
@@ -318,7 +329,7 @@
         errorLine2="                                              ~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/com/knapsec/rhythm/ui/routines/RoutinesScreen.kt"
-            line="81"
+            line="83"
             column="47"/>
     </issue>
 
@@ -329,7 +340,7 @@
         errorLine2="                                             ~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/com/knapsec/rhythm/ui/templates/TemplatesScreen.kt"
-            line="296"
+            line="311"
             column="46"/>
     </issue>
 
@@ -340,7 +351,7 @@
         errorLine2="                                                                                    ~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/com/knapsec/rhythm/ui/today/TodayScreen.kt"
-            line="36"
+            line="56"
             column="85"/>
     </issue>
 
@@ -351,8 +362,41 @@
         errorLine2="                                                                                  ~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/kotlin/com/knapsec/rhythm/ui/today/TodayScreen.kt"
-            line="37"
+            line="57"
             column="83"/>
+    </issue>
+
+    <issue
+        id="ConstantLocale"
+        message="Assigning `Locale.getDefault()` to a final static field is suspicious; this code will not work correctly if the user changes locale while the app is running"
+        errorLine1="private val MONTH_YEAR_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern(&quot;MMMM yyyy&quot;, Locale.getDefault())"
+        errorLine2="                                                                                            ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/com/knapsec/rhythm/ui/today/TodayScreen.kt"
+            line="58"
+            column="93"/>
+    </issue>
+
+    <issue
+        id="ConstantLocale"
+        message="Assigning `Locale.getDefault()` to a final static field is suspicious; this code will not work correctly if the user changes locale while the app is running"
+        errorLine1="private val DAY_LABEL_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern(&quot;EEE&quot;, Locale.getDefault())"
+        errorLine2="                                                                                     ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/com/knapsec/rhythm/ui/today/TodayScreen.kt"
+            line="59"
+            column="86"/>
+    </issue>
+
+    <issue
+        id="ConstantLocale"
+        message="Assigning `Locale.getDefault()` to a final static field is suspicious; this code will not work correctly if the user changes locale while the app is running"
+        errorLine1="private val DAY_A11Y_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern(&quot;EEEE, MMMM d&quot;, Locale.getDefault())"
+        errorLine2="                                                                                             ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/com/knapsec/rhythm/ui/today/TodayScreen.kt"
+            line="60"
+            column="94"/>
     </issue>
 
 </issues>

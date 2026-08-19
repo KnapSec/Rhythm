@@ -144,6 +144,32 @@
             </intent-filter>
         </receiver>
 
+        <!--
+          The "next up" home-screen widget (Glance). exported="true" is REQUIRED —
+          AppWidgetManager, a system process, is what actually delivers
+          APPWIDGET_UPDATE, not something this app's own uid controls.
+        -->
+        <receiver
+            android:name=".widget.NextActivityWidgetReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/next_activity_widget_info" />
+        </receiver>
+
+        <!-- Android's own configuration-activity contract for the widget above. -->
+        <activity
+            android:name=".widget.WidgetConfigActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Rhythm">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
     </application>
 
 </manifest>

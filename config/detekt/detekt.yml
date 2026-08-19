@@ -13,7 +13,8 @@ naming:
     # letter marks "this reads like a component") — the same exception already applied
     # to ktlint in .editorconfig. Detekt 1.23's FunctionNaming has no annotation-based
     # exception (verified against its actual default-detekt-config.yml, not guessed —
-    # `ignoreAnnotated` does not exist on this rule), so the `ui` package — Compose-only
-    # in this codebase — is excluded wholesale instead of broadening the name pattern
-    # and losing the check everywhere else.
-    excludes: ["**/ui/**"]
+    # `ignoreAnnotated` does not exist on this rule), so the `ui` and `widget` packages —
+    # the only two Compose-only packages in this codebase (the latter holds the Glance
+    # widget UI and its configuration screen) — are excluded wholesale instead of
+    # broadening the name pattern and losing the check everywhere else.
+    excludes: ["**/ui/**", "**/widget/**"]
