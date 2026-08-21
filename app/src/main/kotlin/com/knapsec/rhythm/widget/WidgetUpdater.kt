@@ -13,6 +13,6 @@ import androidx.glance.appwidget.updateAll
  */
 class WidgetUpdater(private val context: Context) {
     suspend fun refreshAll() {
-        NextActivityWidget().updateAll(context)
+        for (widget in WidgetRegistry.all) widget.updateAll(context)
     }
 }

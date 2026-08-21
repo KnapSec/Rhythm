@@ -30,8 +30,12 @@ enum class WidgetTheme(val label: String, val background: Color, val onBackgroun
     val backgroundProvider: ColorProvider get() = ColorProvider(background)
     val onBackgroundProvider: ColorProvider get() = ColorProvider(onBackground)
 
+    /** A dimmed version of the text colour, for a progress track sitting behind it. */
+    val trackProvider: ColorProvider get() = ColorProvider(onBackground.copy(alpha = TRACK_ALPHA))
+
     companion object {
         val DEFAULT = CANVAS
+        private const val TRACK_ALPHA = 0.24f
 
         fun fromName(name: String?): WidgetTheme = entries.find { it.name == name } ?: DEFAULT
     }

@@ -399,4 +399,15 @@
             column="94"/>
     </issue>
 
+    <issue
+        id="ConstantLocale"
+        message="Assigning `Locale.getDefault()` to a final static field is suspicious; this code will not work correctly if the user changes locale while the app is running"
+        errorLine1="private val TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern(&quot;h:mm a&quot;, Locale.getDefault())"
+        errorLine2="                                                                                   ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/com/knapsec/rhythm/widget/TodayTimelineWidget.kt"
+            line="45"
+            column="84"/>
+    </issue>
+
 </issues>

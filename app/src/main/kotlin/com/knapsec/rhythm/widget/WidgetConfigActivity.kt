@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.lifecycle.lifecycleScope
@@ -36,13 +37,17 @@ import com.knapsec.rhythm.ui.theme.RhythmTheme
 import kotlinx.coroutines.launch
 
 /**
- * Runs once, when the widget is first dropped on the home screen — Android's own
- * `android:configure` contract. Three presets rather than a colour wheel: cheap to build
- * and to use, per [WidgetTheme]'s own doc comment.
+ * Runs once, when any Rhythm widget is first dropped on the home screen — Android's own
+ * `android:configure` contract. Shared across every widget rather than one activity per
+ * widget: `android:configure` is a per-provider setting, not a per-activity one, so the
+ * only thing this needs to work out is *which* widget it was launched for, via
+ * [WidgetRegistry]. Three theme presets rather than a colour wheel: cheap to build and
+ * to use, per [WidgetTheme]'s own doc comment.
  */
 class WidgetConfigActivity : ComponentActivity() {
 
     private var appWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID
+    private var widget: GlanceAppWidget? = null
 
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -56,7 +61,16 @@ class WidgetConfigActivity : ComponentActivity() {
             AppWidgetManager.INVALID_APPWIDGET_ID,
         ) ?: AppWidgetManager.INVALID_APPWIDGET_ID
         setResult(RESULT_CANCELED)
-        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
+
+        // The provider's receiver class name is the only thing Android tells this
+        // activity about which widget launched it — see WidgetRegistry's own doc comment.
+        val receiverClassName = AppWidgetManager.getInstance(this)
+            .getAppWidgetInfo(appWidgetId)
+            ?.provider
+            ?.className
+        widget = receiverClassName?.let(WidgetRegistry::forReceiverClassName)
+
+        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID || widget == null) {
             finish()
             return
         }
@@ -76,13 +90,14 @@ class WidgetConfigActivity : ComponentActivity() {
     }
 
     private fun applyTheme(theme: WidgetTheme) {
+        val target = widget ?: return
         lifecycleScope.launch {
             val glanceId = GlanceAppWidgetManager(this@WidgetConfigActivity)
                 .getGlanceIdBy(appWidgetId)
             updateAppWidgetState(this@WidgetConfigActivity, glanceId) { prefs ->
                 prefs[WIDGET_THEME_KEY] = theme.name
             }
-            NextActivityWidget().update(this@WidgetConfigActivity, glanceId)
+            target.update(this@WidgetConfigActivity, glanceId)
 
             val result = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
             setResult(Activity.RESULT_OK, result)
