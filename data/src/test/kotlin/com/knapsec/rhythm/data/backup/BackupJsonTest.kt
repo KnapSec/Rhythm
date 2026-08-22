@@ -231,4 +231,27 @@ class BackupJsonTest {
         val json = AppSettings().toJson().apply { put("autoSnoozeMinutes", 999) }
         assertTrue(json.toAppSettings().autoSnoozeMinutes <= 120)
     }
+
+    @Test
+    fun `an unparsable wakeTime falls back to the default instead of throwing past the whole import`() {
+        val json = AppSettings(sleepTime = LocalTime.of(22, 45)).toJson().apply {
+            put("wakeTime", "not-a-time")
+        }
+
+        val restored = json.toAppSettings()
+
+        assertEquals(AppSettings().wakeTime, restored.wakeTime)
+        assertEquals(LocalTime.of(22, 45), restored.sleepTime)
+    }
+
+    @Test
+    fun `an unparsable quietHours start falls back to the default while keeping the rest of quietHours`() {
+        val json = AppSettings().toJson()
+        json.getJSONObject("quietHours").put("start", "garbage")
+
+        val restored = json.toAppSettings()
+
+        assertEquals(AppSettings().quietHours.start, restored.quietHours.start)
+        assertEquals(AppSettings().quietHours.end, restored.quietHours.end)
+    }
 }

@@ -95,18 +95,20 @@ internal fun AppSettings.toJson(): JSONObject = JSONObject().apply {
 
 /**
  * Falls back to [AppSettings]' own defaults field-by-field, never all-or-nothing — an
- * export missing one new field should not discard the wake time it does have.
+ * export missing one new field, or one with an unparsable value, should not discard the
+ * wake time (or the rest of the backup's activities/history) it does have. Every parse
+ * is its own [runCatching] so one bad time string can't take out its siblings.
  */
 internal fun JSONObject.toAppSettings(): AppSettings {
     val defaults = AppSettings()
     val quiet = optJSONObject("quietHours")
     return AppSettings(
-        wakeTime = optStringOrNull("wakeTime")?.let(LocalTime::parse) ?: defaults.wakeTime,
-        sleepTime = optStringOrNull("sleepTime")?.let(LocalTime::parse) ?: defaults.sleepTime,
+        wakeTime = parseTimeOrNull(optStringOrNull("wakeTime")) ?: defaults.wakeTime,
+        sleepTime = parseTimeOrNull(optStringOrNull("sleepTime")) ?: defaults.sleepTime,
         quietHours = QuietHours(
             enabled = quiet?.optBoolean("enabled", true) ?: defaults.quietHours.enabled,
-            start = quiet?.optStringOrNull("start")?.let(LocalTime::parse) ?: defaults.quietHours.start,
-            end = quiet?.optStringOrNull("end")?.let(LocalTime::parse) ?: defaults.quietHours.end,
+            start = parseTimeOrNull(quiet?.optStringOrNull("start")) ?: defaults.quietHours.start,
+            end = parseTimeOrNull(quiet?.optStringOrNull("end")) ?: defaults.quietHours.end,
         ),
         soundEnabled = optBoolean("soundEnabled", defaults.soundEnabled),
         soundTone = enumOrNull<SoundTone>(optString("soundTone", null)) ?: defaults.soundTone,
@@ -118,6 +120,9 @@ internal fun JSONObject.toAppSettings(): AppSettings {
         maxReliabilityMode = optBoolean("maxReliabilityMode", defaults.maxReliabilityMode),
     )
 }
+
+private fun parseTimeOrNull(value: String?): LocalTime? =
+    value?.let { runCatching { LocalTime.parse(it) }.getOrNull() }
 
 private const val MIN_SNOOZE_MINUTES = 1
 private const val MAX_SNOOZE_MINUTES = 120
