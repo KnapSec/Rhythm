@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.knapsec.rhythm.core.model.Occurrence
+import com.knapsec.rhythm.core.model.OccurrenceKey
 import com.knapsec.rhythm.core.model.OccurrenceStatus
 import com.knapsec.rhythm.ui.components.DayProgressRing
 import com.knapsec.rhythm.ui.components.EmptyState
@@ -121,15 +122,25 @@ fun TodayScreen(
     // — otherwise "jump to this occurrence" would just be "switch to Today and go find
     // it yourself" again. Consumed after a beat rather than left highlighted forever, the
     // same "you tapped this, here it is" flash pattern as a mail client's opened message.
-    LaunchedEffect(highlight, items) {
+    LaunchedEffect(highlight, items, state.date) {
         if (highlight != null) {
-            val leadingCount = LEADING_ITEM_COUNT + (if (showEmptyState) 1 else 0) + (if (state.allDone) 1 else 0)
-            val index = highlightRowIndex(items, highlight.occurrenceKey, leadingCount)
-            if (index != null) {
-                listState.animateScrollToItem(index)
-                delay(HIGHLIGHT_DURATION_MS)
+            // The occurrence's own day may not be on screen yet — `vm.show(date)` and this
+            // day's data arriving are two separate async hops, and this effect's `items`
+            // key sees every intermediate frame, including ones still showing the day the
+            // screen was on *before* the jump. Acting on that stale list would look up the
+            // key, find nothing, and consume the highlight before the real data ever
+            // arrives. Only look once the day actually on screen is the occurrence's own.
+            val targetDate = OccurrenceKey.localDateTimeOf(highlight.occurrenceKey)?.toLocalDate()
+            if (targetDate == null || targetDate == state.date) {
+                val leadingCount =
+                    LEADING_ITEM_COUNT + (if (showEmptyState) 1 else 0) + (if (state.allDone) 1 else 0)
+                val index = highlightRowIndex(items, highlight.occurrenceKey, leadingCount)
+                if (index != null) {
+                    listState.animateScrollToItem(index)
+                    delay(HIGHLIGHT_DURATION_MS)
+                }
+                highlight.onConsumed()
             }
-            highlight.onConsumed()
         }
     }
 
