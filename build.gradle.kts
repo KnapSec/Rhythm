@@ -1,10 +1,9 @@
 // Every plugin version is resolved once here, then applied without a version in the
-// modules. Declaring kotlin.jvm only in a submodule fails: the Kotlin plugin is already
-// on the classpath from kotlin.android, so Gradle cannot check version compatibility.
+// modules. `kotlin.android` is deliberately absent: AGP 9's built-in Kotlin support
+// (default since 9.0) replaces it entirely — :app and :data no longer apply it either.
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
-    alias(libs.plugins.kotlin.android) apply false
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.compose) apply false
     alias(libs.plugins.ksp) apply false

@@ -1,0 +1,68 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>FunctionNaming:BackupJsonTest.kt$BackupJsonTest$@Test fun `Anchor schedule round-trips with a negative offset`()</ID>
+    <ID>FunctionNaming:BackupJsonTest.kt$BackupJsonTest$@Test fun `AppSettings with non-default values round-trips exactly`()</ID>
+    <ID>FunctionNaming:BackupJsonTest.kt$BackupJsonTest$@Test fun `Fixed schedule round-trips`()</ID>
+    <ID>FunctionNaming:BackupJsonTest.kt$BackupJsonTest$@Test fun `Interval schedule round-trips`()</ID>
+    <ID>FunctionNaming:BackupJsonTest.kt$BackupJsonTest$@Test fun `Once schedule round-trips`()</ID>
+    <ID>FunctionNaming:BackupJsonTest.kt$BackupJsonTest$@Test fun `Range schedule round-trips`()</ID>
+    <ID>FunctionNaming:BackupJsonTest.kt$BackupJsonTest$@Test fun `a completed Occurrence round-trips exactly`()</ID>
+    <ID>FunctionNaming:BackupJsonTest.kt$BackupJsonTest$@Test fun `a schedule missing its own required field comes back null`()</ID>
+    <ID>FunctionNaming:BackupJsonTest.kt$BackupJsonTest$@Test fun `a schedule with an unknown type name comes back null, not a crash`()</ID>
+    <ID>FunctionNaming:BackupJsonTest.kt$BackupJsonTest$@Test fun `a settings object missing only quietHours keeps every other field it does have`()</ID>
+    <ID>FunctionNaming:BackupJsonTest.kt$BackupJsonTest$@Test fun `an Activity JSON missing a title comes back null rather than an Activity that would fail its own require`()</ID>
+    <ID>FunctionNaming:BackupJsonTest.kt$BackupJsonTest$@Test fun `an Activity JSON missing an id comes back null`()</ID>
+    <ID>FunctionNaming:BackupJsonTest.kt$BackupJsonTest$@Test fun `an Activity with every optional field set round-trips exactly`()</ID>
+    <ID>FunctionNaming:BackupJsonTest.kt$BackupJsonTest$@Test fun `an Occurrence JSON missing its key comes back null`()</ID>
+    <ID>FunctionNaming:BackupJsonTest.kt$BackupJsonTest$@Test fun `an Occurrence with interval index and total round-trips`()</ID>
+    <ID>FunctionNaming:BackupJsonTest.kt$BackupJsonTest$@Test fun `an empty repeatDays array survives as an empty set, not the ALL_DAYS default`()</ID>
+    <ID>FunctionNaming:BackupJsonTest.kt$BackupJsonTest$@Test fun `an empty settings object falls back to AppSettings defaults, not a crash`()</ID>
+    <ID>FunctionNaming:BackupJsonTest.kt$BackupJsonTest$@Test fun `an out-of-range snooze minutes value is clamped rather than left invalid`()</ID>
+    <ID>FunctionNaming:BackupJsonTest.kt$BackupJsonTest$@Test fun `an undated Activity with no optional fields round-trips`()</ID>
+    <ID>FunctionNaming:BackupJsonTest.kt$BackupJsonTest$@Test fun `an unparsable quietHours start falls back to the default while keeping the rest of quietHours`()</ID>
+    <ID>FunctionNaming:BackupJsonTest.kt$BackupJsonTest$@Test fun `an unparsable wakeTime falls back to the default instead of throwing past the whole import`()</ID>
+    <ID>FunctionNaming:BackupJsonTest.kt$BackupJsonTest$@Test fun `an unrecognised category falls back to GENERAL instead of dropping the whole routine`()</ID>
+    <ID>FunctionNaming:BackupManagerTest.kt$BackupManagerTest$@Test fun `a file that is not JSON at all is rejected, not silently imported as empty`()</ID>
+    <ID>FunctionNaming:BackupManagerTest.kt$BackupManagerTest$@Test fun `everything exported comes back on import into a fresh database`()</ID>
+    <ID>FunctionNaming:BackupManagerTest.kt$BackupManagerTest$@Test fun `import merges rather than replacing what is already on the phone`()</ID>
+    <ID>FunctionNaming:BackupManagerTest.kt$BackupManagerTest$@Test fun `one corrupted activity row does not block the rest of the import`()</ID>
+    <ID>FunctionNaming:OccurrenceDaoTest.kt$OccurrenceDaoTest$@Test fun `no matches returns an empty list, not null or a crash`()</ID>
+    <ID>FunctionNaming:OccurrenceDaoTest.kt$OccurrenceDaoTest$@Test fun `only PENDING DEFER occurrences on the target date come back`()</ID>
+    <ID>FunctionNaming:OccurrenceDaoTest.kt$OccurrenceDaoTest$@Test fun `results are ordered by due time then activity id`()</ID>
+    <ID>FunctionNaming:ReliabilityDaoTest.kt$ReliabilityDaoTest$@Test fun `an entry for a different event is never mistaken for this one`()</ID>
+    <ID>FunctionNaming:ReliabilityDaoTest.kt$ReliabilityDaoTest$@Test fun `no prior entries for the event returns null`()</ID>
+    <ID>FunctionNaming:ReliabilityDaoTest.kt$ReliabilityDaoTest$@Test fun `returns the MAX scheduledFor across multiple entries for the same event`()</ID>
+    <ID>LongParameterList:AlarmRepository.kt$ReliabilityRepository$( event: ReliabilityEvent, now: Instant, occurrenceKey: String? = null, method: AlarmMethod? = null, scheduledFor: Instant? = null, firedAt: Instant? = null, detail: String? = null, )</ID>
+    <ID>LongParameterList:OccurrenceDaoTest.kt$OccurrenceDaoTest$( key: String, activityId: Long = 1, date: String, dueEpochMillis: Long = 0, status: String, quiet: String?, )</ID>
+    <ID>MagicNumber:ActivityTemplates.kt$ActivityTemplates$10</ID>
+    <ID>MagicNumber:ActivityTemplates.kt$ActivityTemplates$12</ID>
+    <ID>MagicNumber:ActivityTemplates.kt$ActivityTemplates$13</ID>
+    <ID>MagicNumber:ActivityTemplates.kt$ActivityTemplates$15</ID>
+    <ID>MagicNumber:ActivityTemplates.kt$ActivityTemplates$17</ID>
+    <ID>MagicNumber:ActivityTemplates.kt$ActivityTemplates$18</ID>
+    <ID>MagicNumber:ActivityTemplates.kt$ActivityTemplates$3</ID>
+    <ID>MagicNumber:ActivityTemplates.kt$ActivityTemplates$30</ID>
+    <ID>MagicNumber:ActivityTemplates.kt$ActivityTemplates$45</ID>
+    <ID>MagicNumber:ActivityTemplates.kt$ActivityTemplates$50</ID>
+    <ID>MagicNumber:ActivityTemplates.kt$ActivityTemplates$60</ID>
+    <ID>MagicNumber:ActivityTemplates.kt$ActivityTemplates$8</ID>
+    <ID>MagicNumber:ActivityTemplates.kt$ActivityTemplates$9</ID>
+    <ID>MagicNumber:ActivityTemplates.kt$ActivityTemplates$90</ID>
+    <ID>MagicNumber:AlarmRepository.kt$AlarmSlots$1_000</ID>
+    <ID>MagicNumber:AlarmRepository.kt$AlarmSlots$1_063</ID>
+    <ID>MagicNumber:AlarmRepository.kt$AlarmSlots$2_000</ID>
+    <ID>MagicNumber:AlarmRepository.kt$AlarmSlots$2_255</ID>
+    <ID>MagicNumber:AlarmRepository.kt$ReliabilityRepository$24</ID>
+    <ID>MagicNumber:AlarmRepository.kt$ReliabilityRepository$3600</ID>
+    <ID>MagicNumber:Mappers.kt$60</ID>
+    <ID>MagicNumber:SettingsRepository.kt$SettingsRepository$86_399</ID>
+    <ID>MaxLineLength:Daos.kt$OccurrenceDao$@Query("DELETE FROM occurrences WHERE activityId = :activityId AND dueAtEpochMillis &gt; :nowMillis AND status = 'PENDING'")</ID>
+    <ID>MaxLineLength:OccurrenceDaoTest.kt$OccurrenceDaoTest$occurrence(key = "1|earlier-a", activityId = 1, date = "2026-08-19", dueEpochMillis = 1_000, status = "PENDING", quiet = "DEFER")</ID>
+    <ID>MaxLineLength:OccurrenceDaoTest.kt$OccurrenceDaoTest$occurrence(key = "2|later", activityId = 2, date = "2026-08-19", dueEpochMillis = 2_000, status = "PENDING", quiet = "DEFER")</ID>
+    <ID>MaxLineLength:OccurrenceDaoTest.kt$OccurrenceDaoTest$occurrence(key = "5|earlier-b", activityId = 5, date = "2026-08-19", dueEpochMillis = 1_000, status = "PENDING", quiet = "DEFER")</ID>
+    <ID>TooManyFunctions:Daos.kt$OccurrenceDao</ID>
+    <ID>TooManyFunctions:OccurrenceRepository.kt$OccurrenceRepository</ID>
+  </CurrentIssues>
+</SmellBaseline>

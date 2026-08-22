@@ -4,7 +4,6 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.knapsec.rhythm.core.model.Activity
 import com.knapsec.rhythm.core.model.ActivityCategory
-import com.knapsec.rhythm.core.model.ActivityKind
 import com.knapsec.rhythm.core.model.Occurrence
 import com.knapsec.rhythm.core.model.OccurrenceStatus
 import com.knapsec.rhythm.core.model.Priority

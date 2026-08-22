@@ -2,7 +2,9 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
+    // AGP 9's built-in Kotlin support (default since 9.0) replaces the separate
+    // org.jetbrains.kotlin.android plugin — applying it now fails the build outright
+    // ("plugin is no longer required for Kotlin support since AGP 9").
     // Since Kotlin 2.0 the Compose compiler ships as a Kotlin plugin, not a separate artifact.
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.detekt)
@@ -11,18 +13,17 @@ plugins {
 
 android {
     namespace = "com.knapsec.rhythm"
-    compileSdk = 36
+    compileSdk = 37
 
-    // Pinned deliberately: AGP 8.10 defaults to build-tools 35.0.0, which is NOT installed
-    // on this machine, and there is no sdkmanager to fetch it.
-    buildToolsVersion = "36.1.0"
+    // Matches the installed android-37.1 platform's own build-tools revision.
+    buildToolsVersion = "37.0.0"
 
     defaultConfig {
         applicationId = "com.knapsec.rhythm"
         // API 26 gives java.time natively -> no core-library desugaring needed at all.
         // It is also where notification channels became mandatory, which we rely on.
         minSdk = 26
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -69,9 +70,10 @@ android {
         baseline = file("lint-baseline.xml")
     }
 
-    sourceSets["main"].kotlin.srcDir("src/main/kotlin")
-    sourceSets["test"].kotlin.srcDir("src/test/kotlin")
-    sourceSets["androidTest"].kotlin.srcDir("src/androidTest/kotlin")
+    // AGP 9's built-in Kotlin support treats src/*/kotlin as a default source directory
+    // on its own — the explicit registrations this used to need broke outright under the
+    // new DSL (old AndroidSourceSet.kotlin.srcDir() casts to a class that no longer
+    // exists at runtime).
 
     testOptions {
         // Robolectric-run tests read real string/plural resources (Notifier does), so
@@ -153,3 +155,19 @@ detekt {
     // See :core:model's build file for why this exists — same rationale, per module.
     baseline = file("$projectDir/detekt-baseline.xml")
 }
+
+// ⚠️ KNOWN REGRESSION from the SDK 37 / AGP 9.3.0 spike (22-08-2026), not fixed here —
+// see ~/.claude/memory/Rhythm/STATE.md for the full account. detekt-gradle-plugin 1.23.8
+// no longer creates per-variant tasks (detektDebug/detektRelease/detektMain) under AGP 9's
+// new DSL, only a single generic `detekt` task — and that task's type-resolution mode
+// appears to be silently disabled (confirmed empirically: RedundantSuspendModifier and
+// InjectDispatcher, both type-resolution-dependent rules, no longer fire on code
+// constructed specifically to trigger them). Structural/lexical rules (LongMethod,
+// MagicNumber, CyclomaticComplexMethod, ReturnCount, etc.) still work and were verified
+// still firing. A contained fix (manually wiring `classpath` on the Detekt task to the
+// variant's compile classpath) was attempted and abandoned — it hits Gradle attribute
+// disambiguation errors resolving `:data`'s AGP-versioned variants, and forcing it further
+// risks a brittle build-script hack for a plugin/AGP combination detekt's own maintainers
+// don't yet support (their tested line for AGP 9.3/Gradle 9.6 is the 2.0.0-alpha series).
+// Not upgrading to that alpha as part of this spike — do that as its own deliberate,
+// separate decision if type-resolution rule coverage needs to be restored.

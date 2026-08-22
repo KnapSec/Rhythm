@@ -1,0 +1,116 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>FunctionNaming:GamificationEngineTest.kt$GamificationEngineTest$@Test fun `a badge is newly unlocked only on the evaluation that crosses its target`()</ID>
+    <ID>FunctionNaming:GamificationEngineTest.kt$GamificationEngineTest$@Test fun `a broken streak does not un-earn an already unlocked badge`()</ID>
+    <ID>FunctionNaming:GamificationEngineTest.kt$GamificationEngineTest$@Test fun `a persisted unlock date is never overwritten by a later re-earn`()</ID>
+    <ID>FunctionNaming:GamificationEngineTest.kt$GamificationEngineTest$@Test fun `badges are returned in catalogue order and always complete`()</ID>
+    <ID>FunctionNaming:GamificationEngineTest.kt$GamificationEngineTest$@Test fun `catalogue defines every badge exactly once`()</ID>
+    <ID>FunctionNaming:GamificationEngineTest.kt$GamificationEngineTest$@Test fun `category totals mirror the completed occurrences`()</ID>
+    <ID>FunctionNaming:GamificationEngineTest.kt$GamificationEngineTest$@Test fun `empty input produces a valid level one state`()</ID>
+    <ID>FunctionNaming:GamificationEngineTest.kt$GamificationEngineTest$@Test fun `evaluation is deterministic and repeatable`()</ID>
+    <ID>FunctionNaming:GamificationEngineTest.kt$GamificationEngineTest$@Test fun `mindfulness health and interval progress come from the right slices`()</ID>
+    <ID>FunctionNaming:GamificationEngineTest.kt$GamificationEngineTest$@Test fun `morning person counts completions before nine`()</ID>
+    <ID>FunctionNaming:GamificationEngineTest.kt$GamificationEngineTest$@Test fun `night owl counts sleep routines and late completions without double counting`()</ID>
+    <ID>FunctionNaming:GamificationEngineTest.kt$GamificationEngineTest$@Test fun `perfect day badge needs a fully completed day not merely a busy one`()</ID>
+    <ID>FunctionNaming:GamificationEngineTest.kt$GamificationEngineTest$@Test fun `progress is clamped to the target`()</ID>
+    <ID>FunctionNaming:GamificationEngineTest.kt$GamificationEngineTest$@Test fun `several badges can unlock in a single evaluation`()</ID>
+    <ID>FunctionNaming:GamificationEngineTest.kt$GamificationEngineTest$@Test fun `xp ignores days that were only partly completed`()</ID>
+    <ID>FunctionNaming:GamificationEngineTest.kt$GamificationEngineTest$@Test fun `xp is completions plus streak plus perfect days`()</ID>
+    <ID>FunctionNaming:LevelCurveTest.kt$LevelCurveTest$@Test fun `absurd xp terminates and stays sane`()</ID>
+    <ID>FunctionNaming:LevelCurveTest.kt$LevelCurveTest$@Test fun `each level after the first costs one hundred plus thirty five per level`()</ID>
+    <ID>FunctionNaming:LevelCurveTest.kt$LevelCurveTest$@Test fun `first level costs one hundred xp`()</ID>
+    <ID>FunctionNaming:LevelCurveTest.kt$LevelCurveTest$@Test fun `level thresholds are strictly increasing`()</ID>
+    <ID>FunctionNaming:LevelCurveTest.kt$LevelCurveTest$@Test fun `max int xp does not overflow or hang`()</ID>
+    <ID>FunctionNaming:LevelCurveTest.kt$LevelCurveTest$@Test fun `negative xp clamps to level one instead of crashing`()</ID>
+    <ID>FunctionNaming:LevelCurveTest.kt$LevelCurveTest$@Test fun `progress fraction stays within bounds`()</ID>
+    <ID>FunctionNaming:LevelCurveTest.kt$LevelCurveTest$@Test fun `titles are exact`()</ID>
+    <ID>FunctionNaming:LevelCurveTest.kt$LevelCurveTest$@Test fun `titles below level one degrade gracefully`()</ID>
+    <ID>FunctionNaming:LevelCurveTest.kt$LevelCurveTest$@Test fun `xp into level is always below the cost of the level`()</ID>
+    <ID>FunctionNaming:LevelCurveTest.kt$LevelCurveTest$@Test fun `zero xp is a fresh level one`()</ID>
+    <ID>FunctionNaming:LookaheadTest.kt$LookaheadTest$@Test fun `always arms the next occurrence even when it sits beyond the window`()</ID>
+    <ID>FunctionNaming:LookaheadTest.kt$LookaheadTest$@Test fun `an occurrence due exactly now is still selected`()</ID>
+    <ID>FunctionNaming:LookaheadTest.kt$LookaheadTest$@Test fun `an occurrence exactly at the window edge is included`()</ID>
+    <ID>FunctionNaming:LookaheadTest.kt$LookaheadTest$@Test fun `input order does not matter and output is ascending by dueAt`()</ID>
+    <ID>FunctionNaming:LookaheadTest.kt$LookaheadTest$@Test fun `non-pending occurrences are ignored`()</ID>
+    <ID>FunctionNaming:LookaheadTest.kt$LookaheadTest$@Test fun `nothing pending yields nothing`()</ID>
+    <ID>FunctionNaming:LookaheadTest.kt$LookaheadTest$@Test fun `occurrences in the past are ignored`()</ID>
+    <ID>FunctionNaming:LookaheadTest.kt$LookaheadTest$@Test fun `selection composes with generated and jittered occurrences`()</ID>
+    <ID>FunctionNaming:LookaheadTest.kt$LookaheadTest$@Test fun `selects the next occurrence plus everything else inside the window`()</ID>
+    <ID>FunctionNaming:LookaheadTest.kt$LookaheadTest$@Test fun `the armed set is capped at MAX_ALARMS`()</ID>
+    <ID>FunctionNaming:LookaheadTest.kt$LookaheadTest$@Test fun `ties are broken deterministically by routine id`()</ID>
+    <ID>FunctionNaming:LookaheadTest.kt$LookaheadTest$@Test fun `window and cap are the documented values`()</ID>
+    <ID>FunctionNaming:OccurrenceGeneratorTest.kt$OccurrenceGeneratorTest$@Test fun `anchor applies a positive offset to the wake time`()</ID>
+    <ID>FunctionNaming:OccurrenceGeneratorTest.kt$OccurrenceGeneratorTest$@Test fun `anchor offset can spill onto the following day`()</ID>
+    <ID>FunctionNaming:OccurrenceGeneratorTest.kt$OccurrenceGeneratorTest$@Test fun `anchor offset can spill onto the previous day and the weekday test uses the anchor date`()</ID>
+    <ID>FunctionNaming:OccurrenceGeneratorTest.kt$OccurrenceGeneratorTest$@Test fun `anchor offset that stays on the same day - sleep 2300 minus 30 minutes`()</ID>
+    <ID>FunctionNaming:OccurrenceGeneratorTest.kt$OccurrenceGeneratorTest$@Test fun `colliding occurrences are spread deterministically inside their minute`()</ID>
+    <ID>FunctionNaming:OccurrenceGeneratorTest.kt$OccurrenceGeneratorTest$@Test fun `disabled routine produces nothing`()</ID>
+    <ID>FunctionNaming:OccurrenceGeneratorTest.kt$OccurrenceGeneratorTest$@Test fun `endsAt is only set for range schedules`()</ID>
+    <ID>FunctionNaming:OccurrenceGeneratorTest.kt$OccurrenceGeneratorTest$@Test fun `every 90 minutes from 0900 to 1800 yields exactly seven nudges`()</ID>
+    <ID>FunctionNaming:OccurrenceGeneratorTest.kt$OccurrenceGeneratorTest$@Test fun `fall back - an ambiguous local time produces one occurrence at the earlier offset`()</ID>
+    <ID>FunctionNaming:OccurrenceGeneratorTest.kt$OccurrenceGeneratorTest$@Test fun `fixed schedule produces one occurrence per matching day`()</ID>
+    <ID>FunctionNaming:OccurrenceGeneratorTest.kt$OccurrenceGeneratorTest$@Test fun `generateAhead reads the window from the injected clock`()</ID>
+    <ID>FunctionNaming:OccurrenceGeneratorTest.kt$OccurrenceGeneratorTest$@Test fun `generation is deterministic - identical input yields identical output`()</ID>
+    <ID>FunctionNaming:OccurrenceGeneratorTest.kt$OccurrenceGeneratorTest$@Test fun `interval across fall back keeps wall-clock steps, not fixed elapsed time`()</ID>
+    <ID>FunctionNaming:OccurrenceGeneratorTest.kt$OccurrenceGeneratorTest$@Test fun `interval across spring forward keeps wall-clock steps`()</ID>
+    <ID>FunctionNaming:OccurrenceGeneratorTest.kt$OccurrenceGeneratorTest$@Test fun `interval across spring-forward never yields two occurrences at the same instant`()</ID>
+    <ID>FunctionNaming:OccurrenceGeneratorTest.kt$OccurrenceGeneratorTest$@Test fun `interval end is included only when it lands exactly on a step`()</ID>
+    <ID>FunctionNaming:OccurrenceGeneratorTest.kt$OccurrenceGeneratorTest$@Test fun `interval generation is bounded even at the smallest legal step`()</ID>
+    <ID>FunctionNaming:OccurrenceGeneratorTest.kt$OccurrenceGeneratorTest$@Test fun `jitter is pure and idempotent`()</ID>
+    <ID>FunctionNaming:OccurrenceGeneratorTest.kt$OccurrenceGeneratorTest$@Test fun `jitter leaves occurrences that do not share a minute alone`()</ID>
+    <ID>FunctionNaming:OccurrenceGeneratorTest.kt$OccurrenceGeneratorTest$@Test fun `jitter preserves the occurrence key so alarm identity survives`()</ID>
+    <ID>FunctionNaming:OccurrenceGeneratorTest.kt$OccurrenceGeneratorTest$@Test fun `range crossing midnight ends on the following day`()</ID>
+    <ID>FunctionNaming:OccurrenceGeneratorTest.kt$OccurrenceGeneratorTest$@Test fun `range fires at its start and records endsAt`()</ID>
+    <ID>FunctionNaming:OccurrenceGeneratorTest.kt$OccurrenceGeneratorTest$@Test fun `results are sorted ascending by dueAt across routines`()</ID>
+    <ID>FunctionNaming:OccurrenceGeneratorTest.kt$OccurrenceGeneratorTest$@Test fun `spring forward - a local time inside the gap still produces exactly one occurrence`()</ID>
+    <ID>FunctionNaming:OccurrenceGeneratorTest.kt$OccurrenceGeneratorTest$@Test fun `twenty routines with forty occurrences each generate well under 500ms`()</ID>
+    <ID>FunctionNaming:OccurrenceGeneratorTest.kt$OccurrenceGeneratorTest$@Test fun `weekday outside repeatDays produces nothing`()</ID>
+    <ID>FunctionNaming:OccurrenceGeneratorTest.kt$OccurrenceGeneratorTest$@Test fun `window is half-open - from inclusive, to exclusive`()</ID>
+    <ID>FunctionNaming:QuietHoursPolicyTest.kt$QuietHoursPolicyTest$@Test fun `a 2230 to 0630 window contains 0300`()</ID>
+    <ID>FunctionNaming:QuietHoursPolicyTest.kt$QuietHoursPolicyTest$@Test fun `a defer landing in a spring-forward gap still resolves to a real instant`()</ID>
+    <ID>FunctionNaming:QuietHoursPolicyTest.kt$QuietHoursPolicyTest$@Test fun `a reminder exactly at quiet-hours end fires normally`()</ID>
+    <ID>FunctionNaming:QuietHoursPolicyTest.kt$QuietHoursPolicyTest$@Test fun `a reminder exactly at quiet-hours start is inside the window`()</ID>
+    <ID>FunctionNaming:QuietHoursPolicyTest.kt$QuietHoursPolicyTest$@Test fun `an occurrence at 0300 inside the window is acted on`()</ID>
+    <ID>FunctionNaming:QuietHoursPolicyTest.kt$QuietHoursPolicyTest$@Test fun `an occurrence outside the window is untouched`()</ID>
+    <ID>FunctionNaming:QuietHoursPolicyTest.kt$QuietHoursPolicyTest$@Test fun `defer keeps the occurrence key so the alarm identity survives the move`()</ID>
+    <ID>FunctionNaming:QuietHoursPolicyTest.kt$QuietHoursPolicyTest$@Test fun `defer moves a late-evening reminder to the following morning`()</ID>
+    <ID>FunctionNaming:QuietHoursPolicyTest.kt$QuietHoursPolicyTest$@Test fun `defer moves a small-hours reminder to the first minute after quiet hours end`()</ID>
+    <ID>FunctionNaming:QuietHoursPolicyTest.kt$QuietHoursPolicyTest$@Test fun `defer shifts a range endsAt by the same amount`()</ID>
+    <ID>FunctionNaming:QuietHoursPolicyTest.kt$QuietHoursPolicyTest$@Test fun `deferred groups separate consecutive nights`()</ID>
+    <ID>FunctionNaming:QuietHoursPolicyTest.kt$QuietHoursPolicyTest$@Test fun `deferred reminders across one night coalesce into a single group`()</ID>
+    <ID>FunctionNaming:QuietHoursPolicyTest.kt$QuietHoursPolicyTest$@Test fun `deferredGroups is empty when nothing was deferred`()</ID>
+    <ID>FunctionNaming:QuietHoursPolicyTest.kt$QuietHoursPolicyTest$@Test fun `every policy is honoured within one batch and nothing is dropped`()</ID>
+    <ID>FunctionNaming:QuietHoursPolicyTest.kt$QuietHoursPolicyTest$@Test fun `ignore survives a quiet window that covers the whole day`()</ID>
+    <ID>FunctionNaming:QuietHoursPolicyTest.kt$QuietHoursPolicyTest$@Test fun `quiet hours disabled leaves everything alone`()</ID>
+    <ID>FunctionNaming:QuietHoursPolicyTest.kt$QuietHoursPolicyTest$@Test fun `silence keeps the time and only records that the policy fired`()</ID>
+    <ID>FunctionNaming:QuietHoursPolicyTest.kt$QuietHoursPolicyTest$@Test fun `suppress records SKIPPED_QUIET and leaves the time alone`()</ID>
+    <ID>FunctionNaming:StreakCalculatorTest.kt$StreakCalculatorTest$@Test fun `a day with nothing scheduled is never perfect`()</ID>
+    <ID>FunctionNaming:StreakCalculatorTest.kt$StreakCalculatorTest$@Test fun `a single active day today counts as a streak of one`()</ID>
+    <ID>FunctionNaming:StreakCalculatorTest.kt$StreakCalculatorTest$@Test fun `best streak is retained across a gap`()</ID>
+    <ID>FunctionNaming:StreakCalculatorTest.kt$StreakCalculatorTest$@Test fun `best streak is the maximum of several separated runs`()</ID>
+    <ID>FunctionNaming:StreakCalculatorTest.kt$StreakCalculatorTest$@Test fun `empty history is all zeros`()</ID>
+    <ID>FunctionNaming:StreakCalculatorTest.kt$StreakCalculatorTest$@Test fun `future dated tallies do not break the current streak`()</ID>
+    <ID>FunctionNaming:StreakCalculatorTest.kt$StreakCalculatorTest$@Test fun `history with no completions has no streak`()</ID>
+    <ID>FunctionNaming:StreakCalculatorTest.kt$StreakCalculatorTest$@Test fun `perfect days counts only fully completed days`()</ID>
+    <ID>FunctionNaming:StreakCalculatorTest.kt$StreakCalculatorTest$@Test fun `six of nine completed is not a perfect day`()</ID>
+    <ID>FunctionNaming:StreakCalculatorTest.kt$StreakCalculatorTest$@Test fun `streak ending two days ago is lost`()</ID>
+    <ID>FunctionNaming:StreakCalculatorTest.kt$StreakCalculatorTest$@Test fun `streak ending yesterday is not yet lost`()</ID>
+    <ID>FunctionNaming:StreakCalculatorTest.kt$StreakCalculatorTest$@Test fun `the gap history really does defeat the prototype algorithm`()</ID>
+    <ID>FunctionNaming:StreakCalculatorTest.kt$StreakCalculatorTest$@Test fun `the perfect day rule differs from the prototype's completion threshold`()</ID>
+    <ID>FunctionNaming:StreakCalculatorTest.kt$StreakCalculatorTest$@Test fun `two of two completed is a perfect day`()</ID>
+    <ID>FunctionNaming:StreakCalculatorTest.kt$StreakCalculatorTest$@Test fun `unsorted and duplicated input is normalised`()</ID>
+    <ID>LongParameterList:OccurrenceGenerator.kt$OccurrenceGenerator$( out: MutableList&lt;Occurrence&gt;, routine: Activity, settings: AppSettings, date: LocalDate, from: Instant, to: Instant, )</ID>
+    <ID>LongParameterList:OccurrenceGenerator.kt$OccurrenceGenerator$( out: MutableList&lt;Occurrence&gt;, routine: Activity, zdt: ZonedDateTime, from: Instant, to: Instant, intervalIndex: Int? = null, intervalTotal: Int? = null, endsAt: Instant? = null, )</ID>
+    <ID>MagicNumber:GamificationEngine.kt$GamificationEngine$25</ID>
+    <ID>MagicNumber:GamificationEngine.kt$GamificationEngine$50</ID>
+    <ID>MagicNumber:GamificationEngine.kt$GamificationEngine$60</ID>
+    <ID>MagicNumber:LevelCurve.kt$LevelCurve$3</ID>
+    <ID>MagicNumber:LevelCurve.kt$LevelCurve$4</ID>
+    <ID>MagicNumber:LevelCurve.kt$LevelCurve$5</ID>
+    <ID>MagicNumber:LevelCurve.kt$LevelCurve$6</ID>
+    <ID>MagicNumber:LevelCurve.kt$LevelCurve$7</ID>
+    <ID>ReturnCount:StreakCalculator.kt$StreakCalculator$fun summarise(tallies: List&lt;DayTally&gt;): StreakSummary</ID>
+  </CurrentIssues>
+</SmellBaseline>

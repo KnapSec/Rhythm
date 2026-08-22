@@ -2,7 +2,8 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
+    // AGP 9's built-in Kotlin support replaces org.jetbrains.kotlin.android — see :app's
+    // build file for the full rationale.
     alias(libs.plugins.ksp)
     alias(libs.plugins.detekt)
     alias(libs.plugins.ktlint)
@@ -10,8 +11,8 @@ plugins {
 
 android {
     namespace = "com.knapsec.rhythm.data"
-    compileSdk = 36
-    buildToolsVersion = "36.1.0"
+    compileSdk = 37
+    buildToolsVersion = "37.0.0"
 
     defaultConfig {
         minSdk = 26
@@ -26,12 +27,26 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
 
-    sourceSets["main"].kotlin.srcDir("src/main/kotlin")
-    sourceSets["test"].kotlin.srcDir("src/test/kotlin")
-    sourceSets["androidTest"].kotlin.srcDir("src/androidTest/kotlin")
+    // AGP 9's built-in Kotlin support treats src/*/kotlin as a default source directory
+    // on its own — see :app's build file for the full rationale.
 
     // Makes the committed schemas available to migration tests.
-    sourceSets["androidTest"].assets.srcDir("$projectDir/schemas")
+    //
+    // Not `sourceSets["androidTest"].assets.srcDir(...)` — that is a real AGP 9.3.0 bug in
+    // com.android.library modules, not a mistake here: the Kotlin-DSL-generated `.assets`
+    // extension property casts the retrieved source set to the old
+    // `com.android.build.gradle.api.AndroidLibrarySourceSet` interface, which the actual
+    // runtime object (`DefaultAndroidLibrarySourceSet_Decorated`) no longer implements
+    // under AGP 9's built-in-Kotlin/new DSL — confirmed by reproducing the identical
+    // ClassCastException on a bare `sourceSets.getByName("main").assets` probe, i.e. it is
+    // not specific to `androidTest` or to this one call site. `withGroovyBuilder` routes
+    // through Groovy's dynamic dispatch instead of Kotlin's compiled static cast, which
+    // reaches the object's real `getAssets()` method directly and sidesteps the bug.
+    sourceSets.getByName("androidTest").withGroovyBuilder {
+        getProperty("assets").withGroovyBuilder {
+            "srcDir"("$projectDir/schemas")
+        }
+    }
 
     testOptions {
         unitTests.all {

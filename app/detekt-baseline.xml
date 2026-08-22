@@ -2,13 +2,22 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>CyclomaticComplexMethod:OccurrenceCard.kt$@Composable fun OccurrenceCard( occurrence: Occurrence, isNext: Boolean, onToggle: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>CyclomaticComplexMethod:RoutinesViewModel.kt$fun ActivityDraft.validate(): DraftErrors</ID>
     <ID>FunctionNaming:MainActivity.kt$@Composable private fun NotificationPermissionGate()</ID>
-    <ID>InjectDispatcher:RhythmApp.kt$RhythmApp$IO</ID>
-    <ID>LongMethod:OccurrenceCard.kt$@Composable fun OccurrenceCard( occurrence: Occurrence, isNext: Boolean, onToggle: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:NotifierTest.kt$NotifierTest$@Test fun `a deferred group posts exactly one notification regardless of its size`()</ID>
+    <ID>FunctionNaming:NotifierTest.kt$NotifierTest$@Test fun `an empty group posts nothing`()</ID>
+    <ID>FunctionNaming:NotifierTest.kt$NotifierTest$@Test fun `late overrides the last-snooze subtext when both are true`()</ID>
+    <ID>FunctionNaming:NotifierTest.kt$NotifierTest$@Test fun `re-notifying the same resume date replaces rather than duplicates`()</ID>
+    <ID>FunctionNaming:NotifierTest.kt$NotifierTest$@Test fun `snooze action disappears once the cap is reached`()</ID>
+    <ID>FunctionNaming:NotifierTest.kt$NotifierTest$@Test fun `snooze action is offered below the cap`()</ID>
+    <ID>FunctionNaming:NotifierTest.kt$NotifierTest$@Test fun `the last available snooze gets escalated copy`()</ID>
+    <ID>FunctionNaming:PickLatestForceStopTest.kt$PickLatestForceStopTest$@Test fun `a single matching record is returned`()</ID>
+    <ID>FunctionNaming:PickLatestForceStopTest.kt$PickLatestForceStopTest$@Test fun `no records returns null`()</ID>
+    <ID>FunctionNaming:PickLatestForceStopTest.kt$PickLatestForceStopTest$@Test fun `records with no matching reason return null`()</ID>
+    <ID>FunctionNaming:PickLatestForceStopTest.kt$PickLatestForceStopTest$@Test fun `the most recent matching record wins, ignoring non-matching ones in between`()</ID>
+    <ID>FunctionNaming:SnoozeSchedulerTest.kt$SnoozeSchedulerTest$@Test fun `at the cap, SnoozeScheduler refuses to arm and re-notifies instead`()</ID>
+    <ID>FunctionNaming:SnoozeSchedulerTest.kt$SnoozeSchedulerTest$@Test fun `below the cap, a snooze arms a real alarm`()</ID>
     <ID>LongMethod:ReliabilityScreen.kt$@Composable private fun TestReminderSection(container: AppContainer)</ID>
-    <ID>LongMethod:RhythmNavHost.kt$@Composable fun RhythmNavHost(container: AppContainer, modifier: Modifier = Modifier)</ID>
     <ID>LongMethod:RoutineEditorScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun RoutineEditorScreen( state: RoutineEditorUiState, onDraftChange: (ActivityDraft) -&gt; Unit, onSave: () -&gt; Unit, onClose: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:RoutinesScreen.kt$@Composable private fun RoutineRow( routine: Activity, settings: AppSettings, today: LocalDate, onEdit: () -&gt; Unit, onDelete: () -&gt; Unit, onSetEnabled: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:RoutinesScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun RoutinesScreen( state: RoutinesUiState, recentlyDeleted: DeletedRoutine?, onAdd: () -&gt; Unit, onEdit: (Activity) -&gt; Unit, onSetEnabled: (Activity, Boolean) -&gt; Unit, onDelete: (Activity) -&gt; Unit, onUndoDelete: () -&gt; Unit, onUndoExpired: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
@@ -111,8 +120,6 @@
     <ID>MaxLineLength:ReliabilityChecker.kt$ReliabilityChecker$CheckStatus.PROBLEM to "Android has restricted Rhythm in the background. Granting unrestricted battery use is the fastest way out of this."</ID>
     <ID>MaxLineLength:ReliabilityChecker.kt$ReliabilityChecker$explanation = "Reminders will stay silent while it is on. Rhythm never overrides Do Not Disturb — use quiet hours in Settings if you want Rhythm itself to stay quiet at night."</ID>
     <ID>MaxLineLength:ScheduleSyncer.kt$SyncReason$enum</ID>
-    <ID>NoNameShadowing:RhythmNavHost.kt${ navController.navigate(Dest.Editor.of(it.id)) }</ID>
-    <ID>RedundantSuspendModifier:RhythmApp.kt$RhythmApp$suspend</ID>
     <ID>ReturnCount:ReliabilityChecker.kt$ReliabilityChecker$fun latestForceStop(): ForceStopExit?</ID>
     <ID>ReturnCount:ReliabilityChecker.kt$ReliabilityChecker$private fun doNotDisturb(): ReliabilityCheck?</ID>
     <ID>ReturnCount:ReliabilityChecker.kt$ReliabilityChecker$private fun forceStopDetected(): ReliabilityCheck?</ID>
@@ -128,20 +135,5 @@
     <ID>TooManyFunctions:RoutinesScreen.kt$com.knapsec.rhythm.ui.routines.RoutinesScreen.kt</ID>
     <ID>TooManyFunctions:SettingsScreen.kt$com.knapsec.rhythm.ui.settings.SettingsScreen.kt</ID>
     <ID>TooManyFunctions:SettingsViewModel.kt$SettingsViewModel : ViewModel</ID>
-    <ID>UnreachableCode:ReliabilityChecker.kt$ReliabilityChecker$if (filter == NotificationManager.INTERRUPTION_FILTER_ALL) return null</ID>
-    <ID>UnreachableCode:ReliabilityChecker.kt$ReliabilityChecker$return ReliabilityCheck( id = "dnd", title = "Do Not Disturb is on", status = CheckStatus.WARNING, explanation = "Reminders will stay silent while it is on. Rhythm never overrides Do Not Disturb — use quiet hours in Settings if you want Rhythm itself to stay quiet at night.", // ACTION_ZEN_MODE_SETTINGS is not part of the public SDK, so the constant is // written out. It resolves on stock Android and every major OEM skin; the // caller guards with resolveActivity and falls back to app details, so a // device without it degrades rather than crashes. fixIntent = Intent("android.settings.ZEN_MODE_SETTINGS"), fixLabel = "Open Do Not Disturb settings", )</ID>
-    <ID>UnreachableCode:ReliabilityChecker.kt$ReliabilityChecker$return ReliabilityCheck( id = "standby", title = "App standby", status = status, explanation = text, )</ID>
-    <ID>UnreachableCode:ReliabilityChecker.kt$ReliabilityChecker$return pickLatestForceStop( reasons.map { ExitRecord(it.reason, it.timestamp, it.description) }, )</ID>
-    <ID>UnreachableCode:ReliabilityChecker.kt$ReliabilityChecker$status</ID>
-    <ID>UnreachableCode:ReliabilityChecker.kt$ReliabilityChecker$text</ID>
-    <ID>UnreachableCode:ReliabilityChecker.kt$ReliabilityChecker$val bucket = runCatching { usm.appStandbyBucket }.getOrNull() ?: return null</ID>
-    <ID>UnreachableCode:ReliabilityChecker.kt$ReliabilityChecker$val filter = runCatching { nm.currentInterruptionFilter }.getOrNull() ?: return null</ID>
-    <ID>UnreachableCode:ReliabilityChecker.kt$ReliabilityChecker$val reasons = runCatching { am.getHistoricalProcessExitReasons(/* packageName = */ null, /* pid = */ 0, /* maxNum = */ 0) }.getOrNull() ?: return null</ID>
-    <ID>UnreachableCode:ReliabilityChecker.kt$ReliabilityChecker$when { bucket &lt;= UsageStatsManager.STANDBY_BUCKET_ACTIVE -&gt; CheckStatus.OK to "Android considers Rhythm actively used." bucket &lt;= UsageStatsManager.STANDBY_BUCKET_FREQUENT -&gt; CheckStatus.OK to "Android is happy to wake Rhythm on schedule." bucket &lt;= UsageStatsManager.STANDBY_BUCKET_RARE -&gt; CheckStatus.WARNING to "Android has marked Rhythm as rarely used, which can delay reminders." else -&gt; CheckStatus.PROBLEM to "Android has restricted Rhythm in the background. Granting unrestricted battery use is the fastest way out of this." }</ID>
-    <ID>UnreachableCode:ReliabilityChecker.kt$return ForceStopExit(Instant.ofEpochMilli(latest.timestampMillis), latest.description)</ID>
-    <ID>UnreachableCode:ReliabilityChecker.kt$val latest = records .filter { it.reason == ApplicationExitInfo.REASON_USER_REQUESTED } .maxByOrNull { it.timestampMillis } ?: return null</ID>
-    <ID>UnreachableCode:StatsScreen.kt$Surface( shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface, modifier = modifier.fillMaxWidth(), ) { Column( modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), ) { ranked.forEach { (category, count) -&gt; Column( modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "${labelFor(category)}: $count completed" }, ) { Row( modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, ) { Text( text = labelFor(category), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface, ) Text( text = count.toString(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, ) } Spacer(Modifier.height(4.dp)) LinearProgressIndicator( progress = { count.toFloat() / max }, modifier = Modifier.fillMaxWidth().height(6.dp), color = colorFor(category), trackColor = MaterialTheme.colorScheme.surfaceVariant, gapSize = 0.dp, drawStopIndicator = {}, ) } } } }</ID>
-    <ID>UnreachableCode:StatsScreen.kt$count.toFloat() / max</ID>
-    <ID>UnreachableCode:StatsScreen.kt$val max = ranked.firstOrNull()?.value ?: return</ID>
   </CurrentIssues>
 </SmellBaseline>

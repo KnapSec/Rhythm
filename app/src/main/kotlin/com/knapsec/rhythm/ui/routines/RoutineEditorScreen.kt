@@ -61,6 +61,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -612,6 +613,10 @@ private fun DaysSection(
     onDaysChange: (Set<DayOfWeek>) -> Unit,
 ) {
     EditorSection(title = "Days") {
+        // LocalLocale, not Locale.getDefault() — the latter reads unobserved state, so a
+        // locale change while this screen is open would leave the day names stale until
+        // some unrelated recomposition happened to refresh them.
+        val locale = LocalLocale.current.platformLocale
         // Wrapping, not scrolling: at 200% font seven chips need three rows, and a row
         // that scrolls sideways hides options a user has no reason to suspect exist.
         FlowRow(
@@ -621,12 +626,12 @@ private fun DaysSection(
         ) {
             DayOfWeek.entries.forEach { day ->
                 val selected = day in days
-                val fullName = day.getDisplayName(TextStyle.FULL, Locale.getDefault())
+                val fullName = day.getDisplayName(TextStyle.FULL, locale)
                 FilterChip(
                     selected = selected,
                     onClick = { onDaysChange(if (selected) days - day else days + day) },
                     label = {
-                        Text(day.getDisplayName(TextStyle.SHORT, Locale.getDefault()))
+                        Text(day.getDisplayName(TextStyle.SHORT, locale))
                     },
                     // FilterChip's Material default selected state reads secondaryContainer,
                     // which this theme maps to the streak amber — see RhythmNavHost's own

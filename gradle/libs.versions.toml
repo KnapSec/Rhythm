@@ -3,33 +3,32 @@
 # ⚠️ THESE VERSIONS ARE CONSTRAINED BY THE BUILD MACHINE. Read before bumping anything:
 #    ~/.claude/memory/Rhythm/version-matrix_v1_17-08-2026.md
 #
-# Hard constraints:
-#   * Gradle is pinned at 8.12 (already cached locally; a bump means a 130 MB download).
-#   * Only SDK platform android-36 and build-tools 36.1.0 are installed, and there is no
-#     sdkmanager to install more. So compileSdk can NEVER exceed 36.
-#   * AGP 8.10.x is the UNIQUE version that both runs on Gradle <= 8.12 AND supports
-#     compileSdk 36. AGP 8.11+ requires Gradle 8.13+. AGP 8.9 caps at compileSdk 35.
-#   * NOTE: "AGP 8.12" is NOT "Gradle 8.12" — AGP 8.12 needs Gradle 8.13.
+# 22-08-2026: SDK 37 spike (SWOT-and-Plan-Review.md §6 item 11). Bumped deliberately, not
+# opportunistically — every version below was checked against AGP/Gradle/Kotlin's own
+# published compatibility docs before changing, not guessed:
+#   * Gradle 9.6.1 embeds Kotlin 2.3.21 — exactly the Kotlin version already pinned here,
+#     so no Kotlin/KSP bump was needed just to move Gradle.
+#   * AGP 9.3.0 is the first AGP version that supports compileSdk 37, and requires Gradle
+#     9.5.0 minimum — 9.6.1 satisfies that with room to spare.
+#   * SDK platform android-37.1 and build-tools 37.0.0 installed via sdkmanager.
 #
-# ☠️ DO NOT BUMP THESE — they silently require compileSdk 37 and will break the build:
-#   * androidx.core:core-ktx  -> 1.19.0  (needs compileSdk 37 + AGP 9.1.0)
-#   * androidx.compose:compose-bom -> 2026.08.00 (ui 1.12.0; needs compileSdk 37 + AGP 9.2.0)
-#   * androidx.lifecycle -> 2.11.0  (its COMPOSE artifacts need compileSdk 37 + AGP 9.1.0,
-#     even though the base artifacts report minCompileSdk 34. Caught by a real build failure.)
+# Hard constraints (superseded pre-22-08-2026 notes struck through, kept for history):
+#   * ~~Gradle is pinned at 8.12~~ → now 9.6.1.
+#   * ~~Only SDK platform android-36 installed, compileSdk can never exceed 36~~ →
+#     android-37.1 now installed; compileSdk 37 is live.
+#   * ~~AGP 8.10.x is the UNIQUE version that runs on Gradle <= 8.12~~ → AGP 9.3.0 now.
 
 [versions]
-agp = "8.10.1"
+agp = "9.3.0"
 kotlin = "2.3.21"
 # KSP decoupled from Kotlin's versioning at 2.3.0 — there is NO "2.3.21-2.0.x" artifact.
 ksp = "2.3.11"
 
-composeBom = "2026.06.01"     # newest BOM that still works at compileSdk 36
-coreKtx = "1.18.0"            # DO NOT bump to 1.19.0
+composeBom = "2026.08.00"     # needs compileSdk 37 + AGP 9.2.0 — satisfied by AGP 9.3.0 above
+coreKtx = "1.19.0"            # needs compileSdk 37 + AGP 9.1.0 — satisfied
 activityCompose = "1.13.0"
-# DO NOT bump to 2.11.0: its *Compose* artifacts (lifecycle-runtime-compose,
-# lifecycle-viewmodel-compose) require compileSdk 37 + AGP 9.1.0, even though the
-# base lifecycle artifacts do not. Verified by build failure on 17-08-2026.
-lifecycle = "2.10.0"
+# lifecycle 2.11.0's Compose artifacts need compileSdk 37 + AGP 9.2.0 — satisfied by AGP 9.3.0.
+lifecycle = "2.11.0"
 navigationCompose = "2.9.8"
 
 # CI tooling — versions verified against Maven Central / Gradle Plugin Portal metadata.
