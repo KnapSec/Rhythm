@@ -2,6 +2,8 @@ package com.knapsec.rhythm.ui.settings
 
 import android.content.Context
 import android.text.format.DateFormat
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -9,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -31,6 +34,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -38,6 +43,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -89,27 +95,65 @@ fun SettingsScreen(
     val formatter = rememberTimeFormatter()
     var editing by remember { mutableStateOf<TimeField?>(null) }
 
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp),
-    ) {
-        Text(
-            text = "Settings",
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(top = 16.dp, bottom = 8.dp),
+    val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        // Opening the stream here is a quick OS call; closing it is `exportBackup`'s job,
+        // once its own coroutine has actually finished writing to it.
+        uri?.let { destination -> context.contentResolver.openOutputStream(destination) }
+            ?.let(viewModel::exportBackup)
+    }
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        uri?.let { source -> context.contentResolver.openInputStream(source) }
+            ?.let(viewModel::importBackup)
+    }
+
+    LaunchedEffect(state.backupOutcome) {
+        val outcome = state.backupOutcome
+        if (outcome != null) {
+            snackbarHostState.showSnackbar(outcome.toMessage())
+            viewModel.clearBackupOutcome()
+        }
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp),
+        ) {
+            Text(
+                text = "Settings",
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.padding(top = 16.dp, bottom = 8.dp),
+            )
+
+            YourDaySection(settings, formatter) { editing = it }
+            QuietHoursSection(settings, formatter, viewModel) { editing = it }
+            SoundSection(settings, viewModel)
+            RemindersSection(settings, viewModel)
+            ReliabilitySection(onOpenReliability)
+            BackupSection(
+                onExport = { exportLauncher.launch(backupFileName(container.clock)) },
+                onImport = { importLauncher.launch(arrayOf("application/json")) },
+            )
+            AboutSection()
+
+            Spacer(Modifier.height(32.dp))
+        }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(16.dp),
         )
-
-        YourDaySection(settings, formatter) { editing = it }
-        QuietHoursSection(settings, formatter, viewModel) { editing = it }
-        SoundSection(settings, viewModel)
-        RemindersSection(settings, viewModel)
-        ReliabilitySection(onOpenReliability)
-        AboutSection()
-
-        Spacer(Modifier.height(32.dp))
     }
 
     editing?.let { field ->
@@ -328,6 +372,39 @@ private fun ReliabilitySection(onOpenReliability: () -> Unit) {
                 "you at all, and shows the steps that apply to your make of phone.",
         )
     }
+}
+
+/**
+ * The other half of the local-only promise: everything stays on the phone by design, so
+ * losing the phone loses everything unless the user has their own cloud backup enabled
+ * (Android Auto Backup already covers that quietly — this is the manual, explicit half).
+ */
+@Composable
+private fun BackupSection(onExport: () -> Unit, onImport: () -> Unit) {
+    SectionHeader("Backup")
+    SettingsCard {
+        TimeRow(icon = null, label = "Export data", value = "Save", onClick = onExport)
+        RowDivider()
+        TimeRow(icon = null, label = "Import data", value = "Choose file", onClick = onImport)
+        Explainer(
+            "Saves your routines, tasks, reminders, settings and completion history to a " +
+                "file you choose. Importing merges it back in — it will not erase anything " +
+                "already on this phone.",
+        )
+    }
+}
+
+/** "rhythm-backup-2026-08-22.json" — sortable, and unambiguous about what it is. */
+private fun backupFileName(clock: java.time.Clock): String {
+    val date = java.time.LocalDate.now(clock)
+    return "rhythm-backup-$date.json"
+}
+
+private fun BackupOutcome.toMessage(): String = when (this) {
+    is BackupOutcome.ExportSucceeded -> "Saved $activityCount routines, tasks and reminders."
+    is BackupOutcome.ImportSucceeded ->
+        "Restored $activityCount routines/tasks/reminders and $historyCount completed occurrences."
+    is BackupOutcome.Failed -> message
 }
 
 @Composable

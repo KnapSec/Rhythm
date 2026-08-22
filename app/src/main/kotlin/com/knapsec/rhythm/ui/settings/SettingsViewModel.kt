@@ -9,15 +9,27 @@ import com.knapsec.rhythm.AppContainer
 import com.knapsec.rhythm.alarm.SyncReason
 import com.knapsec.rhythm.core.model.AppSettings
 import com.knapsec.rhythm.core.model.SoundTone
+import com.knapsec.rhythm.data.backup.BackupFormatException
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.io.InputStream
+import java.io.OutputStream
 import java.time.LocalTime
+
+/** A one-line result the screen shows once, in a snackbar, then clears — never persisted. */
+sealed interface BackupOutcome {
+    data class ExportSucceeded(val activityCount: Int) : BackupOutcome
+    data class ImportSucceeded(val activityCount: Int, val historyCount: Int) : BackupOutcome
+    data class Failed(val message: String) : BackupOutcome
+}
 
 data class SettingsUiState(
     val settings: AppSettings = AppSettings(),
     val loading: Boolean = true,
+    val backupOutcome: BackupOutcome? = null,
 )
 
 /**
@@ -34,8 +46,11 @@ data class SettingsUiState(
  */
 class SettingsViewModel(private val container: AppContainer) : ViewModel() {
 
-    val state = container.settings.settings
-        .map { SettingsUiState(settings = it, loading = false) }
+    private val backupOutcome = MutableStateFlow<BackupOutcome?>(null)
+
+    val state = combine(container.settings.settings, backupOutcome) { settings, outcome ->
+        SettingsUiState(settings = settings, loading = false, backupOutcome = outcome)
+    }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
@@ -118,6 +133,56 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
 
     private fun edit(transform: (AppSettings) -> AppSettings) {
         viewModelScope.launch { container.settings.update(transform) }
+    }
+
+    // ── Backup / restore ─────────────────────────────────────────────────────────
+    // The screen owns the SAF picker (a `Uri` is a UI-layer concept); this only ever
+    // sees the stream it opens from that Uri.
+    //
+    // The stream is closed *inside* the launched coroutine (`use { }` wraps the actual
+    // read/write), not by the caller before handing it over: `export`/`import` are
+    // suspend calls running on a coroutine that has not necessarily completed by the
+    // time this function returns, so closing the stream at the call site would race the
+    // write and close it out from under `BackupManager` — exactly the "Stream Closed"
+    // failure this comment exists to stop someone reintroducing.
+
+    fun exportBackup(out: OutputStream) {
+        viewModelScope.launch {
+            val outcome = runCatching {
+                out.use {
+                    val count = container.activities.all().size
+                    container.backupManager.export(it)
+                    BackupOutcome.ExportSucceeded(count)
+                }
+            }.getOrElse { BackupOutcome.Failed(it.message ?: "Export failed") }
+            backupOutcome.value = outcome
+        }
+    }
+
+    /**
+     * A restored routine can change what should fire and when, so this ends the same
+     * way every other data edit does: a resync, not just a database write.
+     */
+    fun importBackup(input: InputStream) {
+        viewModelScope.launch {
+            val outcome = runCatching {
+                val summary = input.use { container.backupManager.import(it) }
+                container.syncer.sync(SyncReason.DATA_EDIT)
+                BackupOutcome.ImportSucceeded(summary.activities, summary.completedOccurrences)
+            }.getOrElse {
+                val message = if (it is BackupFormatException) {
+                    it.message ?: "That file isn't a Rhythm backup."
+                } else {
+                    "Import failed: ${it.message ?: it.javaClass.simpleName}"
+                }
+                BackupOutcome.Failed(message)
+            }
+            backupOutcome.value = outcome
+        }
+    }
+
+    fun clearBackupOutcome() {
+        backupOutcome.value = null
     }
 
     private fun editAndResync(transform: (AppSettings) -> AppSettings) {

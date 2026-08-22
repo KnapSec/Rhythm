@@ -10,6 +10,7 @@ import com.knapsec.rhythm.core.schedule.OccurrenceGenerator
 import com.knapsec.rhythm.core.schedule.QuietHoursPolicy
 import com.knapsec.rhythm.core.schedule.StreakCalculator
 import com.knapsec.rhythm.data.RhythmData
+import com.knapsec.rhythm.data.backup.BackupManager
 import com.knapsec.rhythm.notification.Notifier
 import com.knapsec.rhythm.reliability.ReliabilityChecker
 import com.knapsec.rhythm.widget.WidgetUpdater
@@ -77,6 +78,16 @@ class AppContainer(
             quietHours = quietHours,
             forceStopChecker = reliabilityChecker,
             widgetUpdater = widgetUpdater,
+        )
+    }
+
+    val backupManager by lazy {
+        BackupManager(
+            activities = activities,
+            occurrences = occurrences,
+            gamification = gamification,
+            settings = settings,
+            clock = clock,
         )
     }
 }

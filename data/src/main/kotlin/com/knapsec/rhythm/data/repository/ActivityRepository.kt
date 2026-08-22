@@ -23,6 +23,16 @@ class ActivityRepository(private val dao: ActivityDao) {
 
     suspend fun update(routine: Activity) = dao.upsert(routine.toEntity())
 
+    /**
+     * Restore-from-backup, not create: every id is kept exactly as exported.
+     *
+     * `create()` deliberately zeroes the id so Room assigns a fresh one; that is wrong
+     * here, because the imported occurrence history's `activityId` foreign keys were
+     * captured against the *original* ids. Upserting by the original id is what keeps a
+     * restored routine and its restored history pointing at each other.
+     */
+    suspend fun restoreAll(routines: List<Activity>) = dao.upsertAll(routines.map { it.toEntity() })
+
     suspend fun delete(id: Long) = dao.deleteById(id)
 
     suspend fun isEmpty(): Boolean = dao.count() == 0
