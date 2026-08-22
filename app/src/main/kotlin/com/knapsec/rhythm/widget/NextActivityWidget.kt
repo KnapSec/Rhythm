@@ -64,16 +64,17 @@ class NextActivityWidget : GlanceAppWidget() {
         val app = context.applicationContext as RhythmApp
         val container = app.container
         val next = container.occurrences.pendingAfter(container.clock.instant()).firstOrNull()
+        val locked = isDeviceLocked(context)
 
         provideContent {
             val theme = WidgetTheme.fromName(currentState<Preferences>()[WIDGET_THEME_KEY])
-            WidgetContent(next, theme)
+            WidgetContent(next, theme, locked)
         }
     }
 }
 
 @Composable
-private fun WidgetContent(next: Occurrence?, theme: WidgetTheme) {
+private fun WidgetContent(next: Occurrence?, theme: WidgetTheme, locked: Boolean) {
     val context = LocalContext.current
     val openApp = actionStartActivity(Intent(context, MainActivity::class.java))
 
@@ -99,7 +100,7 @@ private fun WidgetContent(next: Occurrence?, theme: WidgetTheme) {
         ) {
             Column(modifier = GlanceModifier.defaultWeight()) {
                 Text(
-                    text = next.emoji?.takeIf { it.isNotBlank() }?.let { "$it " }.orEmpty() + next.title,
+                    text = titleFor(next, locked),
                     maxLines = 1,
                     style = TextStyle(
                         color = theme.onBackgroundProvider,
@@ -137,4 +138,9 @@ private fun WidgetContent(next: Occurrence?, theme: WidgetTheme) {
             }
         }
     }
+}
+
+private fun titleFor(next: Occurrence, locked: Boolean): String {
+    if (locked) return REDACTED_TITLE
+    return next.emoji?.takeIf { it.isNotBlank() }?.let { "$it " }.orEmpty() + next.title
 }

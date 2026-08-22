@@ -74,4 +74,8 @@ object OccurrenceKey {
 
     /** Recovers the activity id from a key, or null if the key is malformed. */
     fun activityIdOf(key: String): Long? = key.substringBefore('|').toLongOrNull()
+
+    /** Recovers the local due moment from a key, or null if the key is malformed. */
+    fun localDateTimeOf(key: String): LocalDateTime? =
+        runCatching { LocalDateTime.parse(key.substringAfter('|')) }.getOrNull()
 }

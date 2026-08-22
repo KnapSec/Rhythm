@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -27,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,6 +47,7 @@ import com.knapsec.rhythm.ui.components.OccurrenceCard
 import com.knapsec.rhythm.ui.components.TimelineItem
 import com.knapsec.rhythm.ui.components.toTimelineItems
 import com.knapsec.rhythm.ui.theme.TabularLabelLarge
+import kotlinx.coroutines.delay
 import java.time.Clock
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -66,7 +69,7 @@ private val DAY_A11Y_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("EE
  * do not think of their day as a flat list either — they think in parts of the day, so
  * the timeline is grouped the way it is actually experienced.
  */
-private enum class DayPart(val label: String, val start: LocalTime) {
+internal enum class DayPart(val label: String, val start: LocalTime) {
     MORNING("Morning", LocalTime.MIN),
     AFTERNOON("Afternoon", LocalTime.NOON),
     EVENING("Evening", LocalTime.of(17, 0)),
@@ -81,20 +84,27 @@ private enum class DayPart(val label: String, val start: LocalTime) {
     }
 }
 
-private val TimelineItem.sortTime: LocalTime
+internal val TimelineItem.sortTime: LocalTime
     get() = when (this) {
         is TimelineItem.Single -> occurrence.localDateTime.toLocalTime()
         is TimelineItem.Group -> occurrences.first().localDateTime.toLocalTime()
     }
 
+/** The two callbacks [TodayScreen] fires — grouped so the composable stays under the parameter-count limit. */
+data class TodayActions(
+    val onToggle: (Occurrence) -> Unit,
+    val onDateSelected: (LocalDate) -> Unit,
+)
+
 @Composable
 fun TodayScreen(
     state: TodayUiState,
     clock: Clock,
-    onToggle: (Occurrence) -> Unit,
-    onDateSelected: (LocalDate) -> Unit,
+    actions: TodayActions,
     modifier: Modifier = Modifier,
+    highlight: HighlightRequest? = null,
 ) {
+    val (onToggle, onDateSelected) = actions
     val now = LocalDateTime.now(clock)
     // The next thing due is the single most useful piece of information on this screen,
     // so it is the only card that gets emphasis.
@@ -103,8 +113,28 @@ fun TodayScreen(
         ?.key
 
     val items = state.occurrences.toTimelineItems()
+    val showEmptyState = state.occurrences.isEmpty() && !state.loading
+    val listState = rememberLazyListState()
+    val highlightKey = highlight?.occurrenceKey
+
+    // A tapped notification/widget row lands here already scrolled to and briefly lit up
+    // — otherwise "jump to this occurrence" would just be "switch to Today and go find
+    // it yourself" again. Consumed after a beat rather than left highlighted forever, the
+    // same "you tapped this, here it is" flash pattern as a mail client's opened message.
+    LaunchedEffect(highlight, items) {
+        if (highlight != null) {
+            val leadingCount = LEADING_ITEM_COUNT + (if (showEmptyState) 1 else 0) + (if (state.allDone) 1 else 0)
+            val index = highlightRowIndex(items, highlight.occurrenceKey, leadingCount)
+            if (index != null) {
+                listState.animateScrollToItem(index)
+                delay(HIGHLIGHT_DURATION_MS)
+            }
+            highlight.onConsumed()
+        }
+    }
 
     LazyColumn(
+        state = listState,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -119,7 +149,7 @@ fun TodayScreen(
             )
         }
 
-        if (state.occurrences.isEmpty() && !state.loading) {
+        if (showEmptyState) {
             item {
                 EmptyState(
                     title = "A clear day",
@@ -132,7 +162,7 @@ fun TodayScreen(
             item { DayCompleteCard() }
         }
 
-        dayPartItems(items = items, nextKey = nextKey, onToggle = onToggle)
+        dayPartItems(items = items, nextKey = nextKey, highlightKey = highlightKey, onToggle = onToggle)
     }
 }
 
@@ -140,6 +170,7 @@ fun TodayScreen(
 private fun LazyListScope.dayPartItems(
     items: List<TimelineItem>,
     nextKey: String?,
+    highlightKey: String?,
     onToggle: (Occurrence) -> Unit,
 ) {
     val grouped = items.groupBy { DayPart.of(it.sortTime) }
@@ -160,12 +191,14 @@ private fun LazyListScope.dayPartItems(
                     is TimelineItem.Single -> OccurrenceCard(
                         occurrence = timelineItem.occurrence,
                         isNext = timelineItem.occurrence.key == nextKey,
+                        highlighted = highlightKey != null && timelineItem.matches(highlightKey),
                         onToggle = { onToggle(timelineItem.occurrence) },
                     )
 
                     is TimelineItem.Group -> IntervalGroupCard(
                         group = timelineItem,
                         isNext = timelineItem.occurrences.any { it.key == nextKey },
+                        highlighted = highlightKey != null && timelineItem.matches(highlightKey),
                         onToggle = onToggle,
                     )
                 }

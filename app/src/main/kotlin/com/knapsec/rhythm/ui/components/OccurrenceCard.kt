@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -122,19 +123,21 @@ fun OccurrenceCard(
     isNext: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
+    highlighted: Boolean = false,
 ) {
     val haptics = LocalHapticFeedback.current
     val done = occurrence.status == OccurrenceStatus.DONE
     val skipped = occurrence.status == OccurrenceStatus.SKIPPED_QUIET
     val missed = occurrence.status == OccurrenceStatus.MISSED
     val accent = colorFor(occurrence.category)
+    val emphasised = isNext || highlighted
 
     // A completed card recedes rather than disappearing — the day's history stays
     // visible, but the eye is drawn to what is still outstanding.
     val containerColor by animateColorAsState(
         targetValue = when {
             done -> MaterialTheme.colorScheme.surfaceVariant
-            isNext -> MaterialTheme.colorScheme.primaryContainer
+            emphasised -> MaterialTheme.colorScheme.primaryContainer
             else -> MaterialTheme.colorScheme.surface
         },
         animationSpec = spring(stiffness = 200f),
@@ -149,7 +152,7 @@ fun OccurrenceCard(
         shape = RoundedCornerShape(22.dp),
         color = containerColor,
         tonalElevation = 0.dp,
-        shadowElevation = if (isNext && !done) 3.dp else 0.dp,
+        shadowElevation = if (emphasised && !done) 3.dp else 0.dp,
         modifier = modifier.fillMaxWidth(),
     ) {
         Row(
@@ -163,39 +166,7 @@ fun OccurrenceCard(
                 dimmed = done || skipped,
             )
 
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .alpha(if (done || skipped) 0.55f else 1f),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
-            ) {
-                Text(
-                    text = occurrence.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textDecoration = if (done) TextDecoration.LineThrough else null,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = buildString {
-                        append(occurrence.localDateTime.format(TIME_FORMAT))
-                        append(" · ")
-                        append(labelFor(occurrence.category))
-                        occurrence.intervalIndex?.let { i ->
-                            occurrence.intervalTotal?.let { t -> append(" · $i/$t") }
-                        }
-                        when {
-                            skipped -> append(" · quiet hours")
-                            missed -> append(" · missed")
-                        }
-                    },
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            OccurrenceTitleColumn(occurrence, done, skipped, missed)
 
             // A reminder is a nudge, not an achievement. Offering a checkbox for
             // "leave in ten minutes" invites guilt for not pressing it, so there
@@ -204,6 +175,46 @@ fun OccurrenceCard(
                 TickCircle(checked = done, label = occurrence.title, accent = accent)
             }
         }
+    }
+}
+
+@Composable
+private fun RowScope.OccurrenceTitleColumn(occurrence: Occurrence, done: Boolean, skipped: Boolean, missed: Boolean) {
+    Column(
+        modifier = Modifier
+            .weight(1f)
+            .alpha(if (done || skipped) 0.55f else 1f),
+        verticalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        Text(
+            text = occurrence.title,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            textDecoration = if (done) TextDecoration.LineThrough else null,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = occurrenceSubtitle(occurrence, skipped, missed),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** Time, category, interval progress and status — the small print under an occurrence's title. */
+private fun occurrenceSubtitle(occurrence: Occurrence, skipped: Boolean, missed: Boolean): String = buildString {
+    append(occurrence.localDateTime.format(TIME_FORMAT))
+    append(" · ")
+    append(labelFor(occurrence.category))
+    occurrence.intervalIndex?.let { i ->
+        occurrence.intervalTotal?.let { t -> append(" · $i/$t") }
+    }
+    when {
+        skipped -> append(" · quiet hours")
+        missed -> append(" · missed")
     }
 }
 
@@ -221,6 +232,7 @@ fun IntervalGroupCard(
     isNext: Boolean,
     onToggle: (Occurrence) -> Unit,
     modifier: Modifier = Modifier,
+    highlighted: Boolean = false,
 ) {
     val haptics = LocalHapticFeedback.current
     val accent = colorFor(group.category)
@@ -229,7 +241,7 @@ fun IntervalGroupCard(
     val containerColor by animateColorAsState(
         targetValue = when {
             complete -> MaterialTheme.colorScheme.surfaceVariant
-            isNext -> MaterialTheme.colorScheme.primaryContainer
+            isNext || highlighted -> MaterialTheme.colorScheme.primaryContainer
             else -> MaterialTheme.colorScheme.surface
         },
         animationSpec = spring(stiffness = 200f),

@@ -58,16 +58,17 @@ class TodayTasksWidget : GlanceAppWidget() {
         val today = LocalDate.now(container.clock)
         val tasks = container.occurrences.observeDay(today).first()
             .filter { it.kind == ActivityKind.TASK && it.status == OccurrenceStatus.PENDING }
+        val locked = isDeviceLocked(context)
 
         provideContent {
             val theme = WidgetTheme.fromName(currentState<Preferences>()[WIDGET_THEME_KEY])
-            TodayTasksContent(tasks, theme)
+            TodayTasksContent(tasks, theme, locked)
         }
     }
 }
 
 @Composable
-private fun TodayTasksContent(tasks: List<Occurrence>, theme: WidgetTheme) {
+private fun TodayTasksContent(tasks: List<Occurrence>, theme: WidgetTheme, locked: Boolean) {
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
@@ -93,14 +94,14 @@ private fun TodayTasksContent(tasks: List<Occurrence>, theme: WidgetTheme) {
         }
         LazyColumn(modifier = GlanceModifier.fillMaxSize()) {
             items(tasks, itemId = { it.key.hashCode().toLong() }) { task ->
-                TaskRow(task, theme)
+                TaskRow(task, theme, locked)
             }
         }
     }
 }
 
 @Composable
-private fun TaskRow(task: Occurrence, theme: WidgetTheme) {
+private fun TaskRow(task: Occurrence, theme: WidgetTheme, locked: Boolean) {
     Row(
         modifier = GlanceModifier
             .fillMaxWidth()
@@ -109,7 +110,7 @@ private fun TaskRow(task: Occurrence, theme: WidgetTheme) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = task.title,
+            text = if (locked) REDACTED_TITLE else task.title,
             maxLines = 1,
             style = TextStyle(color = theme.onBackgroundProvider, fontSize = 14.sp),
             modifier = GlanceModifier.defaultWeight(),

@@ -63,16 +63,17 @@ class TodayTimelineWidget : GlanceAppWidget() {
         val container = (context.applicationContext as RhythmApp).container
         val today = LocalDate.now(container.clock)
         val items = container.occurrences.observeDay(today).first().toTimelineItems()
+        val locked = isDeviceLocked(context)
 
         provideContent {
             val theme = WidgetTheme.fromName(currentState<Preferences>()[WIDGET_THEME_KEY])
-            TodayTimelineContent(items, theme)
+            TodayTimelineContent(items, theme, locked)
         }
     }
 }
 
 @Composable
-private fun TodayTimelineContent(items: List<TimelineItem>, theme: WidgetTheme) {
+private fun TodayTimelineContent(items: List<TimelineItem>, theme: WidgetTheme, locked: Boolean) {
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
@@ -98,24 +99,24 @@ private fun TodayTimelineContent(items: List<TimelineItem>, theme: WidgetTheme) 
         }
         LazyColumn(modifier = GlanceModifier.fillMaxSize()) {
             items(items, itemId = { it.key.hashCode().toLong() }) { item ->
-                TimelineRow(item, theme)
+                TimelineRow(item, theme, locked)
             }
         }
     }
 }
 
 @Composable
-private fun TimelineRow(item: TimelineItem, theme: WidgetTheme) {
+private fun TimelineRow(item: TimelineItem, theme: WidgetTheme, locked: Boolean) {
     val info = when (item) {
         is TimelineItem.Single -> RowInfo(
-            title = item.occurrence.title,
+            title = if (locked) REDACTED_TITLE else item.occurrence.title,
             time = item.occurrence.localDateTime.format(TIME_FORMAT),
             tapKey = item.occurrence.key,
             isCompletable = item.occurrence.isCompletable,
         )
 
         is TimelineItem.Group -> RowInfo(
-            title = "${item.title} (${item.done}/${item.total})",
+            title = "${if (locked) REDACTED_TITLE else item.title} (${item.done}/${item.total})",
             time = item.occurrences.first().localDateTime.format(TIME_FORMAT),
             tapKey = item.nextPending?.key ?: item.lastDone?.key,
             isCompletable = item.nextPending != null || item.lastDone != null,

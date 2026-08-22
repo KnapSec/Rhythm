@@ -31,6 +31,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.knapsec.rhythm.AppContainer
+import com.knapsec.rhythm.core.model.OccurrenceKey
 import com.knapsec.rhythm.ui.routines.RoutineEditorScreen
 import com.knapsec.rhythm.ui.routines.RoutineEditorViewModel
 import com.knapsec.rhythm.ui.routines.RoutinesScreen
@@ -40,6 +41,8 @@ import com.knapsec.rhythm.ui.settings.SettingsScreen
 import com.knapsec.rhythm.ui.stats.StatsScreen
 import com.knapsec.rhythm.ui.stats.StatsViewModel
 import com.knapsec.rhythm.ui.templates.TemplatesScreen
+import com.knapsec.rhythm.ui.today.HighlightRequest
+import com.knapsec.rhythm.ui.today.TodayActions
 import com.knapsec.rhythm.ui.today.TodayScreen
 import com.knapsec.rhythm.ui.today.TodayViewModel
 
@@ -77,6 +80,8 @@ fun RhythmNavHost(
     container: AppContainer,
     modifier: Modifier = Modifier,
     startAtNewRoutine: Boolean = false,
+    pendingOccurrenceKey: String? = null,
+    onPendingOccurrenceHandled: () -> Unit = {},
 ) {
     val navController = rememberNavController()
     val backStack by navController.currentBackStackEntryAsState()
@@ -87,6 +92,19 @@ fun RhythmNavHost(
     // per activity launch, not on every recomposition or configuration change.
     LaunchedEffect(Unit) {
         if (startAtNewRoutine) navController.navigate(Dest.Editor.of(0L))
+    }
+
+    // A notification/alarm-clock "show" tap always means Today, regardless of which tab
+    // was open when it arrived — re-keyed on the value itself so a second tap (a new key
+    // arriving while the first is still being shown) re-navigates too.
+    LaunchedEffect(pendingOccurrenceKey) {
+        if (pendingOccurrenceKey != null) {
+            navController.navigate(Dest.Today.route) {
+                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
     }
 
     // The bar belongs to the four top-level places. The editor and the reliability check
@@ -102,19 +120,33 @@ fun RhythmNavHost(
             }
         },
     ) { padding ->
-        RhythmNavGraph(container, navController, Modifier.padding(padding))
+        RhythmNavGraph(
+            container = container,
+            navController = navController,
+            modifier = Modifier.padding(padding),
+            highlightOccurrenceKey = pendingOccurrenceKey,
+            onHighlightHandled = onPendingOccurrenceHandled,
+        )
     }
 }
 
 /** The route table itself — split out of [RhythmNavHost] only to keep it under the LongMethod limit. */
 @Composable
-private fun RhythmNavGraph(container: AppContainer, navController: NavHostController, modifier: Modifier) {
+private fun RhythmNavGraph(
+    container: AppContainer,
+    navController: NavHostController,
+    modifier: Modifier,
+    highlightOccurrenceKey: String?,
+    onHighlightHandled: () -> Unit,
+) {
     NavHost(
         navController = navController,
         startDestination = Dest.Today.route,
         modifier = modifier,
     ) {
-        composable(Dest.Today.route) { TodayRoute(container) }
+        composable(Dest.Today.route) {
+            TodayRoute(container, highlightOccurrenceKey, onHighlightHandled)
+        }
         composable(Dest.Routines.route) { RoutinesRoute(container, navController) }
         composable(Dest.Templates.route) { TemplatesScreen(container) }
         composable(Dest.Stats.route) { StatsRoute(container) }
@@ -136,14 +168,24 @@ private fun RhythmNavGraph(container: AppContainer, navController: NavHostContro
 }
 
 @Composable
-private fun TodayRoute(container: AppContainer) {
+private fun TodayRoute(container: AppContainer, highlightOccurrenceKey: String?, onHighlightHandled: () -> Unit) {
     val vm: TodayViewModel = viewModel(factory = TodayViewModel.factory(container))
     val state by vm.state.collectAsStateWithLifecycle()
+
+    // Jump to the day the tapped occurrence actually belongs to — it need not be today's
+    // selected date, e.g. a reminder that fired just after midnight while yesterday was
+    // still on screen.
+    LaunchedEffect(highlightOccurrenceKey) {
+        if (highlightOccurrenceKey != null) {
+            OccurrenceKey.localDateTimeOf(highlightOccurrenceKey)?.toLocalDate()?.let(vm::show)
+        }
+    }
+
     TodayScreen(
         state = state,
         clock = container.clock,
-        onToggle = vm::toggle,
-        onDateSelected = vm::show,
+        actions = TodayActions(onToggle = vm::toggle, onDateSelected = vm::show),
+        highlight = highlightOccurrenceKey?.let { HighlightRequest(it, onHighlightHandled) },
     )
 }
 
