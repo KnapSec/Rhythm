@@ -17,6 +17,7 @@
     <ID>FunctionNaming:PickLatestForceStopTest.kt$PickLatestForceStopTest$@Test fun `the most recent matching record wins, ignoring non-matching ones in between`()</ID>
     <ID>FunctionNaming:SnoozeSchedulerTest.kt$SnoozeSchedulerTest$@Test fun `at the cap, SnoozeScheduler refuses to arm and re-notifies instead`()</ID>
     <ID>FunctionNaming:SnoozeSchedulerTest.kt$SnoozeSchedulerTest$@Test fun `below the cap, a snooze arms a real alarm`()</ID>
+    <ID>FunctionNaming:SnoozeSchedulerTest.kt$SnoozeSchedulerTest$@Test fun `the last legitimately-offered snooze actually arms, not just the ones before it`()</ID>
     <ID>LongMethod:ReliabilityScreen.kt$@Composable private fun TestReminderSection(container: AppContainer)</ID>
     <ID>LongMethod:RoutineEditorScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun RoutineEditorScreen( state: RoutineEditorUiState, onDraftChange: (ActivityDraft) -&gt; Unit, onSave: () -&gt; Unit, onClose: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:RoutinesScreen.kt$@Composable private fun RoutineRow( routine: Activity, settings: AppSettings, today: LocalDate, onEdit: () -&gt; Unit, onDelete: () -&gt; Unit, onSetEnabled: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, )</ID>

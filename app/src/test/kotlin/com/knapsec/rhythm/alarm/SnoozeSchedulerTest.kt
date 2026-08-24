@@ -92,6 +92,28 @@ class SnoozeSchedulerTest {
     }
 
     @Test
+    fun `the last legitimately-offered snooze actually arms, not just the ones before it`() = runTest {
+        // Notifier still offers Snooze at count 2 (below MAX_SNOOZES = 3) and labels it
+        // "your last snooze." arm() must own incrementing snoozeCount itself, or a caller
+        // that records the snooze before calling arm() makes this exact tap see the
+        // post-increment count and refuse — the off-by-one this test exists to catch.
+        seedOccurrence(key = "1|k", snoozeCount = AlarmScheduler.MAX_SNOOZES - 1)
+
+        snoozeScheduler.arm("1|k", clock.instant().plusSeconds(600))
+
+        assertEquals(
+            "the last legitimate snooze must still arm a real alarm",
+            1,
+            shadowAlarmManager.scheduledAlarms.size,
+        )
+        assertEquals(
+            "arm() must record the snooze itself so snoozeCount reflects this attempt",
+            AlarmScheduler.MAX_SNOOZES,
+            occurrences.byKey("1|k")?.snoozeCount,
+        )
+    }
+
+    @Test
     fun `at the cap, SnoozeScheduler refuses to arm and re-notifies instead`() = runTest {
         seedOccurrence(key = "1|k", snoozeCount = AlarmScheduler.MAX_SNOOZES)
 

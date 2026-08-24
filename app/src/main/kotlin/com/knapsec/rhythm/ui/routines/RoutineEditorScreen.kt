@@ -1,6 +1,7 @@
 package com.knapsec.rhythm.ui.routines
 
 import android.text.format.DateFormat
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -121,6 +122,28 @@ fun RoutineEditorScreen(
         if (state.saved) onClose()
     }
 
+    // An untouched "New routine" screen closes silently — there is nothing to lose. Once
+    // the draft actually differs from what the screen opened with, both the system back
+    // gesture and the toolbar arrow route through this instead of discarding immediately.
+    var showDiscardConfirm by remember { mutableStateOf(false) }
+    val requestClose = { if (state.isDirty) showDiscardConfirm = true else onClose() }
+
+    BackHandler(enabled = state.isDirty, onBack = requestClose)
+
+    if (showDiscardConfirm) {
+        AlertDialog(
+            onDismissRequest = { showDiscardConfirm = false },
+            title = { Text("Discard changes?") },
+            text = { Text("What you've entered here hasn't been saved.") },
+            confirmButton = {
+                TextButton(onClick = onClose) { Text("Discard") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDiscardConfirm = false }) { Text("Keep editing") }
+            },
+        )
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
@@ -132,7 +155,7 @@ fun RoutineEditorScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onClose) {
+                    IconButton(onClick = requestClose) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Go back without saving",

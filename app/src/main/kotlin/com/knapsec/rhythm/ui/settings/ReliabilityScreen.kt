@@ -57,6 +57,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.knapsec.rhythm.AppContainer
 import com.knapsec.rhythm.R
 import com.knapsec.rhythm.RhythmApp
@@ -76,6 +77,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.Clock
+import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -535,16 +537,24 @@ private fun GuidanceRow(step: GuidanceStep) {
 @Composable
 private fun TestReminderSection(container: AppContainer) {
     val context = LocalContext.current
-    var secondsLeft by remember { mutableIntStateOf(0) }
+    val fireAt by container.pendingTestReminderAt.collectAsStateWithLifecycle()
 
-    LaunchedEffect(secondsLeft) {
-        if (secondsLeft > 0) {
+    // Re-derives the countdown from the fire time itself (via a clock tick), rather than
+    // owning it as an isolated local counter — see `AppContainer.pendingTestReminderAt`'s
+    // doc for why that used to allow a duplicate send.
+    var secondsLeft by remember { mutableIntStateOf(0) }
+    LaunchedEffect(fireAt) {
+        val at = fireAt
+        while (at != null) {
+            val remaining = Duration.between(container.clock.instant(), at).seconds
+            if (remaining <= 0) break
+            secondsLeft = remaining.toInt()
             delay(1_000)
-            secondsLeft -= 1
         }
+        secondsLeft = 0
     }
 
-    val running = secondsLeft > 0
+    val running = fireAt != null
 
     SectionHeader("Try it")
     ReliabilityCard {
@@ -564,10 +574,7 @@ private fun TestReminderSection(container: AppContainer) {
                 modifier = Modifier.padding(top = 6.dp),
             )
             Button(
-                onClick = {
-                    secondsLeft = TEST_DELAY_SECONDS
-                    sendTestReminder(context, container)
-                },
+                onClick = { sendTestReminder(context, container) },
                 enabled = !running,
                 modifier = Modifier
                     .padding(top = 14.dp)
@@ -613,6 +620,7 @@ private fun TestReminderSection(container: AppContainer) {
  */
 private fun sendTestReminder(context: Context, container: AppContainer) {
     val app = context.applicationContext as? RhythmApp ?: return
+    container.pendingTestReminderAt.value = container.clock.instant().plusSeconds(TEST_DELAY_SECONDS.toLong())
     app.appScope.launch {
         delay(TEST_DELAY_SECONDS * 1_000L)
         val now = container.clock.instant()
@@ -637,6 +645,7 @@ private fun sendTestReminder(context: Context, container: AppContainer) {
             ),
             settings = container.settings.current(),
         )
+        container.pendingTestReminderAt.value = null
     }
 }
 

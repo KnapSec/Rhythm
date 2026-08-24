@@ -7,7 +7,6 @@ import com.knapsec.rhythm.core.model.OccurrenceStatus
 import com.knapsec.rhythm.core.model.QuietHours
 import com.knapsec.rhythm.core.model.QuietPolicy
 import java.time.Clock
-import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
@@ -73,31 +72,6 @@ class QuietHoursPolicy(private val clock: Clock) {
                 }
             }
         }
-    }
-
-    /**
-     * The deferred occurrences, grouped by the local date they were moved to.
-     *
-     * This exists so the notification layer can post **one** catch-up notification per
-     * morning — "7 reminders while you slept" — instead of eight separate pings at 07:00,
-     * which is the exact failure mode quiet hours are meant to prevent. Every occurrence in
-     * a group shares the same deferred moment, so the group is directly renderable.
-     *
-     * Keys come back in ascending date order, and each list in ascending [Occurrence.dueAt].
-     */
-    fun deferredGroups(occurrences: List<Occurrence>): Map<LocalDate, List<Occurrence>> {
-        val deferred = occurrences.filter { it.quietPolicyApplied == QuietPolicy.DEFER }
-        if (deferred.isEmpty()) return emptyMap()
-        val grouped = LinkedHashMap<LocalDate, List<Occurrence>>()
-        deferred
-            .groupBy { it.localDateTime.toLocalDate() }
-            .toSortedMap()
-            .forEach { (date, group) ->
-                grouped[date] = group.sortedWith(
-                    compareBy({ it.dueAt }, { it.activityId }, { it.key }),
-                )
-            }
-        return grouped
     }
 
     // ------------------------------------------------------------------ internals

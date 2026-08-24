@@ -3,6 +3,7 @@ package com.knapsec.rhythm
 import android.app.Application
 import com.knapsec.rhythm.alarm.SyncReason
 import com.knapsec.rhythm.data.seed.ActivityTemplates
+import com.knapsec.rhythm.reliability.CrashLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -24,6 +25,7 @@ class RhythmApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        CrashLog.install(this)
 
         appScope.launch {
             seedOnFirstRun()

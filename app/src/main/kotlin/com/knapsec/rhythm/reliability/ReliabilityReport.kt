@@ -10,12 +10,13 @@ import java.time.format.DateTimeFormatter
 /**
  * A plain-text diagnostic snapshot the user can attach to a bug report.
  *
- * "It didn't fire" is unfalsifiable without this: Rhythm has no crash reporting or
- * analytics by design (no `INTERNET` permission, ever), so the delivery audit trail this
- * reads is the only record of what actually happened on a given phone. Plain text, not
- * JSON — the only consumer is a human pasting it into a GitHub issue, not another
- * program. Exported manually through a Storage Access Framework picker, same as backup;
- * never transmitted by the app itself.
+ * "It didn't fire" — and "it crashed" — are both unfalsifiable without this: Rhythm has
+ * no crash reporting or analytics by design (no `INTERNET` permission, ever), so the
+ * delivery audit trail and the on-device crash log ([CrashLog]) this reads are the only
+ * record of what actually happened on a given phone. Plain text, not JSON — the only
+ * consumer is a human pasting it into a GitHub issue, not another program. Exported
+ * manually through a Storage Access Framework picker, same as backup; never transmitted
+ * by the app itself.
  */
 private val TIMESTAMP_FORMAT: DateTimeFormatter =
     DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneId.systemDefault())
@@ -35,6 +36,7 @@ suspend fun buildReliabilityReport(
     appendSettingsSection(container)
     appendChecksSection(checks)
     appendLogSection(container)
+    appendCrashSection(context)
 }
 
 private fun StringBuilder.appendDeviceSection(context: Context) {
@@ -80,6 +82,11 @@ private suspend fun StringBuilder.appendLogSection(container: AppContainer) {
     for (entry in entries) {
         appendLine(entry.toReportLine())
     }
+}
+
+private fun StringBuilder.appendCrashSection(context: Context) {
+    appendLine("== Crashes (most recent ${CrashLog.MAX_ENTRIES}) ==")
+    appendLine(CrashLog.recentEntries(context))
 }
 
 private fun com.knapsec.rhythm.data.db.ReliabilityLogEntity.toReportLine(): String = buildString {

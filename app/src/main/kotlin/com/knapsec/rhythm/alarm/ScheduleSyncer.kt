@@ -90,28 +90,40 @@ class ScheduleSyncer(
         var deliveredLate = 0
         for (overdue in occurrences.pendingBefore(now)) {
             val lateBy = Duration.between(overdue.dueAt, now)
-            if (lateBy <= LATE_GRACE) {
-                notifier.notify(overdue, settings, isLate = true)
-                occurrences.markDeliveredLate(overdue.key)
-                reliability.record(
-                    event = ReliabilityEvent.LATE,
-                    now = now,
-                    occurrenceKey = overdue.key,
-                    scheduledFor = overdue.dueAt,
-                    firedAt = now,
-                )
-                deliveredLate++
-            } else {
-                // Too old to be useful. Recorded as missed rather than deleted, so the
-                // history is honest and the reliability screen can show a pattern.
-                occurrences.setStatus(overdue.key, OccurrenceStatus.MISSED)
-                reliability.record(
-                    event = ReliabilityEvent.MISSED,
-                    now = now,
-                    occurrenceKey = overdue.key,
-                    scheduledFor = overdue.dueAt,
-                    detail = "late by ${lateBy.toMinutes()}m",
-                )
+            when {
+                lateBy > LATE_GRACE -> {
+                    // Too old to be useful. Recorded as missed rather than deleted, so the
+                    // history is honest and the reliability screen can show a pattern.
+                    occurrences.setStatus(overdue.key, OccurrenceStatus.MISSED)
+                    reliability.record(
+                        event = ReliabilityEvent.MISSED,
+                        now = now,
+                        occurrenceKey = overdue.key,
+                        scheduledFor = overdue.dueAt,
+                        detail = "late by ${lateBy.toMinutes()}m",
+                    )
+                }
+
+                // Already alerted once for this late delivery — status stays PENDING on
+                // purpose (see markDeliveredLate's own doc) so the user can still mark it
+                // done, but re-notifying on every subsequent sync (the watchdog alone
+                // fires every 15 minutes) would re-alert with sound and vibration up to
+                // ~12 times before the grace window closes. Wait for the user to act, or
+                // for the grace window to elapse into MISSED above.
+                overdue.deliveredLate -> Unit
+
+                else -> {
+                    notifier.notify(overdue, settings, isLate = true)
+                    occurrences.markDeliveredLate(overdue.key)
+                    reliability.record(
+                        event = ReliabilityEvent.LATE,
+                        now = now,
+                        occurrenceKey = overdue.key,
+                        scheduledFor = overdue.dueAt,
+                        firedAt = now,
+                    )
+                    deliveredLate++
+                }
             }
         }
 

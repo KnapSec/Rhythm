@@ -120,15 +120,20 @@ class ReminderActionReceiver : BroadcastReceiver() {
                     c.syncer.sync(SyncReason.DATA_EDIT)
                 }
 
+                // `SnoozeScheduler.arm()` owns recording the snooze itself (see its own
+                // doc comment) — calling `markSnoozed` here too would double-increment
+                // `snoozeCount` and reintroduce the off-by-one it was written to fix.
                 AlarmScheduler.ACTION_SNOOZE -> {
                     val settings = c.settings.current()
                     val until = now.plusSeconds(settings.autoSnoozeMinutes * 60L)
-                    c.occurrences.markSnoozed(key, until)
                     c.snoozes.arm(key, until)
+                    c.syncer.sync(SyncReason.DATA_EDIT)
                 }
 
-                AlarmScheduler.ACTION_DISMISS ->
+                AlarmScheduler.ACTION_DISMISS -> {
                     c.occurrences.setStatus(key, OccurrenceStatus.IGNORED)
+                    c.syncer.sync(SyncReason.DATA_EDIT)
+                }
             }
         }
     }

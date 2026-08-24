@@ -35,9 +35,17 @@ data class TodayUiState(
         it.hiddenWhenDone && it.status == OccurrenceStatus.DONE
     }
 
-    /** Reminders have nothing to complete, so they are not part of the day's score. */
+    /**
+     * Routines only — matching `dayTallies()`'s own `kind = 'ROUTINE'` filter, which
+     * backs every other "N of M today" surface (StreakWidget, MonthCalendarWidget, the
+     * Stats screen). Tasks were counted here too until this was found to be the one
+     * outlier: a day with routines and tasks both completed showed a different total on
+     * this ring than on the streak widget reading the same day, with nothing in either UI
+     * explaining they measure different things. Tasks still show in the timeline below —
+     * this only changes what the hero number counts.
+     */
     private val scorable: List<Occurrence> get() = allOccurrences.filter {
-        it.isCompletable && it.status != OccurrenceStatus.SKIPPED_QUIET
+        it.countsTowardStreaks && it.status != OccurrenceStatus.SKIPPED_QUIET
     }
 
     val completed: Int get() = scorable.count { it.status == OccurrenceStatus.DONE }

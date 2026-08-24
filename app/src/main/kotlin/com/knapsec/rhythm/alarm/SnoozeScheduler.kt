@@ -29,6 +29,17 @@ class SnoozeScheduler(
     private val notifier: Notifier,
 ) {
 
+    /**
+     * Records the snooze and arms it — in that order, and both here.
+     *
+     * `occurrences.markSnoozed` (which increments `snoozeCount`) used to run in the
+     * caller *before* this was invoked, so the cap check below was comparing against an
+     * already-incremented count — off by one. `Notifier` offers Snooze through count 2
+     * (of `MAX_SNOOZES = 3`) and labels that one "your last snooze," but with the
+     * increment happening first, `arm()` saw `snoozeCount == 3` on exactly that tap and
+     * refused it, immediately re-notifying instead. The count is only incremented here,
+     * after the check passes, so what the check sees matches what the user was told.
+     */
     suspend fun arm(occurrenceKey: String, until: Instant) {
         val occurrence = occurrences.byKey(occurrenceKey) ?: return
 
@@ -40,6 +51,8 @@ class SnoozeScheduler(
             notifier.notify(occurrence, settings.current())
             return
         }
+
+        occurrences.markSnoozed(occurrenceKey, until)
 
         // Release any previous snooze for this occurrence, or repeated snoozing would
         // leak a slot each time round.

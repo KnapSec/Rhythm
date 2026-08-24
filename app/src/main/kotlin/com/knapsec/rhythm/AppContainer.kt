@@ -14,7 +14,9 @@ import com.knapsec.rhythm.data.backup.BackupManager
 import com.knapsec.rhythm.notification.Notifier
 import com.knapsec.rhythm.reliability.ReliabilityChecker
 import com.knapsec.rhythm.widget.WidgetUpdater
+import kotlinx.coroutines.flow.MutableStateFlow
 import java.time.Clock
+import java.time.Instant
 
 /**
  * Dependency wiring, by hand.
@@ -80,6 +82,20 @@ class AppContainer(
             widgetUpdater = widgetUpdater,
         )
     }
+
+    /**
+     * When the Reliability screen's "send a test reminder" is due to fire, or null when
+     * none is pending.
+     *
+     * Held here rather than as `remember` state in the composable: the scheduled send
+     * itself already runs on [RhythmApp]'s application-wide scope so it survives leaving
+     * the screen, but a `remember`-scoped countdown does not — navigating away and back,
+     * or a plain rotation, used to reset the button to "enabled" while the first test was
+     * still in flight, letting a second tap schedule a duplicate. Reading this instead of
+     * owning a local countdown means the button's state always reflects whether a send is
+     * actually pending, not just whether this particular composition has seen one.
+     */
+    val pendingTestReminderAt = MutableStateFlow<Instant?>(null)
 
     val backupManager by lazy {
         BackupManager(

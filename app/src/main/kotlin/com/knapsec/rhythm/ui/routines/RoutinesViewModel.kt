@@ -532,6 +532,8 @@ fun ActivityDraft.validate(): DraftErrors {
 
 data class RoutineEditorUiState(
     val draft: ActivityDraft = ActivityDraft(),
+    /** What [draft] looked like when the screen opened — the baseline [isDirty] compares against. */
+    val initialDraft: ActivityDraft = ActivityDraft(),
     val settings: AppSettings = AppSettings(),
     val today: LocalDate = LocalDate.now(),
     val isNew: Boolean = true,
@@ -542,6 +544,9 @@ data class RoutineEditorUiState(
     val saveError: String? = null,
 ) {
     val errors: DraftErrors get() = draft.validate()
+
+    /** Whether leaving now would lose something — an untouched "New routine" closes silently. */
+    val isDirty: Boolean get() = !loading && draft != initialDraft
 
     /**
      * Save is disabled — not merely warned about — until every rule passes.
@@ -569,14 +574,16 @@ class RoutineEditorViewModel(
             // with an id that resolves to nothing. Falling back to "new" is better than
             // editing a ghost and silently writing nothing.
             val existing = if (activityId == 0L) null else container.activities.byId(activityId)
+            val startingDraft = existing
+                ?.let { routine -> ActivityDraft.from(routine, today) }
+                ?: ActivityDraft(
+                    createdAtEpochMillis = container.clock.millis(),
+                    onceDate = today,
+                )
             _state.update {
                 it.copy(
-                    draft = existing
-                        ?.let { routine -> ActivityDraft.from(routine, today) }
-                        ?: ActivityDraft(
-                            createdAtEpochMillis = container.clock.millis(),
-                            onceDate = today,
-                        ),
+                    draft = startingDraft,
+                    initialDraft = startingDraft,
                     settings = settings,
                     today = today,
                     isNew = existing == null,
