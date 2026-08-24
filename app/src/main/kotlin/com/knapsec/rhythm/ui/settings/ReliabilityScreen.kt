@@ -2,12 +2,15 @@ package com.knapsec.rhythm.ui.settings
 
 import android.content.Context
 import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -30,6 +33,8 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -39,6 +44,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,10 +70,15 @@ import com.knapsec.rhythm.reliability.DeviceGuidance
 import com.knapsec.rhythm.reliability.GuidanceStep
 import com.knapsec.rhythm.reliability.ReliabilityCheck
 import com.knapsec.rhythm.reliability.ReliabilityChecker
+import com.knapsec.rhythm.reliability.buildReliabilityReport
 import com.knapsec.rhythm.ui.components.SectionHeader
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.time.Clock
+import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 /** Long enough to lock the phone and put it down, short enough that nobody wanders off. */
 private const val TEST_DELAY_SECONDS = 60
@@ -89,6 +100,8 @@ fun ReliabilityScreen(container: AppContainer, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val checker = container.reliabilityChecker
     val guidance = remember { DeviceGuidance.forThisDevice() }
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
 
     var checks by remember { mutableStateOf(emptyList<ReliabilityCheck>()) }
 
@@ -101,57 +114,158 @@ fun ReliabilityScreen(container: AppContainer, modifier: Modifier = Modifier) {
         onPauseOrDispose { }
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp),
-    ) {
-        Text(
-            text = "Reliability",
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(top = 16.dp),
-        )
-        Text(
-            text = "Android is allowed to stop waking apps it thinks you have forgotten " +
-                "about. This is everything on this phone that decides whether a reminder " +
-                "reaches you.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 8.dp, bottom = 8.dp),
-        )
+    val exportReport = rememberReportExporter(container, scope, snackbarHostState) { checks }
 
-        SectionHeader("Checks on this phone")
-        for (check in checks) {
-            CheckCard(
-                check = check,
-                onFix = { intent -> launchFix(context, checker, intent) },
-            )
-        }
-
-        TextButton(
-            onClick = { checks = checker.runAll() },
+    Box(modifier = modifier.fillMaxSize()) {
+        Column(
             modifier = Modifier
-                .padding(bottom = 12.dp)
-                .semantics { contentDescription = "Run the checks again" },
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp),
         ) {
-            Icon(
-                Icons.Rounded.Refresh,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
+            ReliabilityHeader()
+
+            ChecksSection(
+                checks = checks,
+                onFix = { intent -> launchFix(context, checker, intent) },
+                onRecheck = { checks = checker.runAll() },
             )
-            Spacer(Modifier.size(8.dp))
-            Text("Check again")
+
+            GuidanceSection(guidance = guidance, onOpenReference = { openUrl(context, it) })
+
+            TestReminderSection(container = container)
+
+            ExportReportSection(onExport = exportReport)
+
+            Spacer(Modifier.height(32.dp))
         }
 
-        GuidanceSection(guidance = guidance, onOpenReference = { openUrl(context, it) })
-
-        TestReminderSection(container = container)
-
-        Spacer(Modifier.height(32.dp))
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(16.dp),
+        )
     }
 }
+
+@Composable
+private fun ReliabilityHeader() {
+    Text(
+        text = "Reliability",
+        style = MaterialTheme.typography.headlineMedium,
+        color = MaterialTheme.colorScheme.onBackground,
+        modifier = Modifier.padding(top = 16.dp),
+    )
+    Text(
+        text = "Android is allowed to stop waking apps it thinks you have forgotten about. " +
+            "This is everything on this phone that decides whether a reminder reaches you.",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 8.dp, bottom = 8.dp),
+    )
+}
+
+@Composable
+private fun ChecksSection(checks: List<ReliabilityCheck>, onFix: (Intent) -> Unit, onRecheck: () -> Unit) {
+    SectionHeader("Checks on this phone")
+    for (check in checks) {
+        CheckCard(check = check, onFix = onFix)
+    }
+
+    TextButton(
+        onClick = onRecheck,
+        modifier = Modifier
+            .padding(bottom = 12.dp)
+            .semantics { contentDescription = "Run the checks again" },
+    ) {
+        Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.size(8.dp))
+        Text("Check again")
+    }
+}
+
+/**
+ * Opens the SAF picker and writes the report once a destination is chosen.
+ *
+ * The stream must close inside the same coroutine that writes to it — closing it at the
+ * launcher callback site would race the write, exactly the "Stream Closed" bug backup
+ * export hit first (see `BackupSection`'s own note in `SettingsScreen.kt`). `checks` is
+ * read via a lambda rather than captured by value, so the export always uses whatever the
+ * checks list is at the moment the user actually taps the button, not whatever it was
+ * when this composable last ran.
+ */
+@Composable
+private fun rememberReportExporter(
+    container: AppContainer,
+    scope: CoroutineScope,
+    snackbarHostState: SnackbarHostState,
+    checks: () -> List<ReliabilityCheck>,
+): () -> Unit {
+    val context = LocalContext.current
+    val launcher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/plain"),
+    ) { uri ->
+        val destination = uri ?: return@rememberLauncherForActivityResult
+        scope.launch {
+            val outcome = runCatching {
+                context.contentResolver.openOutputStream(destination)?.use { stream ->
+                    val report = buildReliabilityReport(context, container, checks())
+                    stream.write(report.toByteArray())
+                } ?: error("Could not open the chosen file")
+            }
+            snackbarHostState.showSnackbar(
+                outcome.fold(
+                    onSuccess = { "Saved reliability report" },
+                    onFailure = { "Export failed: ${it.message}" },
+                ),
+            )
+        }
+    }
+    return { launcher.launch(reliabilityReportFileName(container.clock)) }
+}
+
+/**
+ * "It didn't fire" is unfalsifiable without something to attach to a bug report — Rhythm
+ * has no crash reporting or analytics by design, so this delivery log is the only record
+ * of what actually happened. Exported by hand, never transmitted by the app itself.
+ */
+@Composable
+private fun ExportReportSection(onExport: () -> Unit) {
+    SectionHeader("Diagnostics")
+    ReliabilityCard {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = "Export a reliability report",
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = "The checks above, plus the recent history of what actually fired, " +
+                    "was late, or was missed. Useful to attach when reporting a reminder " +
+                    "that didn't arrive. Saved to a file you choose — Rhythm never sends " +
+                    "this anywhere itself.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+            OutlinedButton(
+                onClick = onExport,
+                modifier = Modifier
+                    .padding(top = 14.dp)
+                    .heightIn(min = 48.dp)
+                    .semantics { contentDescription = "Export reliability report" },
+            ) {
+                Text("Export report")
+            }
+        }
+    }
+}
+
+private val REPORT_FILE_DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ISO_LOCAL_DATE
+
+private fun reliabilityReportFileName(clock: Clock): String =
+    "rhythm-reliability-${REPORT_FILE_DATE_FORMAT.format(LocalDate.now(clock))}.txt"
 
 // ── Checks ──────────────────────────────────────────────────────────────────────
 
