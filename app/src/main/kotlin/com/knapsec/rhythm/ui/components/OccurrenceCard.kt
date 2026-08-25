@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -37,6 +39,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.knapsec.rhythm.core.model.ActivityCategory
 import com.knapsec.rhythm.core.model.Occurrence
@@ -47,6 +50,29 @@ import java.util.Locale
 
 private val TIME_FORMAT: DateTimeFormatter =
     DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault())
+
+/**
+ * DESIGN.md §8: "Rhythm uses three row heights (56/72/96) in deliberate variation —
+ * never a uniform column of identical cards." A floor, not a cap — richer content is
+ * free to grow past it; this is what stops every row rendering at the same height by
+ * coincidence rather than by design.
+ */
+private enum class RowDensity(val minHeight: Dp) {
+    /** A reminder: no tick target, nothing to show beyond time and category. */
+    COMPACT(56.dp),
+
+    /** The common case: title, tick target, one line of metadata. */
+    STANDARD(72.dp),
+
+    /** Has its own note, or is an interval group carrying a count and a pip row. */
+    RICH(96.dp),
+}
+
+private fun Occurrence.rowDensity(): RowDensity = when {
+    !description.isNullOrBlank() -> RowDensity.RICH
+    !isCompletable -> RowDensity.COMPACT
+    else -> RowDensity.STANDARD
+}
 
 /**
  * One row on the Today timeline: either a single occurrence, or every instance of one
@@ -153,10 +179,10 @@ fun OccurrenceCard(
         color = containerColor,
         tonalElevation = 0.dp,
         shadowElevation = if (emphasised && !done) 3.dp else 0.dp,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().heightIn(min = occurrence.rowDensity().minHeight),
     ) {
         Row(
-            modifier = Modifier.padding(14.dp),
+            modifier = Modifier.fillMaxHeight().padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
@@ -201,6 +227,17 @@ private fun RowScope.OccurrenceTitleColumn(occurrence: Occurrence, done: Boolean
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
+        // The extra line that earns this row its RICH density tier — see rowDensity().
+        val description = occurrence.description
+        if (!description.isNullOrBlank()) {
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
@@ -258,12 +295,15 @@ fun IntervalGroupCard(
         color = containerColor,
         modifier = modifier
             .fillMaxWidth()
+            // Always the RICH tier: title, count and a pip row is already the densest
+            // content of any row type on Today — see RowDensity's doc.
+            .heightIn(min = RowDensity.RICH.minHeight)
             .semantics {
                 contentDescription = "${group.title}, ${group.done} of ${group.total} done today"
             },
     ) {
         Row(
-            modifier = Modifier.padding(14.dp),
+            modifier = Modifier.fillMaxHeight().padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
