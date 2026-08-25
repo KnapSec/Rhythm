@@ -41,8 +41,15 @@ object Channels {
      * abandoning the old — and Android shows the user a count of deleted channels as a
      * spam-prevention signal. So this should move at most once or twice in the app's
      * lifetime, batching every behavioural change into one bump.
+     *
+     * Bumped 1 -> 2: the vibration pattern was strengthened (see VIBRATION_PATTERN) but
+     * that change is dead on arrival for anyone who already has this app installed —
+     * their channels were already created under the old, weak pattern, `ensure()` below
+     * short-circuits on an existing channel id, and nothing short of this bump ever
+     * revisits it. This is exactly the "batch every behavioural change into one bump"
+     * case the comment above warns about.
      */
-    const val SCHEMA = 1
+    const val SCHEMA = 2
 
     const val GROUP_ID = "grp.reminders.v1"
 
