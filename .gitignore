@@ -30,3 +30,8 @@ output.json
 
 ### Misc ###
 /scratch/
+
+### Local agent/skill tooling (npx skills add, etc.) — not app code ###
+/.agents/
+/.claude/
+skills-lock.json
