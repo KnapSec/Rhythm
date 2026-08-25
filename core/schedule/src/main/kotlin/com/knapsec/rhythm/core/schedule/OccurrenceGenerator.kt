@@ -240,6 +240,8 @@ class OccurrenceGenerator(private val clock: Clock) {
             type = schedule.type,
             category = routine.category,
             priority = routine.priority,
+            soundEnabled = routine.soundEnabled,
+            vibrateEnabled = routine.vibrateEnabled,
             dueAt = dueAt,
             localDateTime = local,
             endsAt = endsAt,

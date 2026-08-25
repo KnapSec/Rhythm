@@ -37,8 +37,16 @@ class Notifier(private val context: Context) {
 
         val sound = settings.soundEnabled && occurrenceWantsSound(occurrence)
         val vibrate = settings.vibrationEnabled && occurrenceWantsVibrate(occurrence)
-        val channelId = Channels.idFor(occurrence.priority, sound, vibrate, settings.soundTone)
-        Channels.ensure(context, channelId, occurrence.priority, sound, vibrate, settings.soundTone)
+        val channelId = Channels.idFor(occurrence.priority, sound, vibrate, settings.soundTone, settings.customSoundUri)
+        Channels.ensure(
+            context,
+            channelId,
+            occurrence.priority,
+            sound,
+            vibrate,
+            settings.soundTone,
+            settings.customSoundUri,
+        )
 
         val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notification)
@@ -99,7 +107,7 @@ class Notifier(private val context: Context) {
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return
 
-        Channels.ensureDeferred(context, settings.soundTone)
+        Channels.ensureDeferred(context, settings.soundTone, settings.vibrationEnabled, settings.customSoundUri)
         val resumeDate = group.first().localDateTime.toLocalDate()
         val id = deferredNotificationId(resumeDate)
 
@@ -125,11 +133,15 @@ class Notifier(private val context: Context) {
 
     fun cancel(slot: Int) = NotificationManagerCompat.from(context).cancel(slot)
 
+    // GENTLE stays silent/still by definition (see Channels' comment on idFor) regardless
+    // of the per-routine toggles below. Previously vibrate also required URGENT priority
+    // outright, which meant the "Vibrate" editor toggle did nothing for anything else —
+    // fixed so both toggles are what actually decide it, for every priority above GENTLE.
     private fun occurrenceWantsSound(occurrence: Occurrence) =
-        occurrence.priority != Priority.GENTLE
+        occurrence.priority != Priority.GENTLE && occurrence.soundEnabled
 
     private fun occurrenceWantsVibrate(occurrence: Occurrence) =
-        occurrence.priority == Priority.URGENT
+        occurrence.priority != Priority.GENTLE && occurrence.vibrateEnabled
 
     private fun defaultBody(occurrence: Occurrence): String =
         occurrence.intervalIndex?.let { index ->

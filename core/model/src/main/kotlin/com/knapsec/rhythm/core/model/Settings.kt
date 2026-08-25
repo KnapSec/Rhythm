@@ -2,8 +2,12 @@ package com.knapsec.rhythm.core.model
 
 import java.time.LocalTime
 
-/** The four bundled notification tones. Synthesised, so licence-clean under GPL v3. */
-enum class SoundTone { CRYSTAL, ZEN, ENERGETIC, CLASSIC }
+/**
+ * The four bundled tones are synthesised, so licence-clean under GPL v3. CUSTOM is any
+ * ringtone, notification sound, or imported audio file the user picked via the system
+ * sound picker — see [AppSettings.customSoundUri].
+ */
+enum class SoundTone { CRYSTAL, ZEN, ENERGETIC, CLASSIC, CUSTOM }
 
 /**
  * A nightly window in which reminders should not shout.
@@ -50,6 +54,10 @@ data class AppSettings(
 
     val soundEnabled: Boolean = true,
     val soundTone: SoundTone = SoundTone.CRYSTAL,
+    /** Only meaningful when [soundTone] is [SoundTone.CUSTOM]. A persisted content:// Uri string. */
+    val customSoundUri: String? = null,
+    /** Display name for [customSoundUri], e.g. "Marimba" — shown in Settings, never parsed. */
+    val customSoundName: String? = null,
     val vibrationEnabled: Boolean = true,
 
     val autoSnoozeMinutes: Int = 10,

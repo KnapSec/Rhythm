@@ -43,6 +43,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -204,6 +205,11 @@ fun RoutineEditorScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(28.dp),
         ) {
+            ActiveToggleBar(
+                active = draft.enabled,
+                onActiveChange = { onDraftChange(draft.copy(enabled = it)) },
+            )
+
             KindSection(
                 selected = draft.kind,
                 onSelect = { onDraftChange(draft.withKind(it)) },
@@ -741,17 +747,63 @@ private fun PrioritySection(selected: Priority, onSelect: (Priority) -> Unit) {
     }
 }
 
+/**
+ * The master on/off switch, deliberately outside every [EditorSection] card and above all
+ * of them — it decides whether this item does anything at all, which is a different kind
+ * of setting than how it looks or how it alerts, so it gets its own place, not a slot
+ * inside "Sound and feel" where it used to be easy to miss.
+ */
+@Composable
+private fun ActiveToggleBar(active: Boolean, onActiveChange: (Boolean) -> Unit) {
+    val activeColor = Color(0xFF2E7D32)
+    val pausedColor = Color(0xFFC62828)
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = MaterialTheme.shapes.large,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = if (active) "Active" else "Paused",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (active) activeColor else pausedColor,
+                )
+                Text(
+                    text = "Paused items keep their settings but stop reminding you.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(
+                checked = active,
+                onCheckedChange = onActiveChange,
+                colors = SwitchDefaults.colors(
+                    checkedTrackColor = activeColor,
+                    checkedThumbColor = Color.White,
+                    checkedBorderColor = activeColor,
+                    uncheckedTrackColor = pausedColor,
+                    uncheckedThumbColor = Color.White,
+                    uncheckedBorderColor = pausedColor,
+                ),
+                modifier = Modifier.semantics {
+                    contentDescription = "Active"
+                    stateDescription = if (active) "Active" else "Paused"
+                },
+            )
+        }
+    }
+}
+
 @Composable
 private fun AlertSection(draft: ActivityDraft, onDraftChange: (ActivityDraft) -> Unit) {
     EditorSection(title = "Sound and feel") {
-        ToggleRow(
-            title = "Active",
-            body = "Paused items keep their settings but stop reminding you.",
-            checked = draft.enabled,
-            onCheckedChange = { onDraftChange(draft.copy(enabled = it)) },
-            onLabel = "On",
-            offLabel = "Paused",
-        )
         ToggleRow(
             title = "Sound",
             body = "Uses the tone chosen in Settings.",

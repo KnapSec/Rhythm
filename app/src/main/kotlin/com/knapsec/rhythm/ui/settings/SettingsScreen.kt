@@ -1,9 +1,13 @@
 package com.knapsec.rhythm.ui.settings
 
 import android.content.Context
+import android.content.Intent
+import android.media.RingtoneManager
+import android.net.Uri
 import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.IntentCompat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -111,6 +115,19 @@ fun SettingsScreen(
         uri?.let { source -> context.contentResolver.openInputStream(source) }
             ?.let(viewModel::importBackup)
     }
+    val soundPickerLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        val uri = IntentCompat.getParcelableExtra(
+            result.data ?: return@rememberLauncherForActivityResult,
+            RingtoneManager.EXTRA_RINGTONE_PICKED_URI,
+            Uri::class.java,
+        ) ?: return@rememberLauncherForActivityResult
+        // Persisted so the name still resolves next launch — RingtoneManager's own
+        // title lookup, not a filename we'd have to parse out of the Uri ourselves.
+        val name = RingtoneManager.getRingtone(context, uri)?.getTitle(context) ?: "Custom sound"
+        viewModel.setCustomSound(uri.toString(), name)
+    }
 
     LaunchedEffect(state.backupOutcome) {
         val outcome = state.backupOutcome
@@ -136,7 +153,26 @@ fun SettingsScreen(
 
             YourDaySection(settings, formatter) { editing = it }
             QuietHoursSection(settings, formatter, viewModel) { editing = it }
-            SoundSection(settings, viewModel)
+            SoundSection(
+                settings = settings,
+                viewModel = viewModel,
+                onPickCustomSound = {
+                    val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+                        // TYPE_ALL, not TYPE_NOTIFICATION — Kunal asked for ringtones to be
+                        // pickable too, not just the notification-sound category.
+                        putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALL)
+                        putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+                        putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+                        putExtra(
+                            RingtoneManager.EXTRA_RINGTONE_DEFAULT_URI,
+                            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
+                        )
+                        val existing = settings.customSoundUri?.let(Uri::parse)
+                        putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, existing)
+                    }
+                    soundPickerLauncher.launch(intent)
+                },
+            )
             RemindersSection(settings, viewModel)
             ReliabilitySection(onOpenReliability)
             BackupSection(
@@ -276,7 +312,7 @@ private fun QuietHoursSection(
 }
 
 @Composable
-private fun SoundSection(settings: AppSettings, viewModel: SettingsViewModel) {
+private fun SoundSection(settings: AppSettings, viewModel: SettingsViewModel, onPickCustomSound: () -> Unit) {
     SectionHeader("Sound & vibration")
     SettingsCard {
         SwitchRow(
@@ -294,13 +330,18 @@ private fun SoundSection(settings: AppSettings, viewModel: SettingsViewModel) {
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
         )
         Column(modifier = Modifier.selectableGroup()) {
-            for (tone in SoundTone.entries) {
+            for (tone in SoundTone.entries.filter { it != SoundTone.CUSTOM }) {
                 ToneRow(
                     tone = tone,
                     selected = tone == settings.soundTone,
                     onSelect = { viewModel.setSoundTone(tone) },
                 )
             }
+            CustomSoundRow(
+                selected = settings.soundTone == SoundTone.CUSTOM,
+                name = settings.customSoundName,
+                onClick = onPickCustomSound,
+            )
         }
 
         // The honest version of a well-known Android limitation. See Channels.kt: a
@@ -317,10 +358,46 @@ private fun SoundSection(settings: AppSettings, viewModel: SettingsViewModel) {
         RowDivider()
         SwitchRow(
             label = "Vibration",
-            description = "A short double tap. Only urgent routines vibrate.",
+            description = "Three pulses, long enough to feel. Off for gentle routines, and for " +
+                "any routine you've turned Vibrate off for individually.",
             checked = settings.vibrationEnabled,
             onCheckedChange = viewModel::setVibrationEnabled,
         )
+    }
+}
+
+/**
+ * Unlike the bundled [ToneRow]s, tapping this always (re)opens the system sound picker —
+ * there is nothing to select until the user has chosen a file or ringtone at least once.
+ */
+@Composable
+private fun CustomSoundRow(selected: Boolean, name: String?, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .semantics {
+                contentDescription = "Custom sound. ${name ?: "Pick a ringtone or audio file from your phone."}"
+                stateDescription = if (selected) "Selected" else "Not selected"
+            }
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = if (selected && name != null) name else "Custom sound",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = if (selected) "Tap to change" else "Pick any ringtone, notification sound, or upload your own",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -799,11 +876,14 @@ private fun quietHoursSummary(quiet: QuietHours, formatter: DateTimeFormatter): 
     }
 }
 
+// CUSTOM is never routed through ToneRow (see CustomSoundRow) — its branch here only
+// exists to keep this `when` exhaustive as an expression.
 private fun toneLabel(tone: SoundTone): String = when (tone) {
     SoundTone.CRYSTAL -> "Crystal"
     SoundTone.ZEN -> "Zen"
     SoundTone.ENERGETIC -> "Energetic"
     SoundTone.CLASSIC -> "Classic"
+    SoundTone.CUSTOM -> "Custom sound"
 }
 
 private fun toneDescription(tone: SoundTone): String = when (tone) {
@@ -811,6 +891,7 @@ private fun toneDescription(tone: SoundTone): String = when (tone) {
     SoundTone.ZEN -> "Soft, low, easy to live with all day."
     SoundTone.ENERGETIC -> "Two quick notes, hard to ignore."
     SoundTone.CLASSIC -> "A plain notification chime."
+    SoundTone.CUSTOM -> "Picked from your device."
 }
 
 /**

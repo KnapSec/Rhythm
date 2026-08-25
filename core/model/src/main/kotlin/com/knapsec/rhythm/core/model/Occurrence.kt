@@ -24,6 +24,9 @@ data class Occurrence(
     val type: ScheduleType,
     val category: ActivityCategory,
     val priority: Priority,
+    /** Denormalised from the routine's own alert toggles, so the notifier can honour them without a join. */
+    val soundEnabled: Boolean = true,
+    val vibrateEnabled: Boolean = true,
 
     /** The absolute moment this is due. What the alarm is actually set to. */
     val dueAt: Instant,

@@ -64,8 +64,12 @@ object Channels {
         SoundTone.CLASSIC to "ting_classic_v1",
     )
 
-    /** Short double tap. Long patterns read as an alarm, which is the wrong feeling here. */
-    private val VIBRATION_PATTERN = longArrayOf(0, 120, 90, 120)
+    /**
+     * Three deliberate pulses, long enough to actually be felt in a pocket. The original
+     * single 120ms double-tap was inaudible/unfelt in practice — this is still a nudge,
+     * not an alarm-length buzz, but it needs to register at all to serve its purpose.
+     */
+    private val VIBRATION_PATTERN = longArrayOf(0, 300, 150, 300, 150, 300)
 
     /**
      * The channel a reminder should use.
@@ -74,14 +78,28 @@ object Channels {
      * after creation — switching tone in Settings therefore means moving to a different
      * channel, not mutating the current one.
      */
-    fun idFor(priority: Priority, sound: Boolean, vibrate: Boolean, tone: SoundTone): String {
+    fun idFor(
+        priority: Priority,
+        sound: Boolean,
+        vibrate: Boolean,
+        tone: SoundTone,
+        customSoundUri: String? = null,
+    ): String {
         // GENTLE is silent by definition, so tone and the sound flag are irrelevant to it.
         if (priority == Priority.GENTLE) return "rem.gentle.v$SCHEMA"
 
         val p = priority.name.lowercase()
+        // A custom sound is user-picked and open-ended, unlike the 4 bundled tone names,
+        // so its identity in the channel id is a hash of the Uri rather than the enum name
+        // — otherwise switching custom sounds would silently reuse the same frozen channel.
+        val toneKey = if (tone == SoundTone.CUSTOM) {
+            "custom${customSoundUri.hashCode()}"
+        } else {
+            tone.name.lowercase()
+        }
         return when {
-            sound && vibrate -> "rem.$p.sv.${tone.name.lowercase()}.v$SCHEMA"
-            sound -> "rem.$p.s.${tone.name.lowercase()}.v$SCHEMA"
+            sound && vibrate -> "rem.$p.sv.$toneKey.v$SCHEMA"
+            sound -> "rem.$p.s.$toneKey.v$SCHEMA"
             vibrate -> "rem.$p.v.v$SCHEMA"
             else -> "rem.$p.q.v$SCHEMA"
         }
@@ -101,6 +119,7 @@ object Channels {
         sound: Boolean,
         vibrate: Boolean,
         tone: SoundTone,
+        customSoundUri: String? = null,
     ) {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
         if (nm.getNotificationChannel(id) != null) return
@@ -126,7 +145,7 @@ object Channels {
             if (vibrate && priority != Priority.GENTLE) vibrationPattern = VIBRATION_PATTERN
 
             if (sound && priority != Priority.GENTLE) {
-                setSound(soundUri(context, tone), audioAttributes())
+                setSound(soundUri(context, tone, customSoundUri), audioAttributes())
             } else {
                 setSound(null, null)
             }
@@ -134,7 +153,7 @@ object Channels {
         nm.createNotificationChannel(channel)
     }
 
-    fun ensureDeferred(context: Context, tone: SoundTone) {
+    fun ensureDeferred(context: Context, tone: SoundTone, vibrate: Boolean, customSoundUri: String? = null) {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
         if (nm.getNotificationChannel(DEFERRED_ID) != null) return
 
@@ -149,7 +168,9 @@ object Channels {
             ).apply {
                 group = GROUP_ID
                 description = context.getString(R.string.channel_deferred_desc)
-                setSound(soundUri(context, tone), audioAttributes())
+                setSound(soundUri(context, tone, customSoundUri), audioAttributes())
+                enableVibration(vibrate)
+                if (vibrate) vibrationPattern = VIBRATION_PATTERN
             },
         )
     }
@@ -166,8 +187,10 @@ object Channels {
         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
         .build()
 
-    private fun soundUri(context: Context, tone: SoundTone): Uri {
-        val name = TONE_RESOURCE.getValue(tone)
+    /** Falls back to the bundled CRYSTAL tone if CUSTOM was selected with no Uri saved. */
+    private fun soundUri(context: Context, tone: SoundTone, customSoundUri: String? = null): Uri {
+        if (tone == SoundTone.CUSTOM && customSoundUri != null) return customSoundUri.toUri()
+        val name = TONE_RESOURCE.getValue(if (tone == SoundTone.CUSTOM) SoundTone.CRYSTAL else tone)
         return "${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/raw/$name".toUri()
     }
 

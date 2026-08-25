@@ -44,6 +44,18 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.QUIET_END] = updated.quietHours.end.toSecondOfDay()
             prefs[Keys.SOUND_ENABLED] = updated.soundEnabled
             prefs[Keys.SOUND_TONE] = updated.soundTone.name
+            val customSoundUri = updated.customSoundUri
+            if (customSoundUri != null) {
+                prefs[Keys.CUSTOM_SOUND_URI] = customSoundUri
+            } else {
+                prefs.remove(Keys.CUSTOM_SOUND_URI)
+            }
+            val customSoundName = updated.customSoundName
+            if (customSoundName != null) {
+                prefs[Keys.CUSTOM_SOUND_NAME] = customSoundName
+            } else {
+                prefs.remove(Keys.CUSTOM_SOUND_NAME)
+            }
             prefs[Keys.VIBRATION] = updated.vibrationEnabled
             prefs[Keys.SNOOZE_MINUTES] = updated.autoSnoozeMinutes
             prefs[Keys.MAX_RELIABILITY] = updated.maxReliabilityMode
@@ -67,6 +79,8 @@ class SettingsRepository(private val context: Context) {
             soundEnabled = this[Keys.SOUND_ENABLED] ?: defaults.soundEnabled,
             soundTone = this[Keys.SOUND_TONE]?.let { runCatching { enumValueOf<SoundTone>(it) }.getOrNull() }
                 ?: defaults.soundTone,
+            customSoundUri = this[Keys.CUSTOM_SOUND_URI] ?: defaults.customSoundUri,
+            customSoundName = this[Keys.CUSTOM_SOUND_NAME] ?: defaults.customSoundName,
             vibrationEnabled = this[Keys.VIBRATION] ?: defaults.vibrationEnabled,
             autoSnoozeMinutes = this[Keys.SNOOZE_MINUTES] ?: defaults.autoSnoozeMinutes,
             maxReliabilityMode = this[Keys.MAX_RELIABILITY] ?: defaults.maxReliabilityMode,
@@ -85,6 +99,8 @@ class SettingsRepository(private val context: Context) {
         val QUIET_END = intPreferencesKey("quiet_end_sec")
         val SOUND_ENABLED = booleanPreferencesKey("sound_enabled")
         val SOUND_TONE = stringPreferencesKey("sound_tone")
+        val CUSTOM_SOUND_URI = stringPreferencesKey("custom_sound_uri")
+        val CUSTOM_SOUND_NAME = stringPreferencesKey("custom_sound_name")
         val VIBRATION = booleanPreferencesKey("vibration_enabled")
         val SNOOZE_MINUTES = intPreferencesKey("snooze_minutes")
         val MAX_RELIABILITY = booleanPreferencesKey("max_reliability_mode")

@@ -94,6 +94,11 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         edit { it.copy(soundTone = tone) }
     }
 
+    /** Result of the system sound picker. Switches to CUSTOM immediately — picking one implies choosing it. */
+    fun setCustomSound(uri: String, name: String) {
+        edit { it.copy(soundTone = SoundTone.CUSTOM, customSoundUri = uri, customSoundName = name) }
+    }
+
     fun setVibrationEnabled(enabled: Boolean) {
         edit { it.copy(vibrationEnabled = enabled) }
     }
