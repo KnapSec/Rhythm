@@ -179,6 +179,7 @@ fun SettingsScreen(
                 onExport = { exportLauncher.launch(backupFileName(container.clock)) },
                 onImport = { importLauncher.launch(arrayOf("application/json")) },
             )
+            UpdateSection()
             AboutSection()
 
             Spacer(Modifier.height(32.dp))
@@ -483,6 +484,52 @@ private fun BackupOutcome.toMessage(): String = when (this) {
         "Restored $activityCount routines/tasks/reminders and $historyCount completed occurrences."
     is BackupOutcome.Failed -> message
 }
+
+/**
+ * Deliberately does not check anything itself — that would need the network access
+ * Rhythm refuses to have. It just hands off to the browser, which has its own, so the
+ * manifest stays honest. See [AboutSection]'s privacy line just below this on screen.
+ */
+@Composable
+private fun UpdateSection() {
+    val context = LocalContext.current
+    val version = remember(context) { appVersion(context) }
+
+    SectionHeader("Updates")
+    SettingsCard {
+        InfoRow(label = "Installed version", value = version)
+        RowDivider()
+        TimeRow(
+            icon = null,
+            label = "Check for updates",
+            value = "Open on GitHub",
+            onClick = {
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(RELEASES_URL))
+                context.startActivity(intent)
+            },
+        )
+        Explainer(
+            "Rhythm never checks for updates on its own — that would need network access " +
+                "it doesn't have. This opens the releases page in your browser instead; " +
+                "compare the version shown there with the one above, and download it if " +
+                "it's newer.",
+        )
+        Explainer(
+            "Every release is signed with the same key, so installing the download over " +
+                "Rhythm works exactly like updating any app — you never need to uninstall " +
+                "first, and nothing you've tracked is lost.",
+        )
+        Explainer(
+            "Android blocks installs from outside the Play Store by default, since Rhythm " +
+                "isn't listed there. The first time, after tapping the downloaded file, " +
+                "Android will ask to allow your browser (or Files app) to install unknown " +
+                "apps — tap Settings, allow it, then go back and tap Install. That's a " +
+                "one-time step per app you sideload, not specific to Rhythm.",
+        )
+    }
+}
+
+private const val RELEASES_URL = "https://github.com/KnapSec/Rhythm/releases/latest"
 
 @Composable
 private fun AboutSection() {
