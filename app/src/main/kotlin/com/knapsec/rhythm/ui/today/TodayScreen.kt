@@ -22,6 +22,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +32,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import com.knapsec.rhythm.core.model.Occurrence
 import com.knapsec.rhythm.core.model.OccurrenceKey
 import com.knapsec.rhythm.core.model.OccurrenceStatus
+import com.knapsec.rhythm.reliability.ReliabilityCheck
 import com.knapsec.rhythm.ui.components.DayProgressRing
 import com.knapsec.rhythm.ui.components.EmptyState
 import com.knapsec.rhythm.ui.components.IntervalGroupCard
@@ -98,6 +105,7 @@ data class TodayActions(
     val onDateSelected: (LocalDate) -> Unit,
     val onAddRoutine: () -> Unit,
     val onBrowseTemplates: () -> Unit,
+    val onOpenReliability: () -> Unit,
 )
 
 @Composable
@@ -107,8 +115,16 @@ fun TodayScreen(
     actions: TodayActions,
     modifier: Modifier = Modifier,
     highlight: HighlightRequest? = null,
+    /** Live PROBLEM-level checks (plus a recent force-stop) — see [TodayRoute][com.knapsec.rhythm.ui.RhythmNavHost]. */
+    reliabilityWarnings: List<ReliabilityCheck> = emptyList(),
 ) {
-    val (onToggle, onDateSelected, onAddRoutine, onBrowseTemplates) = actions
+    val (onToggle, onDateSelected, onAddRoutine, onBrowseTemplates, onOpenReliability) = actions
+    // Dismissing hides today's specific set of warnings, not warnings forever — a
+    // *different* problem showing up later (or the same one surviving a fresh app
+    // launch) should still interrupt. Keyed by the check ids, not just "any dismissed".
+    var dismissedWarningIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    val currentWarningIds = reliabilityWarnings.map { it.id }.toSet()
+    val showWarningBanner = reliabilityWarnings.isNotEmpty() && currentWarningIds != dismissedWarningIds
     val now = LocalDateTime.now(clock)
     // The next thing due is the single most useful piece of information on this screen,
     // so it is the only card that gets emphasis.
@@ -136,7 +152,8 @@ fun TodayScreen(
             val targetDate = OccurrenceKey.localDateTimeOf(highlight.occurrenceKey)?.toLocalDate()
             if (targetDate == null || targetDate == state.date) {
                 val leadingCount =
-                    LEADING_ITEM_COUNT + (if (showEmptyState) 1 else 0) + (if (state.allDone) 1 else 0)
+                    LEADING_ITEM_COUNT + (if (showWarningBanner) 1 else 0) +
+                        (if (showEmptyState) 1 else 0) + (if (state.allDone) 1 else 0)
                 val index = highlightRowIndex(items, highlight.occurrenceKey, leadingCount)
                 if (index != null) {
                     listState.animateScrollToItem(index)
@@ -153,6 +170,16 @@ fun TodayScreen(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        if (showWarningBanner) {
+            item {
+                ReliabilityWarningBanner(
+                    checks = reliabilityWarnings,
+                    onOpen = onOpenReliability,
+                    onDismiss = { dismissedWarningIds = currentWarningIds },
+                )
+            }
+        }
+
         item { TodayHero(state = state, clock = clock) }
 
         item {
@@ -185,6 +212,59 @@ fun TodayScreen(
         }
 
         dayPartItems(items = items, nextKey = nextKey, highlightKey = highlightKey, onToggle = onToggle)
+    }
+}
+
+/**
+ * "Reminders that actually fire" is the whole point of the app, so a check that says they
+ * might not is shown here, above everything else, not only on the Reliability screen a
+ * worried user has to already know exists. Scoped to PROBLEM-severity checks plus a
+ * recent force-stop specifically — WARNING-level ones like Do Not Disturb or battery
+ * optimisation are already ambient/frequent enough that a permanent Today banner for them
+ * would just become wallpaper (see [com.knapsec.rhythm.ui.RhythmNavHost.TodayRoute]).
+ */
+@Composable
+private fun ReliabilityWarningBanner(
+    checks: List<ReliabilityCheck>,
+    onOpen: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Surface(
+        onClick = onOpen,
+        color = MaterialTheme.colorScheme.errorContainer,
+        shape = MaterialTheme.shapes.large,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.WarningAmber,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onErrorContainer,
+            )
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = if (checks.size == 1) checks.first().title else "${checks.size} reliability issues",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                )
+                Text(
+                    text = "Reminders may not reach you. Tap to see what's wrong.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                )
+            }
+            IconButton(onClick = onDismiss) {
+                Icon(
+                    imageVector = Icons.Rounded.Close,
+                    contentDescription = "Dismiss",
+                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                )
+            }
+        }
     }
 }
 

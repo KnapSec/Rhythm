@@ -17,6 +17,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -32,6 +35,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.knapsec.rhythm.AppContainer
 import com.knapsec.rhythm.core.model.OccurrenceKey
+import com.knapsec.rhythm.reliability.CheckStatus
+import com.knapsec.rhythm.reliability.ReliabilityCheck
 import com.knapsec.rhythm.ui.routines.RoutineEditorScreen
 import com.knapsec.rhythm.ui.routines.RoutineEditorViewModel
 import com.knapsec.rhythm.ui.routines.RoutinesScreen
@@ -186,6 +191,18 @@ private fun TodayRoute(
         }
     }
 
+    // Re-run on every resume, same reasoning as ReliabilityScreen's own check: a problem
+    // that still says "problem" after the user just fixed it in Settings and came back
+    // would teach them the banner is lying. PROBLEM severity plus a recent force-stop only
+    // — see ReliabilityWarningBanner's own doc for why the rest of the WARNING-level
+    // checks (DND, battery, standby, volume) don't belong on a persistent Today banner.
+    var reliabilityWarnings by remember { mutableStateOf(emptyList<ReliabilityCheck>()) }
+    LifecycleResumeEffect(Unit) {
+        reliabilityWarnings = container.reliabilityChecker.runAll()
+            .filter { it.status == CheckStatus.PROBLEM || it.id == "force_stop" }
+        onPauseOrDispose { }
+    }
+
     TodayScreen(
         state = state,
         clock = container.clock,
@@ -194,8 +211,10 @@ private fun TodayRoute(
             onDateSelected = vm::show,
             onAddRoutine = { navController.navigate(Dest.Editor.of(0L)) },
             onBrowseTemplates = { navController.navigate(Dest.Templates.route) },
+            onOpenReliability = { navController.navigate(Dest.Reliability.route) },
         ),
         highlight = highlightOccurrenceKey?.let { HighlightRequest(it, onHighlightHandled) },
+        reliabilityWarnings = reliabilityWarnings,
     )
 }
 
