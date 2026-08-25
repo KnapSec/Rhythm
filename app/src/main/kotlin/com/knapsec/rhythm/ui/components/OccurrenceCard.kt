@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import com.knapsec.rhythm.core.model.ActivityCategory
 import com.knapsec.rhythm.core.model.Occurrence
 import com.knapsec.rhythm.core.model.OccurrenceStatus
+import com.knapsec.rhythm.core.model.ScheduleType
 import com.knapsec.rhythm.ui.theme.TabularLabelLarge
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -220,13 +221,22 @@ private fun RowScope.OccurrenceTitleColumn(occurrence: Occurrence, done: Boolean
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        Text(
-            text = occurrenceSubtitle(occurrence, skipped, missed),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                text = occurrenceSubtitle(occurrence, skipped, missed),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            // DESIGN.md §6: INTERVAL and RANGE both mean "this recurs through the day,"
+            // unlike FIXED/ANCHOR/ONCE's single moment — the tick names that directly
+            // instead of using one generic repeat icon for every schedule type.
+            if (occurrence.type == ScheduleType.INTERVAL || occurrence.type == ScheduleType.RANGE) {
+                MetronomeTick(color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
         // The extra line that earns this row its RICH density tier — see rowDensity().
         val description = occurrence.description
         if (!description.isNullOrBlank()) {
@@ -341,6 +351,11 @@ fun IntervalGroupCard(
  * (the density rule): an interval activity firing more than 8 times a day is rare enough
  * that a ring would be the better call, but nothing in Rhythm's schedule types currently
  * produces one, so pips cover every real case today.
+ *
+ * This row is a grouped INTERVAL's own version of [MetronomeTick]'s motif — a repeating
+ * mark for a schedule type that itself repeats — so it doesn't also get the separate tick
+ * glyph OccurrenceCard shows for ungrouped INTERVAL/RANGE occurrences; that would be the
+ * same idea drawn twice on one row.
  */
 @Composable
 private fun IntervalPips(total: Int, done: Int, accent: Color, modifier: Modifier = Modifier) {
@@ -422,6 +437,30 @@ private fun IntervalStepper(complete: Boolean, accent: Color, modifier: Modifier
                     cap = StrokeCap.Round,
                 )
             }
+        }
+    }
+}
+
+/**
+ * Three short evenly-spaced ticks, the size of a word — a literal metronome beat for
+ * schedule types that recur through the day. Deliberately tiny and muted: a signature
+ * detail, not a badge competing with the subtitle text it sits beside.
+ */
+@Composable
+private fun MetronomeTick(color: Color, modifier: Modifier = Modifier) {
+    androidx.compose.foundation.Canvas(modifier = modifier.size(width = 14.dp, height = 8.dp)) {
+        val strokeWidth = 1.6.dp.toPx()
+        val gap = (size.width - strokeWidth * 3) / 2f
+        val tickColor = color.copy(alpha = 0.55f)
+        repeat(3) { index ->
+            val x = index * (strokeWidth + gap) + strokeWidth / 2f
+            drawLine(
+                color = tickColor,
+                start = Offset(x, size.height * 0.15f),
+                end = Offset(x, size.height * 0.85f),
+                strokeWidth = strokeWidth,
+                cap = StrokeCap.Round,
+            )
         }
     }
 }
