@@ -145,7 +145,7 @@ private fun RhythmNavGraph(
         modifier = modifier,
     ) {
         composable(Dest.Today.route) {
-            TodayRoute(container, highlightOccurrenceKey, onHighlightHandled)
+            TodayRoute(container, navController, highlightOccurrenceKey, onHighlightHandled)
         }
         composable(Dest.Routines.route) { RoutinesRoute(container, navController) }
         composable(Dest.Templates.route) { TemplatesScreen(container) }
@@ -168,7 +168,12 @@ private fun RhythmNavGraph(
 }
 
 @Composable
-private fun TodayRoute(container: AppContainer, highlightOccurrenceKey: String?, onHighlightHandled: () -> Unit) {
+private fun TodayRoute(
+    container: AppContainer,
+    navController: NavHostController,
+    highlightOccurrenceKey: String?,
+    onHighlightHandled: () -> Unit,
+) {
     val vm: TodayViewModel = viewModel(factory = TodayViewModel.factory(container))
     val state by vm.state.collectAsStateWithLifecycle()
 
@@ -184,7 +189,12 @@ private fun TodayRoute(container: AppContainer, highlightOccurrenceKey: String?,
     TodayScreen(
         state = state,
         clock = container.clock,
-        actions = TodayActions(onToggle = vm::toggle, onDateSelected = vm::show),
+        actions = TodayActions(
+            onToggle = vm::toggle,
+            onDateSelected = vm::show,
+            onAddRoutine = { navController.navigate(Dest.Editor.of(0L)) },
+            onBrowseTemplates = { navController.navigate(Dest.Templates.route) },
+        ),
         highlight = highlightOccurrenceKey?.let { HighlightRequest(it, onHighlightHandled) },
     )
 }

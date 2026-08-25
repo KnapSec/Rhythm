@@ -27,6 +27,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -95,6 +96,8 @@ internal val TimelineItem.sortTime: LocalTime
 data class TodayActions(
     val onToggle: (Occurrence) -> Unit,
     val onDateSelected: (LocalDate) -> Unit,
+    val onAddRoutine: () -> Unit,
+    val onBrowseTemplates: () -> Unit,
 )
 
 @Composable
@@ -105,7 +108,7 @@ fun TodayScreen(
     modifier: Modifier = Modifier,
     highlight: HighlightRequest? = null,
 ) {
-    val (onToggle, onDateSelected) = actions
+    val (onToggle, onDateSelected, onAddRoutine, onBrowseTemplates) = actions
     val now = LocalDateTime.now(clock)
     // The next thing due is the single most useful piece of information on this screen,
     // so it is the only card that gets emphasis.
@@ -165,6 +168,14 @@ fun TodayScreen(
                 EmptyState(
                     title = "A clear day",
                     body = "Nothing is scheduled yet. Add a routine, or start from a template.",
+                    // The body text told the user to do one of two things; it needs a way
+                    // to actually do either, same as Routines' own empty state already has.
+                    action = {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(onClick = onAddRoutine) { Text("Add routine") }
+                            TextButton(onClick = onBrowseTemplates) { Text("Browse templates") }
+                        }
+                    },
                 )
             }
         }
