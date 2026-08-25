@@ -17,6 +17,8 @@ import androidx.compose.material.icons.rounded.SelfImprovement
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SwitchColors
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -126,6 +128,26 @@ fun EmptyState(
         action?.invoke()
     }
 }
+
+/**
+ * Red when paused, green when active — the one place in Rhythm a switch departs from
+ * Material's default colors, because whether an item does anything at all is a different
+ * kind of setting than any other toggle in the app. Shared so the editor's toggle and the
+ * list row's toggle, which control the exact same [com.knapsec.rhythm.core.model.Activity.enabled]
+ * field, never drift into looking like two different controls.
+ */
+@Composable
+fun activeSwitchColors(): SwitchColors = SwitchDefaults.colors(
+    checkedTrackColor = ActiveSwitchGreen,
+    checkedThumbColor = Color.White,
+    checkedBorderColor = ActiveSwitchGreen,
+    uncheckedTrackColor = ActiveSwitchRed,
+    uncheckedThumbColor = Color.White,
+    uncheckedBorderColor = ActiveSwitchRed,
+)
+
+val ActiveSwitchGreen = Color(0xFF2E7D32)
+val ActiveSwitchRed = Color(0xFFC62828)
 
 @Composable
 fun SectionHeader(text: String, modifier: Modifier = Modifier) {

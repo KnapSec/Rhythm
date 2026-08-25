@@ -60,6 +60,7 @@ import com.knapsec.rhythm.core.model.ActivityKind
 import com.knapsec.rhythm.core.model.Schedule
 import com.knapsec.rhythm.ui.components.EmptyState
 import com.knapsec.rhythm.ui.components.SectionHeader
+import com.knapsec.rhythm.ui.components.activeSwitchColors
 import com.knapsec.rhythm.ui.components.colorFor
 import com.knapsec.rhythm.ui.components.iconFor
 import com.knapsec.rhythm.ui.components.labelFor
@@ -540,6 +541,7 @@ private fun RoutineRow(
             Switch(
                 checked = routine.enabled,
                 onCheckedChange = onSetEnabled,
+                colors = activeSwitchColors(),
                 modifier = Modifier.semantics {
                     contentDescription = "${routine.title} reminders"
                     stateDescription = if (routine.enabled) "On" else "Paused"

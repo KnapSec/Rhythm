@@ -43,7 +43,6 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -80,7 +79,10 @@ import com.knapsec.rhythm.core.model.AnchorPoint
 import com.knapsec.rhythm.core.model.Priority
 import com.knapsec.rhythm.core.model.QuietPolicy
 import com.knapsec.rhythm.core.model.ScheduleType
+import com.knapsec.rhythm.ui.components.ActiveSwitchGreen
+import com.knapsec.rhythm.ui.components.ActiveSwitchRed
 import com.knapsec.rhythm.ui.components.CategoryDot
+import com.knapsec.rhythm.ui.components.activeSwitchColors
 import com.knapsec.rhythm.ui.components.labelFor
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -755,8 +757,8 @@ private fun PrioritySection(selected: Priority, onSelect: (Priority) -> Unit) {
  */
 @Composable
 private fun ActiveToggleBar(active: Boolean, onActiveChange: (Boolean) -> Unit) {
-    val activeColor = Color(0xFF2E7D32)
-    val pausedColor = Color(0xFFC62828)
+    val activeColor = ActiveSwitchGreen
+    val pausedColor = ActiveSwitchRed
     Surface(
         color = MaterialTheme.colorScheme.surfaceVariant,
         shape = MaterialTheme.shapes.large,
@@ -784,14 +786,7 @@ private fun ActiveToggleBar(active: Boolean, onActiveChange: (Boolean) -> Unit) 
             Switch(
                 checked = active,
                 onCheckedChange = onActiveChange,
-                colors = SwitchDefaults.colors(
-                    checkedTrackColor = activeColor,
-                    checkedThumbColor = Color.White,
-                    checkedBorderColor = activeColor,
-                    uncheckedTrackColor = pausedColor,
-                    uncheckedThumbColor = Color.White,
-                    uncheckedBorderColor = pausedColor,
-                ),
+                colors = activeSwitchColors(),
                 modifier = Modifier.semantics {
                     contentDescription = "Active"
                     stateDescription = if (active) "Active" else "Paused"
