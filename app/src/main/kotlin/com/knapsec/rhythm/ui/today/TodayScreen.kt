@@ -373,7 +373,7 @@ private fun DayCell(
 ) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(MaterialTheme.shapes.medium)
             .clickable(onClick = onClick)
             .padding(vertical = 6.dp, horizontal = 6.dp)
             .semantics {
@@ -502,7 +502,7 @@ private fun DayPartHeader(label: String, done: Int, total: Int, modifier: Modifi
 @Composable
 private fun DayCompleteCard(modifier: Modifier = Modifier) {
     Surface(
-        shape = RoundedCornerShape(22.dp),
+        shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.secondaryContainer,
         modifier = modifier.fillMaxWidth(),
     ) {

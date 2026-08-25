@@ -107,7 +107,7 @@ private fun LevelCard(state: StatsUiState, modifier: Modifier = Modifier) {
     )
 
     Surface(
-        shape = RoundedCornerShape(24.dp),
+        shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.secondaryContainer,
         modifier = modifier.fillMaxWidth(),
     ) {
@@ -180,7 +180,7 @@ private fun StatTile(
     }
 
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surface,
         modifier = modifier.semantics(mergeDescendants = true) {
             contentDescription = "$label: $value"
@@ -222,7 +222,7 @@ private fun ActivityGrid(days: List<DayTally>, modifier: Modifier = Modifier) {
     val active = days.count { it.hasAnyActivity }
 
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surface,
         modifier = modifier.fillMaxWidth(),
     ) {
@@ -283,7 +283,7 @@ private fun DaySquare(day: DayTally, accent: Color, empty: Color) {
 private fun BadgeCard(badge: Badge, modifier: Modifier = Modifier) {
     val unlocked = badge.unlocked
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.medium,
         color = if (unlocked) {
             MaterialTheme.colorScheme.secondaryContainer
         } else {
@@ -363,7 +363,7 @@ private fun CategoryBreakdown(totals: Map<ActivityCategory, Int>, modifier: Modi
     val max = ranked.firstOrNull()?.value ?: return
 
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surface,
         modifier = modifier.fillMaxWidth(),
     ) {

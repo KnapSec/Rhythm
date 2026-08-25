@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -176,7 +175,7 @@ fun OccurrenceCard(
             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
             onToggle()
         },
-        shape = RoundedCornerShape(22.dp),
+        shape = MaterialTheme.shapes.large,
         color = containerColor,
         tonalElevation = 0.dp,
         shadowElevation = if (emphasised && !done) 3.dp else 0.dp,
@@ -301,7 +300,7 @@ fun IntervalGroupCard(
             val target = group.nextPending ?: group.lastDone
             target?.let(onToggle)
         },
-        shape = RoundedCornerShape(22.dp),
+        shape = MaterialTheme.shapes.large,
         color = containerColor,
         modifier = modifier
             .fillMaxWidth()
