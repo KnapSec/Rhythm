@@ -1,5 +1,6 @@
 package com.knapsec.rhythm.ui.stats
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -22,10 +23,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -146,14 +150,35 @@ private fun LevelCard(state: StatsUiState, modifier: Modifier = Modifier) {
 @Composable
 private fun StreakRow(state: StatsUiState, modifier: Modifier = Modifier) {
     Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        StatTile("🔥", state.streaks.current.toString(), "Current streak", Modifier.weight(1f))
+        // Only the current streak gets the reveal — it's the number that carries the
+        // emotional weight (DESIGN.md §8); best streak and lifetime count are references,
+        // not the thing the screen opened to show off.
+        StatTile("🔥", state.streaks.current.toString(), "Current streak", Modifier.weight(1f), snapReveal = true)
         StatTile("🏆", state.streaks.best.toString(), "Best streak", Modifier.weight(1f))
         StatTile("✓", state.totalCompleted.toString(), "Completed", Modifier.weight(1f))
     }
 }
 
 @Composable
-private fun StatTile(icon: String, value: String, label: String, modifier: Modifier = Modifier) {
+private fun StatTile(
+    icon: String,
+    value: String,
+    label: String,
+    modifier: Modifier = Modifier,
+    snapReveal: Boolean = false,
+) {
+    // DESIGN.md §7's "Snap" motion — HighBouncy 0.2 damping / 10000 stiffness — is named
+    // for exactly this: "Streak/level-up reward reveal", the one place an overshoot is
+    // earned rather than distracting. Keyed on `value` so a streak that ticks up while
+    // the screen stays open plays the reveal again, not just on first open.
+    val scale = remember { Animatable(if (snapReveal) 0.6f else 1f) }
+    LaunchedEffect(snapReveal, value) {
+        if (snapReveal) {
+            scale.snapTo(0.6f)
+            scale.animateTo(1f, animationSpec = spring(dampingRatio = 0.2f, stiffness = 10_000f))
+        }
+    }
+
     Surface(
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surface,
@@ -171,6 +196,7 @@ private fun StatTile(icon: String, value: String, label: String, modifier: Modif
                 text = value,
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.scale(scale.value),
             )
             Text(
                 text = label,
