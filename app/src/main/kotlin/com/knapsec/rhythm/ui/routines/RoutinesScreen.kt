@@ -1,6 +1,8 @@
 package com.knapsec.rhythm.ui.routines
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -64,6 +66,7 @@ import com.knapsec.rhythm.ui.components.activeSwitchColors
 import com.knapsec.rhythm.ui.components.colorFor
 import com.knapsec.rhythm.ui.components.iconFor
 import com.knapsec.rhythm.ui.components.labelFor
+import com.knapsec.rhythm.ui.theme.LocalReduceMotion
 import java.time.DayOfWeek
 import java.time.Duration
 import java.time.LocalDate
@@ -459,6 +462,7 @@ private fun RoutineRow(
     modifier: Modifier = Modifier,
 ) {
     val haptics = LocalHapticFeedback.current
+    val reduceMotion = LocalReduceMotion.current
 
     // A paused item recedes rather than disappearing. The colour shift is the polite half
     // of that signal; the word "Paused" below is the half that survives greyscale.
@@ -468,6 +472,7 @@ private fun RoutineRow(
         } else {
             MaterialTheme.colorScheme.onSurfaceVariant
         },
+        animationSpec = if (reduceMotion) snap() else spring(),
         label = "routineTitleColor",
     )
 

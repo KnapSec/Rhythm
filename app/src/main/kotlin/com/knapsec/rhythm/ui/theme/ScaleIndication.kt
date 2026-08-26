@@ -10,8 +10,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
 import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.ui.node.DrawModifierNode
+import androidx.compose.ui.node.currentValueOf
 import kotlinx.coroutines.launch
 
 /**
@@ -35,7 +37,8 @@ object ScaleIndication : IndicationNodeFactory {
 private class ScaleIndicationNode(
     private val interactionSource: InteractionSource,
 ) : Modifier.Node(),
-    DrawModifierNode {
+    DrawModifierNode,
+    CompositionLocalConsumerModifierNode {
 
     private val scale = Animatable(1f)
     private var pivot: Offset = Offset.Unspecified
@@ -43,20 +46,33 @@ private class ScaleIndicationNode(
     override fun onAttach() {
         coroutineScope.launch {
             interactionSource.interactions.collect { interaction ->
+                // Read fresh per interaction, not cached at attach — a node can outlive
+                // several presses, and toggling the setting mid-session (DESIGN.md §7's
+                // "never skip this") should take effect on the very next tap, not wait for
+                // recomposition.
+                val reduceMotion = currentValueOf(LocalReduceMotion)
                 when (interaction) {
                     is PressInteraction.Press -> {
                         pivot = interaction.pressPosition
-                        scale.animateTo(
-                            targetValue = PRESSED_SCALE,
-                            animationSpec = spring(dampingRatio = PRESS_DAMPING, stiffness = PRESS_STIFFNESS),
-                        )
+                        if (reduceMotion) {
+                            scale.snapTo(PRESSED_SCALE)
+                        } else {
+                            scale.animateTo(
+                                targetValue = PRESSED_SCALE,
+                                animationSpec = spring(dampingRatio = PRESS_DAMPING, stiffness = PRESS_STIFFNESS),
+                            )
+                        }
                     }
 
                     is PressInteraction.Release, is PressInteraction.Cancel ->
-                        scale.animateTo(
-                            targetValue = 1f,
-                            animationSpec = spring(dampingRatio = RELEASE_DAMPING, stiffness = RELEASE_STIFFNESS),
-                        )
+                        if (reduceMotion) {
+                            scale.snapTo(1f)
+                        } else {
+                            scale.animateTo(
+                                targetValue = 1f,
+                                animationSpec = spring(dampingRatio = RELEASE_DAMPING, stiffness = RELEASE_STIFFNESS),
+                            )
+                        }
                 }
             }
         }

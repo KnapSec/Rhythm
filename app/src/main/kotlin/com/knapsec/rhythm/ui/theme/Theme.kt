@@ -96,6 +96,10 @@ fun RhythmTheme(
         // Replaces Material's stock ripple everywhere in the app with the press-origin
         // scale in RhythmIndication.kt — one change, applied globally, rather than a
         // per-component override that would need repeating on every new screen.
-        CompositionLocalProvider(LocalIndication provides ScaleIndication, content = content)
+        CompositionLocalProvider(
+            LocalIndication provides ScaleIndication,
+            LocalReduceMotion provides rememberReduceMotion(),
+            content = content,
+        )
     }
 }

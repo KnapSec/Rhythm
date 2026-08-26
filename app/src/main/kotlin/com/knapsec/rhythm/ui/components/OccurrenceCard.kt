@@ -2,6 +2,7 @@ package com.knapsec.rhythm.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -44,6 +45,7 @@ import com.knapsec.rhythm.core.model.ActivityCategory
 import com.knapsec.rhythm.core.model.Occurrence
 import com.knapsec.rhythm.core.model.OccurrenceStatus
 import com.knapsec.rhythm.core.model.ScheduleType
+import com.knapsec.rhythm.ui.theme.LocalReduceMotion
 import com.knapsec.rhythm.ui.theme.TabularLabelLarge
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -157,6 +159,7 @@ fun OccurrenceCard(
     val missed = occurrence.status == OccurrenceStatus.MISSED
     val accent = colorFor(occurrence.category)
     val emphasised = isNext || highlighted
+    val reduceMotion = LocalReduceMotion.current
 
     // A completed card recedes rather than disappearing — the day's history stays
     // visible, but the eye is drawn to what is still outstanding.
@@ -166,7 +169,7 @@ fun OccurrenceCard(
             emphasised -> MaterialTheme.colorScheme.primaryContainer
             else -> MaterialTheme.colorScheme.surface
         },
-        animationSpec = spring(stiffness = 200f),
+        animationSpec = if (reduceMotion) snap() else spring(stiffness = 200f),
         label = "cardColor",
     )
 
@@ -283,6 +286,7 @@ fun IntervalGroupCard(
     val haptics = LocalHapticFeedback.current
     val accent = colorFor(group.category)
     val complete = group.done == group.total
+    val reduceMotion = LocalReduceMotion.current
 
     val containerColor by animateColorAsState(
         targetValue = when {
@@ -290,7 +294,7 @@ fun IntervalGroupCard(
             isNext || highlighted -> MaterialTheme.colorScheme.primaryContainer
             else -> MaterialTheme.colorScheme.surface
         },
-        animationSpec = spring(stiffness = 200f),
+        animationSpec = if (reduceMotion) snap() else spring(stiffness = 200f),
         label = "groupCardColor",
     )
 
@@ -533,9 +537,10 @@ private fun TickCircle(
     accent: Color,
     modifier: Modifier = Modifier,
 ) {
+    val reduceMotion = LocalReduceMotion.current
     val progress by animateFloatAsState(
         targetValue = if (checked) 1f else 0f,
-        animationSpec = spring(dampingRatio = 0.5f, stiffness = 550f),
+        animationSpec = if (reduceMotion) snap() else spring(dampingRatio = 0.5f, stiffness = 550f),
         label = "tick",
     )
     val ring = MaterialTheme.colorScheme.outline

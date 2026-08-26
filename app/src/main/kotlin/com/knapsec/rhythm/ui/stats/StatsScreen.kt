@@ -2,6 +2,7 @@ package com.knapsec.rhythm.ui.stats
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -43,6 +44,7 @@ import com.knapsec.rhythm.ui.components.EmptyState
 import com.knapsec.rhythm.ui.components.SectionHeader
 import com.knapsec.rhythm.ui.components.colorFor
 import com.knapsec.rhythm.ui.components.labelFor
+import com.knapsec.rhythm.ui.theme.LocalReduceMotion
 
 @Composable
 fun StatsScreen(state: StatsUiState, modifier: Modifier = Modifier) {
@@ -100,9 +102,10 @@ private fun androidx.compose.foundation.lazy.LazyListScope.items(
 @Composable
 private fun LevelCard(state: StatsUiState, modifier: Modifier = Modifier) {
     val level = state.level ?: return
+    val reduceMotion = LocalReduceMotion.current
     val progress by animateFloatAsState(
         targetValue = level.progressFraction,
-        animationSpec = spring(dampingRatio = 0.8f, stiffness = 160f),
+        animationSpec = if (reduceMotion) snap() else spring(dampingRatio = 0.8f, stiffness = 160f),
         label = "levelProgress",
     )
 
@@ -171,11 +174,16 @@ private fun StatTile(
     // for exactly this: "Streak/level-up reward reveal", the one place an overshoot is
     // earned rather than distracting. Keyed on `value` so a streak that ticks up while
     // the screen stays open plays the reveal again, not just on first open.
+    val reduceMotion = LocalReduceMotion.current
     val scale = remember { Animatable(if (snapReveal) 0.6f else 1f) }
-    LaunchedEffect(snapReveal, value) {
+    LaunchedEffect(snapReveal, value, reduceMotion) {
         if (snapReveal) {
-            scale.snapTo(0.6f)
-            scale.animateTo(1f, animationSpec = spring(dampingRatio = 0.2f, stiffness = 10_000f))
+            if (reduceMotion) {
+                scale.snapTo(1f)
+            } else {
+                scale.snapTo(0.6f)
+                scale.animateTo(1f, animationSpec = spring(dampingRatio = 0.2f, stiffness = 10_000f))
+            }
         }
     }
 

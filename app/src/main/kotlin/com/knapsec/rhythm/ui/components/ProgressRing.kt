@@ -2,6 +2,7 @@ package com.knapsec.rhythm.ui.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
@@ -21,6 +22,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.knapsec.rhythm.ui.theme.AmberInk
+import com.knapsec.rhythm.ui.theme.LocalReduceMotion
 
 /**
  * The day's completion, as a ring with the count inside.
@@ -41,10 +43,11 @@ fun DayProgressRing(
     modifier: Modifier = Modifier,
     size: androidx.compose.ui.unit.Dp = 64.dp,
 ) {
+    val reduceMotion = LocalReduceMotion.current
     val target = if (scheduled == 0) 0f else completed.toFloat() / scheduled
     val progress by animateFloatAsState(
         targetValue = target,
-        animationSpec = spring(dampingRatio = 0.75f, stiffness = 180f),
+        animationSpec = if (reduceMotion) snap() else spring(dampingRatio = 0.75f, stiffness = 180f),
         label = "dayRing",
     )
     val complete = scheduled > 0 && completed == scheduled
@@ -112,9 +115,13 @@ fun DayProgressRing(
  */
 @Composable
 private fun rememberCompletionPulse(complete: Boolean): Float {
+    val reduceMotion = LocalReduceMotion.current
     val scale = remember { Animatable(1f) }
-    LaunchedEffect(complete) {
-        if (complete) {
+    LaunchedEffect(complete, reduceMotion) {
+        // The pulse IS the completion signal, with no other resting state to show — under
+        // reduced motion there is nothing to cut to, so it simply doesn't fire, per
+        // DESIGN.md §7 rather than forcing a bounce the setting exists to prevent.
+        if (complete && !reduceMotion) {
             scale.animateTo(PULSE_PEAK, spring(dampingRatio = PULSE_IN_DAMPING, stiffness = PULSE_IN_STIFFNESS))
             scale.animateTo(1f, spring(dampingRatio = PULSE_SETTLE_DAMPING, stiffness = PULSE_SETTLE_STIFFNESS))
         }
