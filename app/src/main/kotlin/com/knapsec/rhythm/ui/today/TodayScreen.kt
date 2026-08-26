@@ -27,6 +27,10 @@ import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -164,56 +168,106 @@ fun TodayScreen(
         }
     }
 
-    LazyColumn(
-        state = listState,
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        if (showWarningBanner) {
+    // An interval group's stepper always advances to the next pending instance while any
+    // remain — a mis-tap has no way back until every instance is marked done, at which
+    // point the control finally starts reversing. That gap ("I tapped '+' on water by
+    // accident and can't undo it") is what this offers a way out of immediately, rather
+    // than making the user finish the whole day's count just to back one tap out.
+    val snackbarHostState = remember { SnackbarHostState() }
+    var stepperUndo by remember { mutableStateOf<StepperUndo?>(null) }
+    var stepperUndoToken by remember { mutableStateOf(0L) }
+
+    LaunchedEffect(stepperUndo?.token) {
+        val pending = stepperUndo ?: return@LaunchedEffect
+        val result = snackbarHostState.showSnackbar(
+            message = "${pending.activityTitle}: ${pending.done} of ${pending.total}",
+            actionLabel = "Undo",
+            withDismissAction = true,
+            duration = SnackbarDuration.Short,
+        )
+        if (result == SnackbarResult.ActionPerformed) onToggle(pending.occurrence)
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (showWarningBanner) {
+                item {
+                    ReliabilityWarningBanner(
+                        checks = reliabilityWarnings,
+                        onOpen = onOpenReliability,
+                        onDismiss = { dismissedWarningIds = currentWarningIds },
+                    )
+                }
+            }
+
+            item { TodayHero(state = state, clock = clock) }
+
             item {
-                ReliabilityWarningBanner(
-                    checks = reliabilityWarnings,
-                    onOpen = onOpenReliability,
-                    onDismiss = { dismissedWarningIds = currentWarningIds },
+                WeekStrip(
+                    selectedDate = state.date,
+                    today = LocalDate.now(clock),
+                    onDateSelected = onDateSelected,
                 )
             }
-        }
 
-        item { TodayHero(state = state, clock = clock) }
+            if (showEmptyState) {
+                item {
+                    EmptyState(
+                        title = "A clear day",
+                        body = "Nothing is scheduled yet. Add a routine, or start from a template.",
+                        // The body text told the user to do one of two things; it needs a
+                        // way to actually do either, same as Routines' own empty state.
+                        action = {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                TextButton(onClick = onAddRoutine) { Text("Add routine") }
+                                TextButton(onClick = onBrowseTemplates) { Text("Browse templates") }
+                            }
+                        },
+                    )
+                }
+            }
 
-        item {
-            WeekStrip(
-                selectedDate = state.date,
-                today = LocalDate.now(clock),
-                onDateSelected = onDateSelected,
+            if (state.allDone) {
+                item { DayCompleteCard() }
+            }
+
+            dayPartItems(
+                items = items,
+                nextKey = nextKey,
+                highlightKey = highlightKey,
+                onToggle = onToggle,
+                onStepperIncrement = { group, occurrence ->
+                    stepperUndo = StepperUndo(
+                        occurrence = occurrence,
+                        // group.done reflects state before this tap's async write lands.
+                        activityTitle = group.title,
+                        done = group.done + 1,
+                        total = group.total,
+                        token = stepperUndoToken++,
+                    )
+                },
             )
         }
-
-        if (showEmptyState) {
-            item {
-                EmptyState(
-                    title = "A clear day",
-                    body = "Nothing is scheduled yet. Add a routine, or start from a template.",
-                    // The body text told the user to do one of two things; it needs a way
-                    // to actually do either, same as Routines' own empty state already has.
-                    action = {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            TextButton(onClick = onAddRoutine) { Text("Add routine") }
-                            TextButton(onClick = onBrowseTemplates) { Text("Browse templates") }
-                        }
-                    },
-                )
-            }
-        }
-
-        if (state.allDone) {
-            item { DayCompleteCard() }
-        }
-
-        dayPartItems(items = items, nextKey = nextKey, highlightKey = highlightKey, onToggle = onToggle)
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp),
+        )
     }
 }
+
+/** An interval group's stepper tap that just marked an instance done, offered for undo. */
+private data class StepperUndo(
+    val occurrence: Occurrence,
+    val activityTitle: String,
+    val done: Int,
+    val total: Int,
+    val token: Long,
+)
 
 /**
  * "Reminders that actually fire" is the whole point of the app, so a check that says they
@@ -274,6 +328,7 @@ private fun LazyListScope.dayPartItems(
     nextKey: String?,
     highlightKey: String?,
     onToggle: (Occurrence) -> Unit,
+    onStepperIncrement: (TimelineItem.Group, Occurrence) -> Unit,
 ) {
     val grouped = items.groupBy { DayPart.of(it.sortTime) }
     DayPart.entries.forEach { part ->
@@ -301,7 +356,16 @@ private fun LazyListScope.dayPartItems(
                         group = timelineItem,
                         isNext = timelineItem.occurrences.any { it.key == nextKey },
                         highlighted = highlightKey != null && timelineItem.matches(highlightKey),
-                        onToggle = onToggle,
+                        onToggle = { occurrence ->
+                            // group.nextPending is computed from status BEFORE this tap —
+                            // if that's what's being targeted, the tap just incremented
+                            // the count and should be offered an undo. Once the group is
+                            // already full, nextPending is null and the tap is itself
+                            // decrementing lastDone — that IS the undo, so it gets none.
+                            val wasIncrement = timelineItem.nextPending?.key == occurrence.key
+                            onToggle(occurrence)
+                            if (wasIncrement) onStepperIncrement(timelineItem, occurrence)
+                        },
                     )
                 }
             }
